@@ -22,6 +22,8 @@ OUTPUT = REPO / 'src' / 'strikerapi'
 CALENDAR = REPO / 'src' / 'calendar.json'
 ENV_FILE = REPO / '.env'
 FIRST_SERIE_A_SEASON = 2001
+# StrikerAPI conta le richieste per minuto: https://strikerapi.com/docs#rate-limits
+RATE_LIMIT_WAIT = 60
 
 
 def request_data(tool, key, **params):
@@ -39,9 +41,9 @@ def request_data(tool, key, **params):
         except HTTPError as error:
             if tool == 'get_lineups' and error.code == 404:
                 raise ValueError('formazione non disponibile') from None
-            if tool == 'search_players' and error.code == 429 and attempt + 1 < attempts:
+            if error.code == 429 and attempt + 1 < attempts:
                 retry_after = (error.headers or {}).get('Retry-After', '')
-                sleep(int(retry_after) if retry_after.isdecimal() else 60)
+                sleep(max(int(retry_after) if retry_after.isdecimal() else 0, RATE_LIMIT_WAIT))
                 continue
             raise RuntimeError(f'StrikerAPI: HTTP {error.code} per {tool}.') from None
         except (URLError, TimeoutError, socket.timeout) as error:

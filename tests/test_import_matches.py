@@ -135,7 +135,16 @@ class CalendarImportTests(unittest.TestCase):
             with patch.object(import_matches, 'sleep') as sleep:
                 self.assertIsNone(import_matches.fetch_short_name('key', {'player_id': '1', 'name': 'Player 1'}))
                 self.assertEqual(request.call_count, 2)
-                sleep.assert_called_once_with(12)
+                sleep.assert_called_once_with(60)
+
+    def test_retries_a_rate_limited_lineup_after_the_requested_wait(self):
+        error = HTTPError('https://mcp.strikerapi.com/', 429, 'Too Many Requests', {'Retry-After': '90'}, None)
+        response = mock_open(read_data=b'{"data":{}}')()
+        with patch.object(import_matches, 'urlopen', side_effect=[error, response]) as request:
+            with patch.object(import_matches, 'sleep') as sleep:
+                self.assertEqual(import_matches.request_data('get_lineups', 'key', game_id='42'), b'{"data":{}}')
+                self.assertEqual(request.call_count, 2)
+                sleep.assert_called_once_with(90)
 
     def test_runs_calendar_import_without_flags(self):
         today = date(2026, 11, 22)
