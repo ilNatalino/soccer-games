@@ -1,0 +1,695 @@
+{
+  "games": [
+    {
+      "away": {
+        "name": "Parma",
+        "score": 0,
+        "team_id": "115"
+      },
+      "date": "2008-03-22",
+      "game_id": "224652",
+      "home": {
+        "name": "Siena",
+        "score": 2,
+        "team_id": "2735"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 2,
+        "team_id": "104"
+      },
+      "date": "2008-03-19",
+      "game_id": "224378",
+      "home": {
+        "name": "Lazio",
+        "score": 3,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      },
+      "date": "2008-03-19",
+      "game_id": "224334",
+      "home": {
+        "name": "Torino",
+        "score": 0,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 1,
+        "team_id": "110"
+      },
+      "date": "2008-03-19",
+      "game_id": "224347",
+      "home": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 0,
+        "team_id": "109"
+      },
+      "date": "2008-03-19",
+      "game_id": "224382",
+      "home": {
+        "name": "Napoli",
+        "score": 2,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Palermo",
+        "score": 1,
+        "team_id": "2923"
+      },
+      "date": "2008-03-19",
+      "game_id": "224481",
+      "home": {
+        "name": "Parma",
+        "score": 2,
+        "team_id": "115"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 2,
+        "team_id": "2734"
+      },
+      "date": "2008-03-19",
+      "game_id": "224491",
+      "home": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 0,
+        "team_id": "105"
+      },
+      "date": "2008-03-19",
+      "game_id": "224532",
+      "home": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 0,
+        "team_id": "111"
+      },
+      "date": "2008-03-19",
+      "game_id": "224567",
+      "home": {
+        "name": "Empoli",
+        "score": 0,
+        "team_id": "2574"
+      }
+    },
+    {
+      "away": {
+        "name": "Siena",
+        "score": 0,
+        "team_id": "2735"
+      },
+      "date": "2008-03-19",
+      "game_id": "224670",
+      "home": {
+        "name": "Catania",
+        "score": 0,
+        "team_id": "3258"
+      }
+    },
+    {
+      "away": {
+        "name": "Reggina",
+        "score": 1,
+        "team_id": "117"
+      },
+      "date": "2008-03-19",
+      "game_id": "224691",
+      "home": {
+        "name": "Livorno",
+        "score": 1,
+        "team_id": "2926"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 0,
+        "team_id": "114"
+      },
+      "date": "2008-03-16",
+      "game_id": "224328",
+      "home": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Catania",
+        "score": 1,
+        "team_id": "3258"
+      },
+      "date": "2008-03-16",
+      "game_id": "224355",
+      "home": {
+        "name": "Sampdoria",
+        "score": 3,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Palermo",
+        "score": 1,
+        "team_id": "2923"
+      },
+      "date": "2008-03-16",
+      "game_id": "224407",
+      "home": {
+        "name": "Internazionale",
+        "score": 2,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Empoli",
+        "score": 1,
+        "team_id": "2574"
+      },
+      "date": "2008-03-16",
+      "game_id": "224466",
+      "home": {
+        "name": "Atalanta",
+        "score": 4,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Parma",
+        "score": 1,
+        "team_id": "115"
+      },
+      "date": "2008-03-16",
+      "game_id": "224477",
+      "home": {
+        "name": "Livorno",
+        "score": 1,
+        "team_id": "2926"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      },
+      "date": "2008-03-16",
+      "game_id": "224621",
+      "home": {
+        "name": "Fiorentina",
+        "score": 3,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 0,
+        "team_id": "239"
+      },
+      "date": "2008-03-16",
+      "game_id": "224637",
+      "home": {
+        "name": "Cagliari",
+        "score": 3,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Siena",
+        "score": 0,
+        "team_id": "2735"
+      },
+      "date": "2008-03-16",
+      "game_id": "224675",
+      "home": {
+        "name": "Reggina",
+        "score": 4,
+        "team_id": "117"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      },
+      "date": "2008-03-15",
+      "game_id": "224616",
+      "home": {
+        "name": "AS Roma",
+        "score": 2,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 2,
+        "team_id": "112"
+      },
+      "date": "2008-03-15",
+      "game_id": "224583",
+      "home": {
+        "name": "Udinese",
+        "score": 2,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 2,
+        "team_id": "111"
+      },
+      "date": "2008-03-09",
+      "game_id": "224356",
+      "home": {
+        "name": "Genoa",
+        "score": 0,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 0,
+        "team_id": "105"
+      },
+      "date": "2008-03-09",
+      "game_id": "224340",
+      "home": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 2,
+        "team_id": "104"
+      },
+      "date": "2008-03-09",
+      "game_id": "224487",
+      "home": {
+        "name": "Napoli",
+        "score": 0,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 3,
+        "team_id": "103"
+      },
+      "date": "2008-03-09",
+      "game_id": "224517",
+      "home": {
+        "name": "Empoli",
+        "score": 1,
+        "team_id": "2574"
+      }
+    },
+    {
+      "away": {
+        "name": "Livorno",
+        "score": 0,
+        "team_id": "2926"
+      },
+      "date": "2008-03-09",
+      "game_id": "224578",
+      "home": {
+        "name": "Lazio",
+        "score": 2,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 2,
+        "team_id": "2734"
+      },
+      "date": "2008-03-09",
+      "game_id": "224639",
+      "home": {
+        "name": "Parma",
+        "score": 1,
+        "team_id": "115"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 0,
+        "team_id": "109"
+      },
+      "date": "2008-03-09",
+      "game_id": "224664",
+      "home": {
+        "name": "Siena",
+        "score": 1,
+        "team_id": "2735"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      },
+      "date": "2008-03-08",
+      "game_id": "224349",
+      "home": {
+        "name": "Palermo",
+        "score": 1,
+        "team_id": "2923"
+      }
+    },
+    {
+      "away": {
+        "name": "Reggina",
+        "score": 0,
+        "team_id": "117"
+      },
+      "date": "2008-03-08",
+      "game_id": "224566",
+      "home": {
+        "name": "Internazionale",
+        "score": 2,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 0,
+        "team_id": "110"
+      },
+      "date": "2008-03-02",
+      "game_id": "224605",
+      "home": {
+        "name": "Napoli",
+        "score": 1,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      },
+      "date": "2008-03-02",
+      "game_id": "224365",
+      "home": {
+        "name": "Cagliari",
+        "score": 2,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 3,
+        "team_id": "109"
+      },
+      "date": "2008-03-02",
+      "game_id": "224368",
+      "home": {
+        "name": "Juventus",
+        "score": 2,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Siena",
+        "score": 2,
+        "team_id": "2735"
+      },
+      "date": "2008-03-02",
+      "game_id": "224397",
+      "home": {
+        "name": "Empoli",
+        "score": 0,
+        "team_id": "2574"
+      }
+    },
+    {
+      "away": {
+        "name": "Palermo",
+        "score": 0,
+        "team_id": "2923"
+      },
+      "date": "2008-03-02",
+      "game_id": "224405",
+      "home": {
+        "name": "Reggina",
+        "score": 0,
+        "team_id": "117"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 0,
+        "team_id": "105"
+      },
+      "date": "2008-03-02",
+      "game_id": "224460",
+      "home": {
+        "name": "Udinese",
+        "score": 2,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 2,
+        "team_id": "239"
+      },
+      "date": "2008-03-02",
+      "game_id": "224489",
+      "home": {
+        "name": "Sampdoria",
+        "score": 2,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Catania",
+        "score": 0,
+        "team_id": "3258"
+      },
+      "date": "2008-03-02",
+      "game_id": "224554",
+      "home": {
+        "name": "Livorno",
+        "score": 1,
+        "team_id": "2926"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      },
+      "date": "2008-03-01",
+      "game_id": "224486",
+      "home": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Parma",
+        "score": 0,
+        "team_id": "115"
+      },
+      "date": "2008-03-01",
+      "game_id": "224654",
+      "home": {
+        "name": "AS Roma",
+        "score": 4,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 0,
+        "team_id": "2925"
+      },
+      "date": "2008-02-27",
+      "game_id": "224354",
+      "home": {
+        "name": "Siena",
+        "score": 1,
+        "team_id": "2735"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      },
+      "date": "2008-02-27",
+      "game_id": "224428",
+      "home": {
+        "name": "Catania",
+        "score": 1,
+        "team_id": "3258"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 1,
+        "team_id": "104"
+      },
+      "date": "2008-02-27",
+      "game_id": "224478",
+      "home": {
+        "name": "Internazionale",
+        "score": 1,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Livorno",
+        "score": 0,
+        "team_id": "2926"
+      },
+      "date": "2008-02-27",
+      "game_id": "224502",
+      "home": {
+        "name": "Fiorentina",
+        "score": 1,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Reggina",
+        "score": 0,
+        "team_id": "117"
+      },
+      "date": "2008-02-27",
+      "game_id": "224563",
+      "home": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Empoli",
+        "score": 0,
+        "team_id": "2574"
+      },
+      "date": "2008-02-27",
+      "game_id": "224576",
+      "home": {
+        "name": "Palermo",
+        "score": 2,
+        "team_id": "2923"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 0,
+        "team_id": "118"
+      },
+      "date": "2008-02-27",
+      "game_id": "224672",
+      "home": {
+        "name": "Parma",
+        "score": 2,
+        "team_id": "115"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 0,
+        "team_id": "114"
+      },
+      "date": "2008-02-27",
+      "game_id": "224679",
+      "home": {
+        "name": "Genoa",
+        "score": 2,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 1,
+        "team_id": "2734"
+      },
+      "date": "2008-02-27",
+      "game_id": "224690",
+      "home": {
+        "name": "Atalanta",
+        "score": 4,
+        "team_id": "105"
+      }
+    }
+  ],
+  "offset": 89,
+  "rejected": {
+    "224555": "nessuna formazione valida (Catania: modulo mancante o non valido, Cagliari: attesi undici titolari distinti)"
+  },
+  "season": 2007
+}

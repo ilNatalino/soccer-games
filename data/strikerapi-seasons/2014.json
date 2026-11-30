@@ -1,0 +1,707 @@
+{
+  "games": [
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 3,
+        "team_id": "109"
+      },
+      "date": "2015-05-10",
+      "game_id": "403490",
+      "home": {
+        "name": "Empoli",
+        "score": 2,
+        "team_id": "2574"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 2,
+        "team_id": "114"
+      },
+      "date": "2015-05-10",
+      "game_id": "403492",
+      "home": {
+        "name": "Parma",
+        "score": 2,
+        "team_id": "115"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 3,
+        "team_id": "105"
+      },
+      "date": "2015-05-10",
+      "game_id": "403488",
+      "home": {
+        "name": "Palermo",
+        "score": 2,
+        "team_id": "2923"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 4,
+        "team_id": "2734"
+      },
+      "date": "2015-05-10",
+      "game_id": "403494",
+      "home": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Sassuolo",
+        "score": 3,
+        "team_id": "3997"
+      },
+      "date": "2015-05-10",
+      "game_id": "403495",
+      "home": {
+        "name": "Cesena",
+        "score": 2,
+        "team_id": "3337"
+      }
+    },
+    {
+      "away": {
+        "name": "Hellas Verona",
+        "score": 2,
+        "team_id": "119"
+      },
+      "date": "2015-05-10",
+      "game_id": "403497",
+      "home": {
+        "name": "Chievo Verona",
+        "score": 2,
+        "team_id": "238"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 1,
+        "team_id": "104"
+      },
+      "date": "2015-05-09",
+      "game_id": "403493",
+      "home": {
+        "name": "AC Milan",
+        "score": 2,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      },
+      "date": "2015-05-09",
+      "game_id": "403489",
+      "home": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Empoli",
+        "score": 1,
+        "team_id": "2574"
+      },
+      "date": "2015-05-06",
+      "game_id": "403501",
+      "home": {
+        "name": "Torino",
+        "score": 0,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Parma",
+        "score": 0,
+        "team_id": "115"
+      },
+      "date": "2015-05-04",
+      "game_id": "403506",
+      "home": {
+        "name": "Cagliari",
+        "score": 4,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 0,
+        "team_id": "103"
+      },
+      "date": "2015-05-03",
+      "game_id": "403498",
+      "home": {
+        "name": "Napoli",
+        "score": 3,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Cesena",
+        "score": 1,
+        "team_id": "3337"
+      },
+      "date": "2015-05-03",
+      "game_id": "403499",
+      "home": {
+        "name": "Fiorentina",
+        "score": 3,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Chievo Verona",
+        "score": 0,
+        "team_id": "238"
+      },
+      "date": "2015-05-03",
+      "game_id": "403500",
+      "home": {
+        "name": "Internazionale",
+        "score": 0,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      },
+      "date": "2015-05-03",
+      "game_id": "403504",
+      "home": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      },
+      "date": "2015-05-03",
+      "game_id": "403507",
+      "home": {
+        "name": "Hellas Verona",
+        "score": 0,
+        "team_id": "119"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 0,
+        "team_id": "3263"
+      },
+      "date": "2015-05-03",
+      "game_id": "403502",
+      "home": {
+        "name": "AS Roma",
+        "score": 2,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Palermo",
+        "score": 0,
+        "team_id": "2923"
+      },
+      "date": "2015-05-02",
+      "game_id": "403505",
+      "home": {
+        "name": "Sassuolo",
+        "score": 0,
+        "team_id": "3997"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      },
+      "date": "2015-05-02",
+      "game_id": "403503",
+      "home": {
+        "name": "Sampdoria",
+        "score": 0,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 2,
+        "team_id": "114"
+      },
+      "date": "2015-04-30",
+      "game_id": "403513",
+      "home": {
+        "name": "Empoli",
+        "score": 4,
+        "team_id": "2574"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 2,
+        "team_id": "105"
+      },
+      "date": "2015-04-29",
+      "game_id": "403508",
+      "home": {
+        "name": "Cesena",
+        "score": 2,
+        "team_id": "3337"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 0,
+        "team_id": "2925"
+      },
+      "date": "2015-04-29",
+      "game_id": "403509",
+      "home": {
+        "name": "Chievo Verona",
+        "score": 1,
+        "team_id": "238"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 2,
+        "team_id": "109"
+      },
+      "date": "2015-04-29",
+      "game_id": "403510",
+      "home": {
+        "name": "Juventus",
+        "score": 3,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 3,
+        "team_id": "3263"
+      },
+      "date": "2015-04-29",
+      "game_id": "403511",
+      "home": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Parma",
+        "score": 0,
+        "team_id": "115"
+      },
+      "date": "2015-04-29",
+      "game_id": "403514",
+      "home": {
+        "name": "Lazio",
+        "score": 4,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 3,
+        "team_id": "104"
+      },
+      "date": "2015-04-29",
+      "game_id": "403515",
+      "home": {
+        "name": "Sassuolo",
+        "score": 0,
+        "team_id": "3997"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 2,
+        "team_id": "239"
+      },
+      "date": "2015-04-29",
+      "game_id": "403516",
+      "home": {
+        "name": "Palermo",
+        "score": 2,
+        "team_id": "2923"
+      }
+    },
+    {
+      "away": {
+        "name": "Hellas Verona",
+        "score": 1,
+        "team_id": "119"
+      },
+      "date": "2015-04-29",
+      "game_id": "403517",
+      "home": {
+        "name": "Sampdoria",
+        "score": 1,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 2,
+        "team_id": "110"
+      },
+      "date": "2015-04-28",
+      "game_id": "403512",
+      "home": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 2,
+        "team_id": "2734"
+      },
+      "date": "2015-04-26",
+      "game_id": "403526",
+      "home": {
+        "name": "Napoli",
+        "score": 4,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 3,
+        "team_id": "2925"
+      },
+      "date": "2015-04-26",
+      "game_id": "403519",
+      "home": {
+        "name": "Fiorentina",
+        "score": 1,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Cesena",
+        "score": 1,
+        "team_id": "3337"
+      },
+      "date": "2015-04-26",
+      "game_id": "403520",
+      "home": {
+        "name": "Genoa",
+        "score": 3,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Chievo Verona",
+        "score": 1,
+        "team_id": "238"
+      },
+      "date": "2015-04-26",
+      "game_id": "403521",
+      "home": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      },
+      "date": "2015-04-26",
+      "game_id": "403523",
+      "home": {
+        "name": "Torino",
+        "score": 2,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Palermo",
+        "score": 0,
+        "team_id": "2923"
+      },
+      "date": "2015-04-26",
+      "game_id": "403524",
+      "home": {
+        "name": "Parma",
+        "score": 1,
+        "team_id": "115"
+      }
+    },
+    {
+      "away": {
+        "name": "Sassuolo",
+        "score": 2,
+        "team_id": "3997"
+      },
+      "date": "2015-04-26",
+      "game_id": "403527",
+      "home": {
+        "name": "Hellas Verona",
+        "score": 3,
+        "team_id": "119"
+      }
+    },
+    {
+      "away": {
+        "name": "Empoli",
+        "score": 2,
+        "team_id": "2574"
+      },
+      "date": "2015-04-26",
+      "game_id": "403522",
+      "home": {
+        "name": "Atalanta",
+        "score": 2,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 1,
+        "team_id": "104"
+      },
+      "date": "2015-04-25",
+      "game_id": "403525",
+      "home": {
+        "name": "Internazionale",
+        "score": 2,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      },
+      "date": "2015-04-25",
+      "game_id": "403518",
+      "home": {
+        "name": "Udinese",
+        "score": 2,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Hellas Verona",
+        "score": 1,
+        "team_id": "119"
+      },
+      "date": "2015-04-20",
+      "game_id": "403537",
+      "home": {
+        "name": "Fiorentina",
+        "score": 0,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 0,
+        "team_id": "103"
+      },
+      "date": "2015-04-19",
+      "game_id": "403528",
+      "home": {
+        "name": "Internazionale",
+        "score": 0,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 3,
+        "team_id": "114"
+      },
+      "date": "2015-04-19",
+      "game_id": "403533",
+      "home": {
+        "name": "Cagliari",
+        "score": 0,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      },
+      "date": "2015-04-19",
+      "game_id": "403529",
+      "home": {
+        "name": "AS Roma",
+        "score": 1,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      },
+      "date": "2015-04-19",
+      "game_id": "403531",
+      "home": {
+        "name": "Palermo",
+        "score": 2,
+        "team_id": "2923"
+      }
+    },
+    {
+      "away": {
+        "name": "Parma",
+        "score": 2,
+        "team_id": "115"
+      },
+      "date": "2015-04-19",
+      "game_id": "403534",
+      "home": {
+        "name": "Empoli",
+        "score": 2,
+        "team_id": "2574"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      },
+      "date": "2015-04-19",
+      "game_id": "403536",
+      "home": {
+        "name": "Chievo Verona",
+        "score": 1,
+        "team_id": "238"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      },
+      "date": "2015-04-19",
+      "game_id": "403535",
+      "home": {
+        "name": "Sassuolo",
+        "score": 1,
+        "team_id": "3997"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 0,
+        "team_id": "112"
+      },
+      "date": "2015-04-18",
+      "game_id": "403532",
+      "home": {
+        "name": "Juventus",
+        "score": 2,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Cesena",
+        "score": 0,
+        "team_id": "3337"
+      },
+      "date": "2015-04-18",
+      "game_id": "403530",
+      "home": {
+        "name": "Sampdoria",
+        "score": 0,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Parma",
+        "score": 0,
+        "team_id": "115"
+      },
+      "date": "2015-04-15",
+      "game_id": "403594",
+      "home": {
+        "name": "Genoa",
+        "score": 2,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 1,
+        "team_id": "2734"
+      },
+      "date": "2015-04-12",
+      "game_id": "403546",
+      "home": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      }
+    }
+  ],
+  "offset": 32,
+  "rejected": {},
+  "season": 2014
+}

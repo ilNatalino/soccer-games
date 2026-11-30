@@ -1,0 +1,707 @@
+{
+  "games": [
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      },
+      "date": "2019-05-19",
+      "game_id": "522448",
+      "home": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 1,
+        "team_id": "110"
+      },
+      "date": "2019-05-19",
+      "game_id": "522453",
+      "home": {
+        "name": "Napoli",
+        "score": 4,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Frosinone",
+        "score": 0,
+        "team_id": "4057"
+      },
+      "date": "2019-05-19",
+      "game_id": "522452",
+      "home": {
+        "name": "AC Milan",
+        "score": 2,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 0,
+        "team_id": "109"
+      },
+      "date": "2019-05-19",
+      "game_id": "522451",
+      "home": {
+        "name": "Parma",
+        "score": 1,
+        "team_id": "115"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      },
+      "date": "2019-05-19",
+      "game_id": "522457",
+      "home": {
+        "name": "Empoli",
+        "score": 4,
+        "team_id": "2574"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 0,
+        "team_id": "2734"
+      },
+      "date": "2019-05-19",
+      "game_id": "522456",
+      "home": {
+        "name": "Chievo Verona",
+        "score": 0,
+        "team_id": "238"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 0,
+        "team_id": "104"
+      },
+      "date": "2019-05-18",
+      "game_id": "522454",
+      "home": {
+        "name": "Sassuolo",
+        "score": 0,
+        "team_id": "3997"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      },
+      "date": "2019-05-18",
+      "game_id": "522450",
+      "home": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "SPAL",
+        "score": 2,
+        "team_id": "3958"
+      },
+      "date": "2019-05-18",
+      "game_id": "522455",
+      "home": {
+        "name": "Udinese",
+        "score": 3,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Chievo Verona",
+        "score": 0,
+        "team_id": "238"
+      },
+      "date": "2019-05-13",
+      "game_id": "522458",
+      "home": {
+        "name": "Internazionale",
+        "score": 2,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Parma",
+        "score": 1,
+        "team_id": "115"
+      },
+      "date": "2019-05-13",
+      "game_id": "522465",
+      "home": {
+        "name": "Bologna",
+        "score": 4,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 0,
+        "team_id": "111"
+      },
+      "date": "2019-05-12",
+      "game_id": "522461",
+      "home": {
+        "name": "AS Roma",
+        "score": 2,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 2,
+        "team_id": "114"
+      },
+      "date": "2019-05-12",
+      "game_id": "522464",
+      "home": {
+        "name": "SPAL",
+        "score": 1,
+        "team_id": "3958"
+      }
+    },
+    {
+      "away": {
+        "name": "Empoli",
+        "score": 2,
+        "team_id": "2574"
+      },
+      "date": "2019-05-12",
+      "game_id": "522459",
+      "home": {
+        "name": "Sampdoria",
+        "score": 1,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 3,
+        "team_id": "118"
+      },
+      "date": "2019-05-12",
+      "game_id": "522467",
+      "home": {
+        "name": "Frosinone",
+        "score": 1,
+        "team_id": "4057"
+      }
+    },
+    {
+      "away": {
+        "name": "Sassuolo",
+        "score": 2,
+        "team_id": "3997"
+      },
+      "date": "2019-05-12",
+      "game_id": "522466",
+      "home": {
+        "name": "Torino",
+        "score": 3,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      },
+      "date": "2019-05-11",
+      "game_id": "522463",
+      "home": {
+        "name": "Fiorentina",
+        "score": 0,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 2,
+        "team_id": "112"
+      },
+      "date": "2019-05-11",
+      "game_id": "522462",
+      "home": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      },
+      "date": "2019-05-11",
+      "game_id": "522460",
+      "home": {
+        "name": "Atalanta",
+        "score": 2,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 1,
+        "team_id": "107"
+      },
+      "date": "2019-05-06",
+      "game_id": "522469",
+      "home": {
+        "name": "AC Milan",
+        "score": 2,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      },
+      "date": "2019-05-05",
+      "game_id": "522470",
+      "home": {
+        "name": "Napoli",
+        "score": 2,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 1,
+        "team_id": "104"
+      },
+      "date": "2019-05-05",
+      "game_id": "522474",
+      "home": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 3,
+        "team_id": "105"
+      },
+      "date": "2019-05-05",
+      "game_id": "522468",
+      "home": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Frosinone",
+        "score": 2,
+        "team_id": "4057"
+      },
+      "date": "2019-05-05",
+      "game_id": "522472",
+      "home": {
+        "name": "Sassuolo",
+        "score": 2,
+        "team_id": "3997"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 3,
+        "team_id": "2734"
+      },
+      "date": "2019-05-05",
+      "game_id": "522476",
+      "home": {
+        "name": "Parma",
+        "score": 3,
+        "team_id": "115"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 0,
+        "team_id": "109"
+      },
+      "date": "2019-05-05",
+      "game_id": "522471",
+      "home": {
+        "name": "Empoli",
+        "score": 1,
+        "team_id": "2574"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 0,
+        "team_id": "110"
+      },
+      "date": "2019-05-04",
+      "game_id": "522473",
+      "home": {
+        "name": "Udinese",
+        "score": 0,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "SPAL",
+        "score": 4,
+        "team_id": "3958"
+      },
+      "date": "2019-05-04",
+      "game_id": "522475",
+      "home": {
+        "name": "Chievo Verona",
+        "score": 0,
+        "team_id": "238"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      },
+      "date": "2019-05-03",
+      "game_id": "522477",
+      "home": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Sassuolo",
+        "score": 1,
+        "team_id": "3997"
+      },
+      "date": "2019-04-29",
+      "game_id": "522486",
+      "home": {
+        "name": "Fiorentina",
+        "score": 0,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 0,
+        "team_id": "118"
+      },
+      "date": "2019-04-29",
+      "game_id": "522487",
+      "home": {
+        "name": "Atalanta",
+        "score": 2,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 0,
+        "team_id": "103"
+      },
+      "date": "2019-04-28",
+      "game_id": "522483",
+      "home": {
+        "name": "Torino",
+        "score": 2,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 2,
+        "team_id": "112"
+      },
+      "date": "2019-04-28",
+      "game_id": "522482",
+      "home": {
+        "name": "Sampdoria",
+        "score": 1,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      },
+      "date": "2019-04-28",
+      "game_id": "522480",
+      "home": {
+        "name": "SPAL",
+        "score": 1,
+        "team_id": "3958"
+      }
+    },
+    {
+      "away": {
+        "name": "Parma",
+        "score": 1,
+        "team_id": "115"
+      },
+      "date": "2019-04-28",
+      "game_id": "522485",
+      "home": {
+        "name": "Chievo Verona",
+        "score": 1,
+        "team_id": "238"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 2,
+        "team_id": "114"
+      },
+      "date": "2019-04-28",
+      "game_id": "522484",
+      "home": {
+        "name": "Frosinone",
+        "score": 0,
+        "team_id": "4057"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      },
+      "date": "2019-04-27",
+      "game_id": "522481",
+      "home": {
+        "name": "Internazionale",
+        "score": 1,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 0,
+        "team_id": "2925"
+      },
+      "date": "2019-04-27",
+      "game_id": "522478",
+      "home": {
+        "name": "AS Roma",
+        "score": 3,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Empoli",
+        "score": 1,
+        "team_id": "2574"
+      },
+      "date": "2019-04-27",
+      "game_id": "522479",
+      "home": {
+        "name": "Bologna",
+        "score": 3,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 2,
+        "team_id": "105"
+      },
+      "date": "2019-04-22",
+      "game_id": "522497",
+      "home": {
+        "name": "Napoli",
+        "score": 1,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 1,
+        "team_id": "104"
+      },
+      "date": "2019-04-20",
+      "game_id": "522494",
+      "home": {
+        "name": "Internazionale",
+        "score": 1,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 1,
+        "team_id": "109"
+      },
+      "date": "2019-04-20",
+      "game_id": "522491",
+      "home": {
+        "name": "Juventus",
+        "score": 2,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      },
+      "date": "2019-04-20",
+      "game_id": "522488",
+      "home": {
+        "name": "Genoa",
+        "score": 0,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "SPAL",
+        "score": 4,
+        "team_id": "3958"
+      },
+      "date": "2019-04-20",
+      "game_id": "522489",
+      "home": {
+        "name": "Empoli",
+        "score": 2,
+        "team_id": "2574"
+      }
+    },
+    {
+      "away": {
+        "name": "Chievo Verona",
+        "score": 2,
+        "team_id": "238"
+      },
+      "date": "2019-04-20",
+      "game_id": "522490",
+      "home": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Frosinone",
+        "score": 0,
+        "team_id": "4057"
+      },
+      "date": "2019-04-20",
+      "game_id": "522492",
+      "home": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 0,
+        "team_id": "2734"
+      },
+      "date": "2019-04-20",
+      "game_id": "522495",
+      "home": {
+        "name": "Bologna",
+        "score": 3,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Sassuolo",
+        "score": 1,
+        "team_id": "3997"
+      },
+      "date": "2019-04-20",
+      "game_id": "522496",
+      "home": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      },
+      "date": "2019-04-20",
+      "game_id": "522493",
+      "home": {
+        "name": "Parma",
+        "score": 1,
+        "team_id": "115"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 0,
+        "team_id": "118"
+      },
+      "date": "2019-04-17",
+      "game_id": "522577",
+      "home": {
+        "name": "Lazio",
+        "score": 2,
+        "team_id": "112"
+      }
+    }
+  ],
+  "offset": 11,
+  "rejected": {},
+  "season": 2018
+}

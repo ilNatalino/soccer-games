@@ -1,0 +1,707 @@
+{
+  "games": [
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 1,
+        "team_id": "114"
+      },
+      "date": "2011-05-08",
+      "game_id": "304828",
+      "home": {
+        "name": "Lecce",
+        "score": 2,
+        "team_id": "113"
+      }
+    },
+    {
+      "away": {
+        "name": "Catania",
+        "score": 2,
+        "team_id": "3258"
+      },
+      "date": "2011-05-08",
+      "game_id": "304849",
+      "home": {
+        "name": "Brescia",
+        "score": 1,
+        "team_id": "108"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 0,
+        "team_id": "103"
+      },
+      "date": "2011-05-07",
+      "game_id": "304665",
+      "home": {
+        "name": "AS Roma",
+        "score": 0,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Bari",
+        "score": 1,
+        "team_id": "106"
+      },
+      "date": "2011-05-07",
+      "game_id": "304965",
+      "home": {
+        "name": "Palermo",
+        "score": 2,
+        "team_id": "2923"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      },
+      "date": "2011-05-02",
+      "game_id": "304807",
+      "home": {
+        "name": "Lazio",
+        "score": 0,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 3,
+        "team_id": "104"
+      },
+      "date": "2011-05-01",
+      "game_id": "304867",
+      "home": {
+        "name": "Bari",
+        "score": 2,
+        "team_id": "106"
+      }
+    },
+    {
+      "away": {
+        "name": "Brescia",
+        "score": 3,
+        "team_id": "108"
+      },
+      "date": "2011-05-01",
+      "game_id": "304633",
+      "home": {
+        "name": "Sampdoria",
+        "score": 3,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 0,
+        "team_id": "107"
+      },
+      "date": "2011-05-01",
+      "game_id": "304635",
+      "home": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 0,
+        "team_id": "2925"
+      },
+      "date": "2011-05-01",
+      "game_id": "304663",
+      "home": {
+        "name": "Catania",
+        "score": 2,
+        "team_id": "3258"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 2,
+        "team_id": "118"
+      },
+      "date": "2011-05-01",
+      "game_id": "304829",
+      "home": {
+        "name": "Fiorentina",
+        "score": 5,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Lecce",
+        "score": 0,
+        "team_id": "113"
+      },
+      "date": "2011-05-01",
+      "game_id": "304927",
+      "home": {
+        "name": "Chievo Verona",
+        "score": 1,
+        "team_id": "238"
+      }
+    },
+    {
+      "away": {
+        "name": "Palermo",
+        "score": 1,
+        "team_id": "2923"
+      },
+      "date": "2011-05-01",
+      "game_id": "304931",
+      "home": {
+        "name": "Parma",
+        "score": 3,
+        "team_id": "115"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 0,
+        "team_id": "3263"
+      },
+      "date": "2011-04-30",
+      "game_id": "304642",
+      "home": {
+        "name": "Napoli",
+        "score": 1,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 2,
+        "team_id": "110"
+      },
+      "date": "2011-04-30",
+      "game_id": "304788",
+      "home": {
+        "name": "Cesena",
+        "score": 1,
+        "team_id": "3337"
+      }
+    },
+    {
+      "away": {
+        "name": "Catania",
+        "score": 2,
+        "team_id": "3258"
+      },
+      "date": "2011-04-23",
+      "game_id": "304911",
+      "home": {
+        "name": "Juventus",
+        "score": 2,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      },
+      "date": "2011-04-23",
+      "game_id": "304779",
+      "home": {
+        "name": "Brescia",
+        "score": 0,
+        "team_id": "108"
+      }
+    },
+    {
+      "away": {
+        "name": "Lecce",
+        "score": 2,
+        "team_id": "113"
+      },
+      "date": "2011-04-23",
+      "game_id": "304643",
+      "home": {
+        "name": "Genoa",
+        "score": 4,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 1,
+        "team_id": "2734"
+      },
+      "date": "2011-04-23",
+      "game_id": "304760",
+      "home": {
+        "name": "Bari",
+        "score": 0,
+        "team_id": "106"
+      }
+    },
+    {
+      "away": {
+        "name": "Cesena",
+        "score": 2,
+        "team_id": "3337"
+      },
+      "date": "2011-04-23",
+      "game_id": "304764",
+      "home": {
+        "name": "Bologna",
+        "score": 0,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 2,
+        "team_id": "109"
+      },
+      "date": "2011-04-23",
+      "game_id": "304798",
+      "home": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Parma",
+        "score": 2,
+        "team_id": "115"
+      },
+      "date": "2011-04-23",
+      "game_id": "304941",
+      "home": {
+        "name": "Udinese",
+        "score": 0,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 1,
+        "team_id": "114"
+      },
+      "date": "2011-04-23",
+      "game_id": "304949",
+      "home": {
+        "name": "Palermo",
+        "score": 2,
+        "team_id": "2923"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      },
+      "date": "2011-04-23",
+      "game_id": "305008",
+      "home": {
+        "name": "Internazionale",
+        "score": 2,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Chievo Verona",
+        "score": 0,
+        "team_id": "238"
+      },
+      "date": "2011-04-23",
+      "game_id": "304659",
+      "home": {
+        "name": "AS Roma",
+        "score": 1,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 2,
+        "team_id": "118"
+      },
+      "date": "2011-04-17",
+      "game_id": "304855",
+      "home": {
+        "name": "Napoli",
+        "score": 1,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Brescia",
+        "score": 0,
+        "team_id": "108"
+      },
+      "date": "2011-04-17",
+      "game_id": "304690",
+      "home": {
+        "name": "Genoa",
+        "score": 3,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Bari",
+        "score": 0,
+        "team_id": "106"
+      },
+      "date": "2011-04-17",
+      "game_id": "304835",
+      "home": {
+        "name": "Cesena",
+        "score": 1,
+        "team_id": "3337"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 0,
+        "team_id": "111"
+      },
+      "date": "2011-04-17",
+      "game_id": "304857",
+      "home": {
+        "name": "Fiorentina",
+        "score": 0,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 0,
+        "team_id": "107"
+      },
+      "date": "2011-04-17",
+      "game_id": "304896",
+      "home": {
+        "name": "Chievo Verona",
+        "score": 2,
+        "team_id": "238"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 4,
+        "team_id": "112"
+      },
+      "date": "2011-04-17",
+      "game_id": "304958",
+      "home": {
+        "name": "Catania",
+        "score": 1,
+        "team_id": "3258"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 3,
+        "team_id": "2925"
+      },
+      "date": "2011-04-17",
+      "game_id": "304994",
+      "home": {
+        "name": "Lecce",
+        "score": 3,
+        "team_id": "113"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 0,
+        "team_id": "2734"
+      },
+      "date": "2011-04-16",
+      "game_id": "304910",
+      "home": {
+        "name": "AC Milan",
+        "score": 3,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 0,
+        "team_id": "110"
+      },
+      "date": "2011-04-16",
+      "game_id": "304952",
+      "home": {
+        "name": "Parma",
+        "score": 2,
+        "team_id": "115"
+      }
+    },
+    {
+      "away": {
+        "name": "Palermo",
+        "score": 3,
+        "team_id": "2923"
+      },
+      "date": "2011-04-16",
+      "game_id": "304658",
+      "home": {
+        "name": "AS Roma",
+        "score": 2,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 2,
+        "team_id": "103"
+      },
+      "date": "2011-04-10",
+      "game_id": "304748",
+      "home": {
+        "name": "Fiorentina",
+        "score": 1,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Lecce",
+        "score": 2,
+        "team_id": "113"
+      },
+      "date": "2011-04-10",
+      "game_id": "304639",
+      "home": {
+        "name": "Sampdoria",
+        "score": 1,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Catania",
+        "score": 1,
+        "team_id": "3258"
+      },
+      "date": "2011-04-10",
+      "game_id": "304669",
+      "home": {
+        "name": "Bari",
+        "score": 1,
+        "team_id": "106"
+      }
+    },
+    {
+      "away": {
+        "name": "Cesena",
+        "score": 2,
+        "team_id": "3337"
+      },
+      "date": "2011-04-10",
+      "game_id": "304738",
+      "home": {
+        "name": "Palermo",
+        "score": 2,
+        "team_id": "2923"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 2,
+        "team_id": "114"
+      },
+      "date": "2011-04-10",
+      "game_id": "304766",
+      "home": {
+        "name": "Bologna",
+        "score": 0,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Parma",
+        "score": 0,
+        "team_id": "115"
+      },
+      "date": "2011-04-10",
+      "game_id": "304826",
+      "home": {
+        "name": "Lazio",
+        "score": 2,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Brescia",
+        "score": 1,
+        "team_id": "108"
+      },
+      "date": "2011-04-10",
+      "game_id": "304861",
+      "home": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 2,
+        "team_id": "3263"
+      },
+      "date": "2011-04-10",
+      "game_id": "304948",
+      "home": {
+        "name": "Juventus",
+        "score": 3,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 2,
+        "team_id": "104"
+      },
+      "date": "2011-04-09",
+      "game_id": "304966",
+      "home": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Chievo Verona",
+        "score": 0,
+        "team_id": "238"
+      },
+      "date": "2011-04-09",
+      "game_id": "304685",
+      "home": {
+        "name": "Internazionale",
+        "score": 2,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 2,
+        "team_id": "111"
+      },
+      "date": "2011-04-03",
+      "game_id": "304836",
+      "home": {
+        "name": "AS Roma",
+        "score": 0,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Bari",
+        "score": 2,
+        "team_id": "106"
+      },
+      "date": "2011-04-03",
+      "game_id": "304759",
+      "home": {
+        "name": "Parma",
+        "score": 1,
+        "team_id": "115"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 2,
+        "team_id": "109"
+      },
+      "date": "2011-04-03",
+      "game_id": "304767",
+      "home": {
+        "name": "Cesena",
+        "score": 2,
+        "team_id": "3337"
+      }
+    },
+    {
+      "away": {
+        "name": "Palermo",
+        "score": 0,
+        "team_id": "2923"
+      },
+      "date": "2011-04-03",
+      "game_id": "304811",
+      "home": {
+        "name": "Catania",
+        "score": 4,
+        "team_id": "3258"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 0,
+        "team_id": "118"
+      },
+      "date": "2011-04-03",
+      "game_id": "304845",
+      "home": {
+        "name": "Lecce",
+        "score": 2,
+        "team_id": "113"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 0,
+        "team_id": "2734"
+      },
+      "date": "2011-04-03",
+      "game_id": "304882",
+      "home": {
+        "name": "Chievo Verona",
+        "score": 0,
+        "team_id": "238"
+      }
+    }
+  ],
+  "offset": 26,
+  "rejected": {},
+  "season": 2010
+}

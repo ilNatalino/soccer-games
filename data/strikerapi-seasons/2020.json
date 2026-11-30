@@ -1,0 +1,707 @@
+{
+  "games": [
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 3,
+        "team_id": "105"
+      },
+      "date": "2021-01-23",
+      "game_id": "582970",
+      "home": {
+        "name": "AC Milan",
+        "score": 0,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 0,
+        "team_id": "110"
+      },
+      "date": "2021-01-23",
+      "game_id": "582974",
+      "home": {
+        "name": "Udinese",
+        "score": 0,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Spezia",
+        "score": 3,
+        "team_id": "4056"
+      },
+      "date": "2021-01-23",
+      "game_id": "582978",
+      "home": {
+        "name": "AS Roma",
+        "score": 4,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 2,
+        "team_id": "239"
+      },
+      "date": "2021-01-22",
+      "game_id": "582979",
+      "home": {
+        "name": "Benevento",
+        "score": 2,
+        "team_id": "4059"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      },
+      "date": "2021-01-20",
+      "game_id": "583060",
+      "home": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 2,
+        "team_id": "103"
+      },
+      "date": "2021-01-18",
+      "game_id": "582985",
+      "home": {
+        "name": "Cagliari",
+        "score": 0,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 0,
+        "team_id": "111"
+      },
+      "date": "2021-01-17",
+      "game_id": "582984",
+      "home": {
+        "name": "Internazionale",
+        "score": 2,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 0,
+        "team_id": "3263"
+      },
+      "date": "2021-01-17",
+      "game_id": "582982",
+      "home": {
+        "name": "Atalanta",
+        "score": 0,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Benevento",
+        "score": 1,
+        "team_id": "4059"
+      },
+      "date": "2021-01-17",
+      "game_id": "582980",
+      "home": {
+        "name": "Crotone",
+        "score": 4,
+        "team_id": "3173"
+      }
+    },
+    {
+      "away": {
+        "name": "Parma",
+        "score": 1,
+        "team_id": "115"
+      },
+      "date": "2021-01-17",
+      "game_id": "582986",
+      "home": {
+        "name": "Sassuolo",
+        "score": 1,
+        "team_id": "3997"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 0,
+        "team_id": "109"
+      },
+      "date": "2021-01-17",
+      "game_id": "582981",
+      "home": {
+        "name": "Napoli",
+        "score": 6,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      },
+      "date": "2021-01-16",
+      "game_id": "582989",
+      "home": {
+        "name": "Sampdoria",
+        "score": 2,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Spezia",
+        "score": 0,
+        "team_id": "4056"
+      },
+      "date": "2021-01-16",
+      "game_id": "582988",
+      "home": {
+        "name": "Torino",
+        "score": 0,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Hellas Verona",
+        "score": 0,
+        "team_id": "119"
+      },
+      "date": "2021-01-16",
+      "game_id": "582983",
+      "home": {
+        "name": "Bologna",
+        "score": 1,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 0,
+        "team_id": "104"
+      },
+      "date": "2021-01-15",
+      "game_id": "582987",
+      "home": {
+        "name": "Lazio",
+        "score": 3,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 1,
+        "team_id": "2734"
+      },
+      "date": "2021-01-11",
+      "game_id": "582997",
+      "home": {
+        "name": "Spezia",
+        "score": 2,
+        "team_id": "4056"
+      }
+    },
+    {
+      "away": {
+        "name": "Sassuolo",
+        "score": 1,
+        "team_id": "3997"
+      },
+      "date": "2021-01-10",
+      "game_id": "582998",
+      "home": {
+        "name": "Juventus",
+        "score": 3,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 0,
+        "team_id": "2925"
+      },
+      "date": "2021-01-10",
+      "game_id": "582992",
+      "home": {
+        "name": "Fiorentina",
+        "score": 1,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Crotone",
+        "score": 1,
+        "team_id": "3173"
+      },
+      "date": "2021-01-10",
+      "game_id": "582993",
+      "home": {
+        "name": "Hellas Verona",
+        "score": 2,
+        "team_id": "119"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 2,
+        "team_id": "112"
+      },
+      "date": "2021-01-10",
+      "game_id": "582995",
+      "home": {
+        "name": "Parma",
+        "score": 0,
+        "team_id": "115"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 2,
+        "team_id": "114"
+      },
+      "date": "2021-01-10",
+      "game_id": "582996",
+      "home": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 2,
+        "team_id": "110"
+      },
+      "date": "2021-01-10",
+      "game_id": "582994",
+      "home": {
+        "name": "AS Roma",
+        "score": 2,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 0,
+        "team_id": "239"
+      },
+      "date": "2021-01-09",
+      "game_id": "582999",
+      "home": {
+        "name": "AC Milan",
+        "score": 2,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 0,
+        "team_id": "107"
+      },
+      "date": "2021-01-09",
+      "game_id": "582991",
+      "home": {
+        "name": "Genoa",
+        "score": 2,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 4,
+        "team_id": "105"
+      },
+      "date": "2021-01-09",
+      "game_id": "582990",
+      "home": {
+        "name": "Benevento",
+        "score": 1,
+        "team_id": "4059"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 3,
+        "team_id": "111"
+      },
+      "date": "2021-01-06",
+      "game_id": "583005",
+      "home": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Spezia",
+        "score": 2,
+        "team_id": "4056"
+      },
+      "date": "2021-01-06",
+      "game_id": "583008",
+      "home": {
+        "name": "Napoli",
+        "score": 1,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 1,
+        "team_id": "109"
+      },
+      "date": "2021-01-06",
+      "game_id": "583001",
+      "home": {
+        "name": "Lazio",
+        "score": 2,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      },
+      "date": "2021-01-06",
+      "game_id": "583002",
+      "home": {
+        "name": "Sassuolo",
+        "score": 2,
+        "team_id": "3997"
+      }
+    },
+    {
+      "away": {
+        "name": "Hellas Verona",
+        "score": 1,
+        "team_id": "119"
+      },
+      "date": "2021-01-06",
+      "game_id": "583003",
+      "home": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 1,
+        "team_id": "110"
+      },
+      "date": "2021-01-06",
+      "game_id": "583004",
+      "home": {
+        "name": "Sampdoria",
+        "score": 2,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Parma",
+        "score": 0,
+        "team_id": "115"
+      },
+      "date": "2021-01-06",
+      "game_id": "583006",
+      "home": {
+        "name": "Atalanta",
+        "score": 3,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 3,
+        "team_id": "104"
+      },
+      "date": "2021-01-06",
+      "game_id": "583007",
+      "home": {
+        "name": "Crotone",
+        "score": 1,
+        "team_id": "3173"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 2,
+        "team_id": "118"
+      },
+      "date": "2021-01-06",
+      "game_id": "583009",
+      "home": {
+        "name": "Bologna",
+        "score": 2,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Benevento",
+        "score": 2,
+        "team_id": "4059"
+      },
+      "date": "2021-01-06",
+      "game_id": "583000",
+      "home": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      },
+      "date": "2021-01-03",
+      "game_id": "583019",
+      "home": {
+        "name": "Juventus",
+        "score": 4,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 2,
+        "team_id": "103"
+      },
+      "date": "2021-01-03",
+      "game_id": "583014",
+      "home": {
+        "name": "Benevento",
+        "score": 0,
+        "team_id": "4059"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 0,
+        "team_id": "107"
+      },
+      "date": "2021-01-03",
+      "game_id": "583010",
+      "home": {
+        "name": "Fiorentina",
+        "score": 0,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Hellas Verona",
+        "score": 1,
+        "team_id": "119"
+      },
+      "date": "2021-01-03",
+      "game_id": "583012",
+      "home": {
+        "name": "Spezia",
+        "score": 0,
+        "team_id": "4056"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      },
+      "date": "2021-01-03",
+      "game_id": "583013",
+      "home": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 4,
+        "team_id": "114"
+      },
+      "date": "2021-01-03",
+      "game_id": "583015",
+      "home": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 0,
+        "team_id": "2734"
+      },
+      "date": "2021-01-03",
+      "game_id": "583016",
+      "home": {
+        "name": "AS Roma",
+        "score": 1,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Sassuolo",
+        "score": 1,
+        "team_id": "3997"
+      },
+      "date": "2021-01-03",
+      "game_id": "583017",
+      "home": {
+        "name": "Atalanta",
+        "score": 5,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 3,
+        "team_id": "239"
+      },
+      "date": "2021-01-03",
+      "game_id": "583018",
+      "home": {
+        "name": "Parma",
+        "score": 0,
+        "team_id": "115"
+      }
+    },
+    {
+      "away": {
+        "name": "Crotone",
+        "score": 2,
+        "team_id": "3173"
+      },
+      "date": "2021-01-03",
+      "game_id": "583011",
+      "home": {
+        "name": "Internazionale",
+        "score": 6,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 2,
+        "team_id": "105"
+      },
+      "date": "2020-12-23",
+      "game_id": "583020",
+      "home": {
+        "name": "Bologna",
+        "score": 2,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Benevento",
+        "score": 2,
+        "team_id": "4059"
+      },
+      "date": "2020-12-23",
+      "game_id": "583021",
+      "home": {
+        "name": "Udinese",
+        "score": 0,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 2,
+        "team_id": "2925"
+      },
+      "date": "2020-12-23",
+      "game_id": "583022",
+      "home": {
+        "name": "AS Roma",
+        "score": 3,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 2,
+        "team_id": "3263"
+      },
+      "date": "2020-12-23",
+      "game_id": "583024",
+      "home": {
+        "name": "Spezia",
+        "score": 1,
+        "team_id": "4056"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 2,
+        "team_id": "112"
+      },
+      "date": "2020-12-23",
+      "game_id": "583026",
+      "home": {
+        "name": "AC Milan",
+        "score": 3,
+        "team_id": "103"
+      }
+    }
+  ],
+  "offset": 197,
+  "rejected": {},
+  "season": 2020
+}

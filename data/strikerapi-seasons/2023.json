@@ -1,0 +1,707 @@
+{
+  "games": [
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 0,
+        "team_id": "118"
+      },
+      "date": "2024-01-27",
+      "game_id": "679430",
+      "home": {
+        "name": "Atalanta",
+        "score": 2,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 2,
+        "team_id": "239"
+      },
+      "date": "2024-01-26",
+      "game_id": "679439",
+      "home": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 3,
+        "team_id": "111"
+      },
+      "date": "2024-01-21",
+      "game_id": "679427",
+      "home": {
+        "name": "Lecce",
+        "score": 0,
+        "team_id": "113"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 2,
+        "team_id": "3263"
+      },
+      "date": "2024-01-21",
+      "game_id": "679429",
+      "home": {
+        "name": "Salernitana",
+        "score": 1,
+        "team_id": "3240"
+      }
+    },
+    {
+      "away": {
+        "name": "Monza",
+        "score": 0,
+        "team_id": "4007"
+      },
+      "date": "2024-01-21",
+      "game_id": "679422",
+      "home": {
+        "name": "Empoli",
+        "score": 3,
+        "team_id": "2574"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      },
+      "date": "2024-01-21",
+      "game_id": "679425",
+      "home": {
+        "name": "Frosinone",
+        "score": 3,
+        "team_id": "4057"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 3,
+        "team_id": "103"
+      },
+      "date": "2024-01-20",
+      "game_id": "679421",
+      "home": {
+        "name": "Udinese",
+        "score": 2,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Hellas Verona",
+        "score": 1,
+        "team_id": "119"
+      },
+      "date": "2024-01-20",
+      "game_id": "679428",
+      "home": {
+        "name": "AS Roma",
+        "score": 2,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Sassuolo",
+        "score": 0,
+        "team_id": "3997"
+      },
+      "date": "2024-01-16",
+      "game_id": "679419",
+      "home": {
+        "name": "Juventus",
+        "score": 3,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Frosinone",
+        "score": 0,
+        "team_id": "4057"
+      },
+      "date": "2024-01-15",
+      "game_id": "679418",
+      "home": {
+        "name": "Atalanta",
+        "score": 5,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 1,
+        "team_id": "104"
+      },
+      "date": "2024-01-14",
+      "game_id": "679411",
+      "home": {
+        "name": "AC Milan",
+        "score": 3,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 2,
+        "team_id": "118"
+      },
+      "date": "2024-01-14",
+      "game_id": "679416",
+      "home": {
+        "name": "Fiorentina",
+        "score": 2,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 1,
+        "team_id": "107"
+      },
+      "date": "2024-01-14",
+      "game_id": "679417",
+      "home": {
+        "name": "Cagliari",
+        "score": 2,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Lecce",
+        "score": 0,
+        "team_id": "113"
+      },
+      "date": "2024-01-14",
+      "game_id": "679410",
+      "home": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 5,
+        "team_id": "110"
+      },
+      "date": "2024-01-13",
+      "game_id": "679412",
+      "home": {
+        "name": "Monza",
+        "score": 1,
+        "team_id": "4007"
+      }
+    },
+    {
+      "away": {
+        "name": "Empoli",
+        "score": 1,
+        "team_id": "2574"
+      },
+      "date": "2024-01-13",
+      "game_id": "679414",
+      "home": {
+        "name": "Hellas Verona",
+        "score": 2,
+        "team_id": "119"
+      }
+    },
+    {
+      "away": {
+        "name": "Salernitana",
+        "score": 1,
+        "team_id": "3240"
+      },
+      "date": "2024-01-13",
+      "game_id": "679413",
+      "home": {
+        "name": "Napoli",
+        "score": 2,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 0,
+        "team_id": "239"
+      },
+      "date": "2024-01-13",
+      "game_id": "679415",
+      "home": {
+        "name": "Genoa",
+        "score": 0,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      },
+      "date": "2024-01-07",
+      "game_id": "679403",
+      "home": {
+        "name": "AS Roma",
+        "score": 1,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 2,
+        "team_id": "111"
+      },
+      "date": "2024-01-07",
+      "game_id": "679402",
+      "home": {
+        "name": "Salernitana",
+        "score": 1,
+        "team_id": "3240"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 0,
+        "team_id": "114"
+      },
+      "date": "2024-01-07",
+      "game_id": "679400",
+      "home": {
+        "name": "Torino",
+        "score": 3,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 2,
+        "team_id": "112"
+      },
+      "date": "2024-01-07",
+      "game_id": "679404",
+      "home": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 3,
+        "team_id": "103"
+      },
+      "date": "2024-01-07",
+      "game_id": "679407",
+      "home": {
+        "name": "Empoli",
+        "score": 0,
+        "team_id": "2574"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 0,
+        "team_id": "109"
+      },
+      "date": "2024-01-06",
+      "game_id": "679401",
+      "home": {
+        "name": "Sassuolo",
+        "score": 1,
+        "team_id": "3997"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      },
+      "date": "2024-01-06",
+      "game_id": "679409",
+      "home": {
+        "name": "Lecce",
+        "score": 1,
+        "team_id": "113"
+      }
+    },
+    {
+      "away": {
+        "name": "Monza",
+        "score": 3,
+        "team_id": "4007"
+      },
+      "date": "2024-01-06",
+      "game_id": "679406",
+      "home": {
+        "name": "Frosinone",
+        "score": 2,
+        "team_id": "4057"
+      }
+    },
+    {
+      "away": {
+        "name": "Hellas Verona",
+        "score": 1,
+        "team_id": "119"
+      },
+      "date": "2024-01-06",
+      "game_id": "679405",
+      "home": {
+        "name": "Internazionale",
+        "score": 2,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      },
+      "date": "2024-01-05",
+      "game_id": "679408",
+      "home": {
+        "name": "Bologna",
+        "score": 1,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 0,
+        "team_id": "104"
+      },
+      "date": "2023-12-30",
+      "game_id": "679395",
+      "home": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Salernitana",
+        "score": 1,
+        "team_id": "3240"
+      },
+      "date": "2023-12-30",
+      "game_id": "679391",
+      "home": {
+        "name": "Hellas Verona",
+        "score": 0,
+        "team_id": "119"
+      }
+    },
+    {
+      "away": {
+        "name": "Sassuolo",
+        "score": 0,
+        "team_id": "3997"
+      },
+      "date": "2023-12-30",
+      "game_id": "679393",
+      "home": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 0,
+        "team_id": "107"
+      },
+      "date": "2023-12-30",
+      "game_id": "679394",
+      "home": {
+        "name": "Udinese",
+        "score": 3,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Empoli",
+        "score": 0,
+        "team_id": "2574"
+      },
+      "date": "2023-12-30",
+      "game_id": "679398",
+      "home": {
+        "name": "Cagliari",
+        "score": 0,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Lecce",
+        "score": 0,
+        "team_id": "113"
+      },
+      "date": "2023-12-30",
+      "game_id": "679390",
+      "home": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 1,
+        "team_id": "110"
+      },
+      "date": "2023-12-29",
+      "game_id": "679396",
+      "home": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Frosinone",
+        "score": 1,
+        "team_id": "4057"
+      },
+      "date": "2023-12-29",
+      "game_id": "679399",
+      "home": {
+        "name": "Lazio",
+        "score": 3,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Monza",
+        "score": 0,
+        "team_id": "4007"
+      },
+      "date": "2023-12-29",
+      "game_id": "679392",
+      "home": {
+        "name": "Napoli",
+        "score": 0,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 0,
+        "team_id": "239"
+      },
+      "date": "2023-12-29",
+      "game_id": "679397",
+      "home": {
+        "name": "Fiorentina",
+        "score": 1,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 0,
+        "team_id": "114"
+      },
+      "date": "2023-12-23",
+      "game_id": "679382",
+      "home": {
+        "name": "AS Roma",
+        "score": 2,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Lecce",
+        "score": 0,
+        "team_id": "113"
+      },
+      "date": "2023-12-23",
+      "game_id": "679380",
+      "home": {
+        "name": "Internazionale",
+        "score": 2,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 0,
+        "team_id": "2925"
+      },
+      "date": "2023-12-23",
+      "game_id": "679386",
+      "home": {
+        "name": "Hellas Verona",
+        "score": 2,
+        "team_id": "119"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      },
+      "date": "2023-12-23",
+      "game_id": "679385",
+      "home": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 0,
+        "team_id": "105"
+      },
+      "date": "2023-12-23",
+      "game_id": "679388",
+      "home": {
+        "name": "Bologna",
+        "score": 1,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 2,
+        "team_id": "111"
+      },
+      "date": "2023-12-23",
+      "game_id": "679381",
+      "home": {
+        "name": "Frosinone",
+        "score": 1,
+        "team_id": "4057"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 2,
+        "team_id": "103"
+      },
+      "date": "2023-12-22",
+      "game_id": "679383",
+      "home": {
+        "name": "Salernitana",
+        "score": 2,
+        "team_id": "3240"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 1,
+        "team_id": "109"
+      },
+      "date": "2023-12-22",
+      "game_id": "679387",
+      "home": {
+        "name": "Monza",
+        "score": 0,
+        "team_id": "4007"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 2,
+        "team_id": "3263"
+      },
+      "date": "2023-12-22",
+      "game_id": "679384",
+      "home": {
+        "name": "Sassuolo",
+        "score": 1,
+        "team_id": "3997"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 2,
+        "team_id": "112"
+      },
+      "date": "2023-12-22",
+      "game_id": "679389",
+      "home": {
+        "name": "Empoli",
+        "score": 0,
+        "team_id": "2574"
+      }
+    },
+    {
+      "away": {
+        "name": "Salernitana",
+        "score": 1,
+        "team_id": "3240"
+      },
+      "date": "2023-12-18",
+      "game_id": "679370",
+      "home": {
+        "name": "Atalanta",
+        "score": 4,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 2,
+        "team_id": "110"
+      },
+      "date": "2023-12-17",
+      "game_id": "679375",
+      "home": {
+        "name": "Lazio",
+        "score": 0,
+        "team_id": "112"
+      }
+    }
+  ],
+  "offset": 172,
+  "rejected": {},
+  "season": 2023
+}

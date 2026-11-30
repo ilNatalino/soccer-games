@@ -1,0 +1,707 @@
+{
+  "games": [
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 1,
+        "team_id": "109"
+      },
+      "date": "2016-03-04",
+      "game_id": "431993",
+      "home": {
+        "name": "AS Roma",
+        "score": 4,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 1,
+        "team_id": "114"
+      },
+      "date": "2016-02-29",
+      "game_id": "432004",
+      "home": {
+        "name": "Fiorentina",
+        "score": 1,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Sassuolo",
+        "score": 2,
+        "team_id": "3997"
+      },
+      "date": "2016-02-29",
+      "game_id": "432006",
+      "home": {
+        "name": "Lazio",
+        "score": 0,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 0,
+        "team_id": "110"
+      },
+      "date": "2016-02-28",
+      "game_id": "432003",
+      "home": {
+        "name": "Juventus",
+        "score": 2,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      },
+      "date": "2016-02-28",
+      "game_id": "431999",
+      "home": {
+        "name": "Carpi",
+        "score": 1,
+        "team_id": "11126"
+      }
+    },
+    {
+      "away": {
+        "name": "Frosinone",
+        "score": 0,
+        "team_id": "4057"
+      },
+      "date": "2016-02-28",
+      "game_id": "432001",
+      "home": {
+        "name": "Sampdoria",
+        "score": 2,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 0,
+        "team_id": "3263"
+      },
+      "date": "2016-02-28",
+      "game_id": "432002",
+      "home": {
+        "name": "Chievo Verona",
+        "score": 1,
+        "team_id": "238"
+      }
+    },
+    {
+      "away": {
+        "name": "Hellas Verona",
+        "score": 0,
+        "team_id": "119"
+      },
+      "date": "2016-02-28",
+      "game_id": "432008",
+      "home": {
+        "name": "Udinese",
+        "score": 2,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 0,
+        "team_id": "107"
+      },
+      "date": "2016-02-28",
+      "game_id": "432000",
+      "home": {
+        "name": "Palermo",
+        "score": 0,
+        "team_id": "2923"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 0,
+        "team_id": "239"
+      },
+      "date": "2016-02-27",
+      "game_id": "432007",
+      "home": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 3,
+        "team_id": "104"
+      },
+      "date": "2016-02-27",
+      "game_id": "432005",
+      "home": {
+        "name": "Empoli",
+        "score": 1,
+        "team_id": "2574"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      },
+      "date": "2016-02-22",
+      "game_id": "432009",
+      "home": {
+        "name": "Napoli",
+        "score": 1,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Palermo",
+        "score": 0,
+        "team_id": "2923"
+      },
+      "date": "2016-02-21",
+      "game_id": "432016",
+      "home": {
+        "name": "AS Roma",
+        "score": 5,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 0,
+        "team_id": "112"
+      },
+      "date": "2016-02-21",
+      "game_id": "432015",
+      "home": {
+        "name": "Frosinone",
+        "score": 0,
+        "team_id": "4057"
+      }
+    },
+    {
+      "away": {
+        "name": "Carpi",
+        "score": 0,
+        "team_id": "11126"
+      },
+      "date": "2016-02-21",
+      "game_id": "432010",
+      "home": {
+        "name": "Torino",
+        "score": 0,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Empoli",
+        "score": 2,
+        "team_id": "2574"
+      },
+      "date": "2016-02-21",
+      "game_id": "432012",
+      "home": {
+        "name": "Sassuolo",
+        "score": 3,
+        "team_id": "3997"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 3,
+        "team_id": "109"
+      },
+      "date": "2016-02-21",
+      "game_id": "432013",
+      "home": {
+        "name": "Atalanta",
+        "score": 2,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      },
+      "date": "2016-02-21",
+      "game_id": "432018",
+      "home": {
+        "name": "Genoa",
+        "score": 2,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 1,
+        "team_id": "2734"
+      },
+      "date": "2016-02-20",
+      "game_id": "432017",
+      "home": {
+        "name": "Internazionale",
+        "score": 3,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Chievo Verona",
+        "score": 1,
+        "team_id": "238"
+      },
+      "date": "2016-02-20",
+      "game_id": "432011",
+      "home": {
+        "name": "Hellas Verona",
+        "score": 3,
+        "team_id": "119"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 0,
+        "team_id": "111"
+      },
+      "date": "2016-02-19",
+      "game_id": "432014",
+      "home": {
+        "name": "Bologna",
+        "score": 0,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 1,
+        "team_id": "110"
+      },
+      "date": "2016-02-14",
+      "game_id": "432023",
+      "home": {
+        "name": "Fiorentina",
+        "score": 2,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 0,
+        "team_id": "105"
+      },
+      "date": "2016-02-14",
+      "game_id": "432019",
+      "home": {
+        "name": "Sampdoria",
+        "score": 0,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 1,
+        "team_id": "107"
+      },
+      "date": "2016-02-14",
+      "game_id": "432020",
+      "home": {
+        "name": "Udinese",
+        "score": 0,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 3,
+        "team_id": "239"
+      },
+      "date": "2016-02-14",
+      "game_id": "432027",
+      "home": {
+        "name": "Palermo",
+        "score": 1,
+        "team_id": "2923"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      },
+      "date": "2016-02-14",
+      "game_id": "432022",
+      "home": {
+        "name": "AC Milan",
+        "score": 2,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 0,
+        "team_id": "114"
+      },
+      "date": "2016-02-13",
+      "game_id": "432024",
+      "home": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Sassuolo",
+        "score": 1,
+        "team_id": "3997"
+      },
+      "date": "2016-02-13",
+      "game_id": "432026",
+      "home": {
+        "name": "Chievo Verona",
+        "score": 1,
+        "team_id": "238"
+      }
+    },
+    {
+      "away": {
+        "name": "Frosinone",
+        "score": 2,
+        "team_id": "4057"
+      },
+      "date": "2016-02-13",
+      "game_id": "432021",
+      "home": {
+        "name": "Empoli",
+        "score": 1,
+        "team_id": "2574"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 3,
+        "team_id": "104"
+      },
+      "date": "2016-02-12",
+      "game_id": "432025",
+      "home": {
+        "name": "Carpi",
+        "score": 1,
+        "team_id": "11126"
+      }
+    },
+    {
+      "away": {
+        "name": "Hellas Verona",
+        "score": 2,
+        "team_id": "119"
+      },
+      "date": "2016-02-11",
+      "game_id": "432028",
+      "home": {
+        "name": "Lazio",
+        "score": 5,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 1,
+        "team_id": "2734"
+      },
+      "date": "2016-02-07",
+      "game_id": "432037",
+      "home": {
+        "name": "AS Roma",
+        "score": 2,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Empoli",
+        "score": 0,
+        "team_id": "2574"
+      },
+      "date": "2016-02-07",
+      "game_id": "432031",
+      "home": {
+        "name": "Atalanta",
+        "score": 0,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Carpi",
+        "score": 0,
+        "team_id": "11126"
+      },
+      "date": "2016-02-07",
+      "game_id": "432029",
+      "home": {
+        "name": "Napoli",
+        "score": 1,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Chievo Verona",
+        "score": 2,
+        "team_id": "238"
+      },
+      "date": "2016-02-07",
+      "game_id": "432030",
+      "home": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 2,
+        "team_id": "111"
+      },
+      "date": "2016-02-07",
+      "game_id": "432034",
+      "home": {
+        "name": "Frosinone",
+        "score": 0,
+        "team_id": "4057"
+      }
+    },
+    {
+      "away": {
+        "name": "Palermo",
+        "score": 2,
+        "team_id": "2923"
+      },
+      "date": "2016-02-07",
+      "game_id": "432036",
+      "home": {
+        "name": "Sassuolo",
+        "score": 2,
+        "team_id": "3997"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      },
+      "date": "2016-02-07",
+      "game_id": "432038",
+      "home": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 3,
+        "team_id": "110"
+      },
+      "date": "2016-02-07",
+      "game_id": "432033",
+      "home": {
+        "name": "Hellas Verona",
+        "score": 3,
+        "team_id": "119"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 0,
+        "team_id": "112"
+      },
+      "date": "2016-02-06",
+      "game_id": "432035",
+      "home": {
+        "name": "Genoa",
+        "score": 0,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 1,
+        "team_id": "109"
+      },
+      "date": "2016-02-06",
+      "game_id": "432032",
+      "home": {
+        "name": "Bologna",
+        "score": 1,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 2,
+        "team_id": "103"
+      },
+      "date": "2016-02-03",
+      "game_id": "432039",
+      "home": {
+        "name": "Palermo",
+        "score": 0,
+        "team_id": "2923"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      },
+      "date": "2016-02-03",
+      "game_id": "432040",
+      "home": {
+        "name": "Hellas Verona",
+        "score": 2,
+        "team_id": "119"
+      }
+    },
+    {
+      "away": {
+        "name": "Carpi",
+        "score": 1,
+        "team_id": "11126"
+      },
+      "date": "2016-02-03",
+      "game_id": "432042",
+      "home": {
+        "name": "Fiorentina",
+        "score": 2,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Chievo Verona",
+        "score": 0,
+        "team_id": "238"
+      },
+      "date": "2016-02-03",
+      "game_id": "432043",
+      "home": {
+        "name": "Internazionale",
+        "score": 1,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 0,
+        "team_id": "3263"
+      },
+      "date": "2016-02-03",
+      "game_id": "432044",
+      "home": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 2,
+        "team_id": "114"
+      },
+      "date": "2016-02-03",
+      "game_id": "432045",
+      "home": {
+        "name": "Lazio",
+        "score": 0,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 2,
+        "team_id": "239"
+      },
+      "date": "2016-02-03",
+      "game_id": "432047",
+      "home": {
+        "name": "Sampdoria",
+        "score": 2,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      },
+      "date": "2016-02-03",
+      "game_id": "432048",
+      "home": {
+        "name": "Empoli",
+        "score": 1,
+        "team_id": "2574"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 0,
+        "team_id": "107"
+      },
+      "date": "2016-02-03",
+      "game_id": "432041",
+      "home": {
+        "name": "Frosinone",
+        "score": 1,
+        "team_id": "4057"
+      }
+    }
+  ],
+  "offset": 109,
+  "rejected": {},
+  "season": 2015
+}

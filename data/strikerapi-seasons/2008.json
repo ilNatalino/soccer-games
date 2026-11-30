@@ -1,0 +1,682 @@
+{
+  "games": [
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 1,
+        "team_id": "2734"
+      },
+      "date": "2009-02-15",
+      "game_id": "251436",
+      "home": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      },
+      "date": "2009-02-15",
+      "game_id": "251440",
+      "home": {
+        "name": "Siena",
+        "score": 1,
+        "team_id": "2735"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 1,
+        "team_id": "107"
+      },
+      "date": "2009-02-14",
+      "game_id": "251411",
+      "home": {
+        "name": "Napoli",
+        "score": 1,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      },
+      "date": "2009-02-14",
+      "game_id": "251438",
+      "home": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 1,
+        "team_id": "114"
+      },
+      "date": "2009-02-08",
+      "game_id": "251393",
+      "home": {
+        "name": "Palermo",
+        "score": 2,
+        "team_id": "2923"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      },
+      "date": "2009-02-08",
+      "game_id": "251383",
+      "home": {
+        "name": "Cagliari",
+        "score": 0,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 0,
+        "team_id": "107"
+      },
+      "date": "2009-02-08",
+      "game_id": "251384",
+      "home": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Chievo Verona",
+        "score": 1,
+        "team_id": "238"
+      },
+      "date": "2009-02-08",
+      "game_id": "251385",
+      "home": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 0,
+        "team_id": "3263"
+      },
+      "date": "2009-02-08",
+      "game_id": "251386",
+      "home": {
+        "name": "AS Roma",
+        "score": 3,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 2,
+        "team_id": "111"
+      },
+      "date": "2009-02-08",
+      "game_id": "251390",
+      "home": {
+        "name": "Catania",
+        "score": 1,
+        "team_id": "3258"
+      }
+    },
+    {
+      "away": {
+        "name": "Siena",
+        "score": 2,
+        "team_id": "2735"
+      },
+      "date": "2009-02-08",
+      "game_id": "251398",
+      "home": {
+        "name": "Sampdoria",
+        "score": 2,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Reggina",
+        "score": 1,
+        "team_id": "117"
+      },
+      "date": "2009-02-07",
+      "game_id": "251395",
+      "home": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 3,
+        "team_id": "110"
+      },
+      "date": "2009-02-07",
+      "game_id": "251388",
+      "home": {
+        "name": "Lecce",
+        "score": 0,
+        "team_id": "113"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 3,
+        "team_id": "109"
+      },
+      "date": "2009-02-02",
+      "game_id": "251365",
+      "home": {
+        "name": "Bologna",
+        "score": 1,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 3,
+        "team_id": "103"
+      },
+      "date": "2009-02-01",
+      "game_id": "251367",
+      "home": {
+        "name": "Lazio",
+        "score": 0,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Catania",
+        "score": 0,
+        "team_id": "3258"
+      },
+      "date": "2009-02-01",
+      "game_id": "251364",
+      "home": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Lecce",
+        "score": 2,
+        "team_id": "113"
+      },
+      "date": "2009-02-01",
+      "game_id": "251366",
+      "home": {
+        "name": "Siena",
+        "score": 1,
+        "team_id": "2735"
+      }
+    },
+    {
+      "away": {
+        "name": "Palermo",
+        "score": 0,
+        "team_id": "2923"
+      },
+      "date": "2009-02-01",
+      "game_id": "251369",
+      "home": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 2,
+        "team_id": "104"
+      },
+      "date": "2009-02-01",
+      "game_id": "251371",
+      "home": {
+        "name": "Reggina",
+        "score": 2,
+        "team_id": "117"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 1,
+        "team_id": "2734"
+      },
+      "date": "2009-02-01",
+      "game_id": "251374",
+      "home": {
+        "name": "Chievo Verona",
+        "score": 1,
+        "team_id": "238"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      },
+      "date": "2009-02-01",
+      "game_id": "251377",
+      "home": {
+        "name": "Internazionale",
+        "score": 1,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 3,
+        "team_id": "2925"
+      },
+      "date": "2009-01-31",
+      "game_id": "251363",
+      "home": {
+        "name": "Juventus",
+        "score": 2,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 2,
+        "team_id": "118"
+      },
+      "date": "2009-01-31",
+      "game_id": "251378",
+      "home": {
+        "name": "Napoli",
+        "score": 2,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 1,
+        "team_id": "107"
+      },
+      "date": "2009-01-28",
+      "game_id": "251268",
+      "home": {
+        "name": "Atalanta",
+        "score": 0,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      },
+      "date": "2009-01-28",
+      "game_id": "251270",
+      "home": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 2,
+        "team_id": "110"
+      },
+      "date": "2009-01-28",
+      "game_id": "251273",
+      "home": {
+        "name": "Catania",
+        "score": 0,
+        "team_id": "3258"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      },
+      "date": "2009-01-28",
+      "game_id": "251275",
+      "home": {
+        "name": "Udinese",
+        "score": 2,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      },
+      "date": "2009-01-28",
+      "game_id": "251276",
+      "home": {
+        "name": "Sampdoria",
+        "score": 3,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Lecce",
+        "score": 1,
+        "team_id": "113"
+      },
+      "date": "2009-01-28",
+      "game_id": "251277",
+      "home": {
+        "name": "Chievo Verona",
+        "score": 1,
+        "team_id": "238"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 1,
+        "team_id": "114"
+      },
+      "date": "2009-01-28",
+      "game_id": "251278",
+      "home": {
+        "name": "Fiorentina",
+        "score": 2,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Palermo",
+        "score": 1,
+        "team_id": "2923"
+      },
+      "date": "2009-01-28",
+      "game_id": "251279",
+      "home": {
+        "name": "AS Roma",
+        "score": 2,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Reggina",
+        "score": 0,
+        "team_id": "117"
+      },
+      "date": "2009-01-28",
+      "game_id": "251280",
+      "home": {
+        "name": "Torino",
+        "score": 0,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Siena",
+        "score": 0,
+        "team_id": "2735"
+      },
+      "date": "2009-01-28",
+      "game_id": "251282",
+      "home": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 0,
+        "team_id": "2734"
+      },
+      "date": "2009-01-25",
+      "game_id": "251254",
+      "home": {
+        "name": "Internazionale",
+        "score": 1,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 0,
+        "team_id": "105"
+      },
+      "date": "2009-01-25",
+      "game_id": "251233",
+      "home": {
+        "name": "Siena",
+        "score": 1,
+        "team_id": "2735"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 4,
+        "team_id": "2925"
+      },
+      "date": "2009-01-25",
+      "game_id": "251237",
+      "home": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Catania",
+        "score": 1,
+        "team_id": "3258"
+      },
+      "date": "2009-01-25",
+      "game_id": "251240",
+      "home": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 4,
+        "team_id": "103"
+      },
+      "date": "2009-01-25",
+      "game_id": "251250",
+      "home": {
+        "name": "Bologna",
+        "score": 1,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 3,
+        "team_id": "104"
+      },
+      "date": "2009-01-25",
+      "game_id": "251252",
+      "home": {
+        "name": "Napoli",
+        "score": 0,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 3,
+        "team_id": "239"
+      },
+      "date": "2009-01-25",
+      "game_id": "251258",
+      "home": {
+        "name": "Lecce",
+        "score": 3,
+        "team_id": "113"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 2,
+        "team_id": "118"
+      },
+      "date": "2009-01-25",
+      "game_id": "251260",
+      "home": {
+        "name": "Palermo",
+        "score": 3,
+        "team_id": "2923"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 0,
+        "team_id": "109"
+      },
+      "date": "2009-01-24",
+      "game_id": "251247",
+      "home": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Chievo Verona",
+        "score": 1,
+        "team_id": "238"
+      },
+      "date": "2009-01-24",
+      "game_id": "251245",
+      "home": {
+        "name": "Reggina",
+        "score": 0,
+        "team_id": "117"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      },
+      "date": "2009-01-18",
+      "game_id": "251475",
+      "home": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 1,
+        "team_id": "110"
+      },
+      "date": "2009-01-18",
+      "game_id": "251470",
+      "home": {
+        "name": "Atalanta",
+        "score": 3,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 0,
+        "team_id": "118"
+      },
+      "date": "2009-01-18",
+      "game_id": "251472",
+      "home": {
+        "name": "Cagliari",
+        "score": 2,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 2,
+        "team_id": "107"
+      },
+      "date": "2009-01-18",
+      "game_id": "251473",
+      "home": {
+        "name": "Catania",
+        "score": 1,
+        "team_id": "3258"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 2,
+        "team_id": "3263"
+      },
+      "date": "2009-01-18",
+      "game_id": "251476",
+      "home": {
+        "name": "Lecce",
+        "score": 0,
+        "team_id": "113"
+      }
+    }
+  ],
+  "offset": 146,
+  "rejected": {
+    "251391": "nessuna formazione valida (Fiorentina: attesi undici titolari distinti, Lazio: attesi undici titolari distinti)",
+    "251474": "nessuna formazione valida (Chievo Verona: attesi undici titolari distinti, Napoli: modulo mancante o non valido)"
+  },
+  "season": 2008
+}
