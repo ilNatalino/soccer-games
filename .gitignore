@@ -6,3 +6,4 @@ src/strikerapi/*
 !src/strikerapi/game-*.json
 /.env
 /.vercel/
+__pycache__/
