@@ -21,7 +21,15 @@ REPO = Path(__file__).resolve().parents[1]
 OUTPUT = REPO / 'src' / 'strikerapi'
 CALENDAR = REPO / 'src' / 'calendar.json'
 ENV_FILE = REPO / '.env'
-FIRST_SERIE_A_SEASON = 2001
+NAME_OVERRIDES = REPO / 'src' / 'strikerapi-name-overrides.json'
+NAME_REVIEW = REPO / 'src' / 'strikerapi-name-review.json'
+SEASONS = REPO / 'data' / 'strikerapi-seasons'
+# Da questa stagione StrikerAPI ha le formazioni di tutte le partite: https://strikerapi.com/serie-a
+FIRST_CANDIDATE_SEASON = 2007
+SEASON_MATCHES = 380
+SEASON_PAGE_SIZE = 50
+# StrikerAPI conta le richieste per minuto: https://strikerapi.com/docs#rate-limits
+RATE_LIMIT_WAIT = 60
 
 
 def request_data(tool, key, **params):
@@ -39,9 +47,9 @@ def request_data(tool, key, **params):
         except HTTPError as error:
             if tool == 'get_lineups' and error.code == 404:
                 raise ValueError('formazione non disponibile') from None
-            if tool == 'search_players' and error.code == 429 and attempt + 1 < attempts:
+            if error.code == 429 and attempt + 1 < attempts:
                 retry_after = (error.headers or {}).get('Retry-After', '')
-                sleep(int(retry_after) if retry_after.isdecimal() else 60)
+                sleep(max(int(retry_after) if retry_after.isdecimal() else 0, RATE_LIMIT_WAIT))
                 continue
             raise RuntimeError(f'StrikerAPI: HTTP {error.code} per {tool}.') from None
         except (URLError, TimeoutError, socket.timeout) as error:
@@ -154,44 +162,94 @@ def fetch_calendar_match(key, game_id, fixture=None):
     }}
 
 
-def fetch_short_name(key, player):
+def save_json(path, data):
+    save_response(path, (json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + '\n').encode())
+
+
+def read_json(path, default):
+    return json.loads(path.read_bytes()) if path.is_file() else default
+
+
+def local_short_name(name):
+    words = name.split()
+    return ' '.join(words[1:]) if len(words) > 1 else ' '.join(words)
+
+
+def needs_name_review(name):
+    return len(name.split()) > 2 or '-' in name
+
+
+def has_name_override(overrides, player_id, team_id):
+    override = overrides.get(str(player_id))
+    return isinstance(override, dict) and override.get('team_id') in (None, str(team_id))
+
+
+def fixture_summary(game):
     try:
-        profiles = json.loads(request_data('search_players', key, name=player['name'], limit=15))['data']['players']
-        profile = next((item for item in profiles if str(item['player_id']) == str(player['player_id'])), {})
-        short_name = profile.get('short_name')
-        if isinstance(short_name, str):
-            return short_name.strip() or None
-    except (ValueError, KeyError, TypeError, RuntimeError) as error:
-        print(f'Nome breve non recuperato per {player["name"]}: {error}')
-    return None
+        return {
+            'game_id': game['game_id'],
+            'date': game['date'],
+            **{side: {field: game[side][field] for field in ('team_id', 'name', 'score')} for side in ('home', 'away')},
+        }
+    except (KeyError, TypeError):
+        return None
 
 
-def season_games(key, season):
-    offset = 0
-    while True:
-        page = json.loads(request_data('list_games', key, season=season, status='final', limit=50, offset=offset))['data']
-        yield from page['games']
-        next_offset = page.get('next_offset')
-        if next_offset is None or next_offset <= offset:
-            return
-        offset = next_offset
+def season_fixtures(key, season, current_season, rng):
+    path = SEASONS / f'{season}.json'
+    if season != current_season and path.is_file():
+        return json.loads(path.read_bytes())
+    offset = 0 if season == current_season else rng.randrange(SEASON_MATCHES - SEASON_PAGE_SIZE + 1)
+    page = json.loads(request_data(
+        'list_games', key, season=season, status='final', limit=SEASON_PAGE_SIZE, offset=offset,
+    ))['data']
+    games = [summary for summary in map(fixture_summary, page['games']) if summary is not None]
+    record = {'season': season, 'offset': offset, 'games': games, 'rejected': {}}
+    if season != current_season and games:
+        save_json(path, record)
+    return record
 
 
-def calendar_candidates(key, today):
-    current_season = today.year if today.month >= 8 else today.year - 1
-    seasons = list(range(FIRST_SERIE_A_SEASON, current_season + 1))
-    Random(today.toordinal()).shuffle(seasons)
-    candidates = deque(season_games(key, season) for season in seasons)
-    while candidates:
-        games = candidates.popleft()
-        fixture = next(games, None)
-        if fixture is not None:
-            yield fixture
-            candidates.append(games)
+def reject_fixture(record, game_id, reason, current_season):
+    record['games'] = [game for game in record['games'] if game['game_id'] != game_id]
+    record.setdefault('rejected', {})[game_id] = reason
+    if record['season'] != current_season:
+        save_json(SEASONS / f'{record["season"]}.json', record)
+
+
+def save_match(match, short_names, overrides, review, day):
+    game = match['data']['game']
+    team = game[match['data']['quiz_side']]
+    added = False
+    for player in match['data']['lineups'][0]['starting_xi']:
+        player_id = str(player['player_id'])
+        if player_id not in short_names:
+            short_names[player_id] = local_short_name(player['name'])
+            if (needs_name_review(player['name']) and player_id not in review
+                    and not has_name_override(overrides, player_id, team['team_id'])):
+                review[player_id] = {
+                    'name': player['name'], 'short_name': short_names[player_id],
+                    'team_id': team['team_id'], 'team': team['name'],
+                    'game_id': game['game_id'], 'date': day,
+                }
+                added = True
+        player['short_name'] = short_names[player_id]
+    save_response(OUTPUT / f'game-{quote(game["game_id"], safe="")}.json',
+                  json.dumps(match, ensure_ascii=False).encode())
+    if added:
+        save_json(NAME_REVIEW, review)
 
 
 def fill_calendar(key, today):
     calendar = json.loads(CALENDAR.read_bytes())
+    overrides = read_json(NAME_OVERRIDES, {})
+    review = read_json(NAME_REVIEW, {})
+    pending_review = {player_id: entry for player_id, entry in review.items()
+                      if not has_name_override(overrides, player_id, entry.get('team_id'))}
+    if pending_review != review:
+        review = pending_review
+        save_json(NAME_REVIEW, review)
+
     available = set()
     short_names = {}
     for path in OUTPUT.glob('*.json'):
@@ -208,42 +266,52 @@ def fill_calendar(key, today):
                     short_names[str(player['player_id'])] = short_name.strip()
     days = [(today + timedelta(days=offset)).isoformat() for offset in range(-7, 9)]
     missing_days = deque(day for day in days if day not in calendar)
-    missing_ids = {calendar[day] for day in days if day in calendar} - available
-    matches = {game_id: fetch_calendar_match(key, game_id) for game_id in sorted(missing_ids)}
-    new_dates = len(missing_days)
+    downloaded = 0
+    for day in days:
+        game_id = calendar.get(day)
+        if game_id is not None and game_id not in available:
+            save_match(fetch_calendar_match(key, game_id), short_names, overrides, review, day)
+            available.add(game_id)
+            downloaded += 1
 
-    if missing_days:
-        used = set(calendar.values())
-        for fixture in calendar_candidates(key, today):
-            game_id = fixture['game_id']
-            if game_id in used:
+    new_dates = 0
+    rng = Random(today.toordinal())
+    current_season = today.year if today.month >= 8 else today.year - 1
+    seasons = list(range(FIRST_CANDIDATE_SEASON, current_season + 1))
+    records = {}
+    used = set(calendar.values())
+    while missing_days and seasons:
+        season = rng.choice(seasons)
+        if season not in records:
+            records[season] = season_fixtures(key, season, current_season, rng)
+        record = records[season]
+        options = [game for game in record['games'] if game['game_id'] not in used]
+        if not options:
+            seasons.remove(season)
+            continue
+        fixture = rng.choice(options)
+        game_id = fixture['game_id']
+        day = missing_days[0]
+        if game_id not in available:
+            try:
+                match = fetch_calendar_match(key, game_id, fixture)
+            except (KeyError, TypeError, ValueError) as error:
+                print(f'Partita {game_id} scartata: {error}')
+                reject_fixture(record, game_id, str(error), current_season)
                 continue
-            if game_id not in available:
-                try:
-                    matches[game_id] = fetch_calendar_match(key, game_id, fixture)
-                except (KeyError, TypeError, ValueError) as error:
-                    print(f'Partita {game_id} scartata: {error}')
-                    continue
-            day = missing_days.popleft()
-            calendar[day] = game_id
-            used.add(game_id)
-            print(f'{day}: assegnata la partita {game_id}')
-            if not missing_days:
-                break
+            save_match(match, short_names, overrides, review, day)
+            available.add(game_id)
+            downloaded += 1
+        missing_days.popleft()
+        calendar[day] = game_id
+        used.add(game_id)
+        new_dates += 1
+        save_response(CALENDAR, (json.dumps(calendar, indent=2, sort_keys=True) + '\n').encode())
+        print(f'{day}: assegnata la partita {game_id}')
 
     if missing_days:
         raise ValueError(f'partite valide insufficienti per {", ".join(missing_days)}')
-    for game_id, match in matches.items():
-        for player in match['data']['lineups'][0]['starting_xi']:
-            player_id = str(player['player_id'])
-            if player_id not in short_names:
-                short_names[player_id] = fetch_short_name(key, player)
-            player['short_name'] = short_names[player_id]
-        path = OUTPUT / f'game-{quote(game_id, safe="")}.json'
-        save_response(path, json.dumps(match, ensure_ascii=False).encode())
-    if new_dates:
-        save_response(CALENDAR, (json.dumps(calendar, indent=2, sort_keys=True) + '\n').encode())
-    print(f'{days[0]} – {days[-1]}: {len(days)} sfide pronte, {new_dates} date aggiunte, {len(matches)} formazioni scaricate.')
+    print(f'{days[0]} – {days[-1]}: {len(days)} sfide pronte, {new_dates} date aggiunte, {downloaded} formazioni scaricate.')
 
 
 def main():
