@@ -1,0 +1,707 @@
+{
+  "games": [
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 2,
+        "team_id": "2925"
+      },
+      "date": "2025-12-27",
+      "game_id": "736945",
+      "home": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Como",
+        "score": 3,
+        "team_id": "2572"
+      },
+      "date": "2025-12-27",
+      "game_id": "736950",
+      "home": {
+        "name": "Lecce",
+        "score": 0,
+        "team_id": "113"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 0,
+        "team_id": "109"
+      },
+      "date": "2025-12-27",
+      "game_id": "736953",
+      "home": {
+        "name": "Parma",
+        "score": 1,
+        "team_id": "115"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      },
+      "date": "2025-12-21",
+      "game_id": "736942",
+      "home": {
+        "name": "Genoa",
+        "score": 0,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      },
+      "date": "2025-12-21",
+      "game_id": "736943",
+      "home": {
+        "name": "Fiorentina",
+        "score": 5,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      },
+      "date": "2025-12-21",
+      "game_id": "736936",
+      "home": {
+        "name": "Sassuolo",
+        "score": 0,
+        "team_id": "3997"
+      }
+    },
+    {
+      "away": {
+        "name": "Pisa",
+        "score": 2,
+        "team_id": "3956"
+      },
+      "date": "2025-12-21",
+      "game_id": "736934",
+      "home": {
+        "name": "Cagliari",
+        "score": 2,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 1,
+        "team_id": "104"
+      },
+      "date": "2025-12-20",
+      "game_id": "736939",
+      "home": {
+        "name": "Juventus",
+        "score": 2,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Cremonese",
+        "score": 0,
+        "team_id": "4050"
+      },
+      "date": "2025-12-20",
+      "game_id": "736938",
+      "home": {
+        "name": "Lazio",
+        "score": 0,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Como",
+        "score": 0,
+        "team_id": "2572"
+      },
+      "date": "2025-12-15",
+      "game_id": "736925",
+      "home": {
+        "name": "AS Roma",
+        "score": 1,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      },
+      "date": "2025-12-14",
+      "game_id": "736931",
+      "home": {
+        "name": "Bologna",
+        "score": 0,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 2,
+        "team_id": "110"
+      },
+      "date": "2025-12-14",
+      "game_id": "736929",
+      "home": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Hellas Verona",
+        "score": 2,
+        "team_id": "119"
+      },
+      "date": "2025-12-14",
+      "game_id": "736930",
+      "home": {
+        "name": "Fiorentina",
+        "score": 1,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 0,
+        "team_id": "114"
+      },
+      "date": "2025-12-14",
+      "game_id": "736933",
+      "home": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Sassuolo",
+        "score": 2,
+        "team_id": "3997"
+      },
+      "date": "2025-12-14",
+      "game_id": "736927",
+      "home": {
+        "name": "AC Milan",
+        "score": 2,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      },
+      "date": "2025-12-13",
+      "game_id": "736932",
+      "home": {
+        "name": "Atalanta",
+        "score": 2,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      },
+      "date": "2025-12-13",
+      "game_id": "736926",
+      "home": {
+        "name": "Parma",
+        "score": 0,
+        "team_id": "115"
+      }
+    },
+    {
+      "away": {
+        "name": "Cremonese",
+        "score": 0,
+        "team_id": "4050"
+      },
+      "date": "2025-12-13",
+      "game_id": "736924",
+      "home": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Pisa",
+        "score": 0,
+        "team_id": "3956"
+      },
+      "date": "2025-12-12",
+      "game_id": "736928",
+      "home": {
+        "name": "Lecce",
+        "score": 1,
+        "team_id": "113"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 3,
+        "team_id": "103"
+      },
+      "date": "2025-12-08",
+      "game_id": "736914",
+      "home": {
+        "name": "Torino",
+        "score": 2,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 2,
+        "team_id": "3263"
+      },
+      "date": "2025-12-08",
+      "game_id": "736918",
+      "home": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Parma",
+        "score": 1,
+        "team_id": "115"
+      },
+      "date": "2025-12-08",
+      "game_id": "736916",
+      "home": {
+        "name": "Pisa",
+        "score": 0,
+        "team_id": "3956"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      },
+      "date": "2025-12-07",
+      "game_id": "736917",
+      "home": {
+        "name": "Napoli",
+        "score": 2,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 1,
+        "team_id": "107"
+      },
+      "date": "2025-12-07",
+      "game_id": "736923",
+      "home": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 0,
+        "team_id": "104"
+      },
+      "date": "2025-12-07",
+      "game_id": "736922",
+      "home": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Lecce",
+        "score": 0,
+        "team_id": "113"
+      },
+      "date": "2025-12-07",
+      "game_id": "736921",
+      "home": {
+        "name": "Cremonese",
+        "score": 2,
+        "team_id": "4050"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      },
+      "date": "2025-12-06",
+      "game_id": "736920",
+      "home": {
+        "name": "Hellas Verona",
+        "score": 3,
+        "team_id": "119"
+      }
+    },
+    {
+      "away": {
+        "name": "Como",
+        "score": 0,
+        "team_id": "2572"
+      },
+      "date": "2025-12-06",
+      "game_id": "736919",
+      "home": {
+        "name": "Internazionale",
+        "score": 4,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 1,
+        "team_id": "109"
+      },
+      "date": "2025-12-06",
+      "game_id": "736915",
+      "home": {
+        "name": "Sassuolo",
+        "score": 3,
+        "team_id": "3997"
+      }
+    },
+    {
+      "away": {
+        "name": "Cremonese",
+        "score": 3,
+        "team_id": "4050"
+      },
+      "date": "2025-12-01",
+      "game_id": "736909",
+      "home": {
+        "name": "Bologna",
+        "score": 1,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 1,
+        "team_id": "114"
+      },
+      "date": "2025-11-30",
+      "game_id": "736913",
+      "home": {
+        "name": "AS Roma",
+        "score": 0,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 0,
+        "team_id": "109"
+      },
+      "date": "2025-11-30",
+      "game_id": "736910",
+      "home": {
+        "name": "Atalanta",
+        "score": 2,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 2,
+        "team_id": "110"
+      },
+      "date": "2025-11-30",
+      "game_id": "736912",
+      "home": {
+        "name": "Pisa",
+        "score": 0,
+        "team_id": "3956"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      },
+      "date": "2025-11-30",
+      "game_id": "736905",
+      "home": {
+        "name": "Lecce",
+        "score": 2,
+        "team_id": "113"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 0,
+        "team_id": "112"
+      },
+      "date": "2025-11-29",
+      "game_id": "736904",
+      "home": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      },
+      "date": "2025-11-29",
+      "game_id": "736906",
+      "home": {
+        "name": "Juventus",
+        "score": 2,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Hellas Verona",
+        "score": 1,
+        "team_id": "119"
+      },
+      "date": "2025-11-29",
+      "game_id": "736907",
+      "home": {
+        "name": "Genoa",
+        "score": 2,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 2,
+        "team_id": "118"
+      },
+      "date": "2025-11-29",
+      "game_id": "736911",
+      "home": {
+        "name": "Parma",
+        "score": 0,
+        "team_id": "115"
+      }
+    },
+    {
+      "away": {
+        "name": "Sassuolo",
+        "score": 0,
+        "team_id": "3997"
+      },
+      "date": "2025-11-28",
+      "game_id": "736908",
+      "home": {
+        "name": "Como",
+        "score": 2,
+        "team_id": "2572"
+      }
+    },
+    {
+      "away": {
+        "name": "Pisa",
+        "score": 2,
+        "team_id": "3956"
+      },
+      "date": "2025-11-24",
+      "game_id": "736899",
+      "home": {
+        "name": "Sassuolo",
+        "score": 2,
+        "team_id": "3997"
+      }
+    },
+    {
+      "away": {
+        "name": "Como",
+        "score": 5,
+        "team_id": "2572"
+      },
+      "date": "2025-11-24",
+      "game_id": "736898",
+      "home": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      },
+      "date": "2025-11-23",
+      "game_id": "736894",
+      "home": {
+        "name": "Internazionale",
+        "score": 0,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Lecce",
+        "score": 0,
+        "team_id": "113"
+      },
+      "date": "2025-11-23",
+      "game_id": "736901",
+      "home": {
+        "name": "Lazio",
+        "score": 2,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 3,
+        "team_id": "104"
+      },
+      "date": "2025-11-23",
+      "game_id": "736897",
+      "home": {
+        "name": "Cremonese",
+        "score": 1,
+        "team_id": "4050"
+      }
+    },
+    {
+      "away": {
+        "name": "Parma",
+        "score": 2,
+        "team_id": "115"
+      },
+      "date": "2025-11-23",
+      "game_id": "736895",
+      "home": {
+        "name": "Hellas Verona",
+        "score": 1,
+        "team_id": "119"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      },
+      "date": "2025-11-22",
+      "game_id": "736900",
+      "home": {
+        "name": "Napoli",
+        "score": 3,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      },
+      "date": "2025-11-22",
+      "game_id": "736896",
+      "home": {
+        "name": "Fiorentina",
+        "score": 1,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 3,
+        "team_id": "107"
+      },
+      "date": "2025-11-22",
+      "game_id": "736902",
+      "home": {
+        "name": "Udinese",
+        "score": 0,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 3,
+        "team_id": "3263"
+      },
+      "date": "2025-11-22",
+      "game_id": "736903",
+      "home": {
+        "name": "Cagliari",
+        "score": 3,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 0,
+        "team_id": "112"
+      },
+      "date": "2025-11-09",
+      "game_id": "736890",
+      "home": {
+        "name": "Internazionale",
+        "score": 2,
+        "team_id": "110"
+      }
+    }
+  ],
+  "offset": 221,
+  "rejected": {},
+  "season": 2025
+}

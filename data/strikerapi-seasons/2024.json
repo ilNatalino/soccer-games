@@ -1,0 +1,707 @@
+{
+  "games": [
+    {
+      "away": {
+        "name": "Como",
+        "score": 3,
+        "team_id": "2572"
+      },
+      "date": "2024-09-24",
+      "game_id": "712153",
+      "home": {
+        "name": "Atalanta",
+        "score": 2,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 2,
+        "team_id": "103"
+      },
+      "date": "2024-09-22",
+      "game_id": "712157",
+      "home": {
+        "name": "Internazionale",
+        "score": 1,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 0,
+        "team_id": "118"
+      },
+      "date": "2024-09-22",
+      "game_id": "712161",
+      "home": {
+        "name": "AS Roma",
+        "score": 3,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 2,
+        "team_id": "107"
+      },
+      "date": "2024-09-22",
+      "game_id": "712160",
+      "home": {
+        "name": "Monza",
+        "score": 1,
+        "team_id": "4007"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      },
+      "date": "2024-09-22",
+      "game_id": "712155",
+      "home": {
+        "name": "Fiorentina",
+        "score": 2,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Parma",
+        "score": 2,
+        "team_id": "115"
+      },
+      "date": "2024-09-21",
+      "game_id": "712159",
+      "home": {
+        "name": "Lecce",
+        "score": 2,
+        "team_id": "113"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 0,
+        "team_id": "114"
+      },
+      "date": "2024-09-21",
+      "game_id": "712158",
+      "home": {
+        "name": "Juventus",
+        "score": 0,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 0,
+        "team_id": "3263"
+      },
+      "date": "2024-09-21",
+      "game_id": "712162",
+      "home": {
+        "name": "Venezia",
+        "score": 2,
+        "team_id": "17530"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 3,
+        "team_id": "239"
+      },
+      "date": "2024-09-20",
+      "game_id": "712156",
+      "home": {
+        "name": "Hellas Verona",
+        "score": 2,
+        "team_id": "119"
+      }
+    },
+    {
+      "away": {
+        "name": "Empoli",
+        "score": 2,
+        "team_id": "2574"
+      },
+      "date": "2024-09-20",
+      "game_id": "712154",
+      "home": {
+        "name": "Cagliari",
+        "score": 0,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Hellas Verona",
+        "score": 1,
+        "team_id": "119"
+      },
+      "date": "2024-09-16",
+      "game_id": "712148",
+      "home": {
+        "name": "Lazio",
+        "score": 2,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 3,
+        "team_id": "118"
+      },
+      "date": "2024-09-16",
+      "game_id": "712151",
+      "home": {
+        "name": "Parma",
+        "score": 2,
+        "team_id": "115"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 1,
+        "team_id": "110"
+      },
+      "date": "2024-09-15",
+      "game_id": "712150",
+      "home": {
+        "name": "Monza",
+        "score": 1,
+        "team_id": "4007"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 4,
+        "team_id": "114"
+      },
+      "date": "2024-09-15",
+      "game_id": "712144",
+      "home": {
+        "name": "Cagliari",
+        "score": 0,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 2,
+        "team_id": "109"
+      },
+      "date": "2024-09-15",
+      "game_id": "712143",
+      "home": {
+        "name": "Atalanta",
+        "score": 3,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Lecce",
+        "score": 0,
+        "team_id": "113"
+      },
+      "date": "2024-09-15",
+      "game_id": "712152",
+      "home": {
+        "name": "Torino",
+        "score": 0,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 1,
+        "team_id": "104"
+      },
+      "date": "2024-09-15",
+      "game_id": "712147",
+      "home": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Venezia",
+        "score": 0,
+        "team_id": "17530"
+      },
+      "date": "2024-09-14",
+      "game_id": "712149",
+      "home": {
+        "name": "AC Milan",
+        "score": 4,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 0,
+        "team_id": "111"
+      },
+      "date": "2024-09-14",
+      "game_id": "712146",
+      "home": {
+        "name": "Empoli",
+        "score": 0,
+        "team_id": "2574"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 2,
+        "team_id": "107"
+      },
+      "date": "2024-09-14",
+      "game_id": "712145",
+      "home": {
+        "name": "Como",
+        "score": 2,
+        "team_id": "2572"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 0,
+        "team_id": "104"
+      },
+      "date": "2024-09-01",
+      "game_id": "712137",
+      "home": {
+        "name": "Juventus",
+        "score": 0,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Como",
+        "score": 0,
+        "team_id": "2572"
+      },
+      "date": "2024-09-01",
+      "game_id": "712141",
+      "home": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Monza",
+        "score": 2,
+        "team_id": "4007"
+      },
+      "date": "2024-09-01",
+      "game_id": "712134",
+      "home": {
+        "name": "Fiorentina",
+        "score": 2,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Hellas Verona",
+        "score": 2,
+        "team_id": "119"
+      },
+      "date": "2024-09-01",
+      "game_id": "712135",
+      "home": {
+        "name": "Genoa",
+        "score": 0,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 2,
+        "team_id": "103"
+      },
+      "date": "2024-08-31",
+      "game_id": "712138",
+      "home": {
+        "name": "Lazio",
+        "score": 2,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Parma",
+        "score": 1,
+        "team_id": "115"
+      },
+      "date": "2024-08-31",
+      "game_id": "712140",
+      "home": {
+        "name": "Napoli",
+        "score": 2,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Empoli",
+        "score": 1,
+        "team_id": "2574"
+      },
+      "date": "2024-08-31",
+      "game_id": "712133",
+      "home": {
+        "name": "Bologna",
+        "score": 1,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 0,
+        "team_id": "2925"
+      },
+      "date": "2024-08-31",
+      "game_id": "712139",
+      "home": {
+        "name": "Lecce",
+        "score": 1,
+        "team_id": "113"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 0,
+        "team_id": "105"
+      },
+      "date": "2024-08-30",
+      "game_id": "712136",
+      "home": {
+        "name": "Internazionale",
+        "score": 4,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      },
+      "date": "2024-08-30",
+      "game_id": "712142",
+      "home": {
+        "name": "Venezia",
+        "score": 0,
+        "team_id": "17530"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 3,
+        "team_id": "111"
+      },
+      "date": "2024-08-26",
+      "game_id": "712125",
+      "home": {
+        "name": "Hellas Verona",
+        "score": 0,
+        "team_id": "119"
+      }
+    },
+    {
+      "away": {
+        "name": "Como",
+        "score": 1,
+        "team_id": "2572"
+      },
+      "date": "2024-08-26",
+      "game_id": "712123",
+      "home": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 0,
+        "team_id": "107"
+      },
+      "date": "2024-08-25",
+      "game_id": "712127",
+      "home": {
+        "name": "Napoli",
+        "score": 3,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Empoli",
+        "score": 2,
+        "team_id": "2574"
+      },
+      "date": "2024-08-25",
+      "game_id": "712130",
+      "home": {
+        "name": "AS Roma",
+        "score": 1,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Venezia",
+        "score": 0,
+        "team_id": "17530"
+      },
+      "date": "2024-08-25",
+      "game_id": "712124",
+      "home": {
+        "name": "Fiorentina",
+        "score": 0,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      },
+      "date": "2024-08-25",
+      "game_id": "712131",
+      "home": {
+        "name": "Torino",
+        "score": 2,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Lecce",
+        "score": 0,
+        "team_id": "113"
+      },
+      "date": "2024-08-24",
+      "game_id": "712126",
+      "home": {
+        "name": "Internazionale",
+        "score": 2,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      },
+      "date": "2024-08-24",
+      "game_id": "712132",
+      "home": {
+        "name": "Monza",
+        "score": 0,
+        "team_id": "4007"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      },
+      "date": "2024-08-24",
+      "game_id": "712128",
+      "home": {
+        "name": "Udinese",
+        "score": 2,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      },
+      "date": "2024-08-24",
+      "game_id": "712129",
+      "home": {
+        "name": "Parma",
+        "score": 2,
+        "team_id": "115"
+      }
+    },
+    {
+      "away": {
+        "name": "Como",
+        "score": 0,
+        "team_id": "2572"
+      },
+      "date": "2024-08-19",
+      "game_id": "712118",
+      "home": {
+        "name": "Juventus",
+        "score": 3,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 4,
+        "team_id": "105"
+      },
+      "date": "2024-08-19",
+      "game_id": "712120",
+      "home": {
+        "name": "Lecce",
+        "score": 0,
+        "team_id": "113"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 0,
+        "team_id": "104"
+      },
+      "date": "2024-08-18",
+      "game_id": "712114",
+      "home": {
+        "name": "Cagliari",
+        "score": 0,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Venezia",
+        "score": 1,
+        "team_id": "17530"
+      },
+      "date": "2024-08-18",
+      "game_id": "712119",
+      "home": {
+        "name": "Lazio",
+        "score": 3,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      },
+      "date": "2024-08-18",
+      "game_id": "712113",
+      "home": {
+        "name": "Bologna",
+        "score": 1,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 0,
+        "team_id": "114"
+      },
+      "date": "2024-08-18",
+      "game_id": "712117",
+      "home": {
+        "name": "Hellas Verona",
+        "score": 3,
+        "team_id": "119"
+      }
+    },
+    {
+      "away": {
+        "name": "Monza",
+        "score": 0,
+        "team_id": "4007"
+      },
+      "date": "2024-08-17",
+      "game_id": "712115",
+      "home": {
+        "name": "Empoli",
+        "score": 0,
+        "team_id": "2574"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 2,
+        "team_id": "239"
+      },
+      "date": "2024-08-17",
+      "game_id": "712121",
+      "home": {
+        "name": "AC Milan",
+        "score": 2,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 2,
+        "team_id": "110"
+      },
+      "date": "2024-08-17",
+      "game_id": "712116",
+      "home": {
+        "name": "Genoa",
+        "score": 2,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 1,
+        "team_id": "109"
+      },
+      "date": "2024-08-17",
+      "game_id": "712122",
+      "home": {
+        "name": "Parma",
+        "score": 1,
+        "team_id": "115"
+      }
+    }
+  ],
+  "offset": 330,
+  "rejected": {},
+  "season": 2024
+}
