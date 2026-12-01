@@ -403,10 +403,10 @@ test('ogni maglia mostra la propria griglia e l’ultimo titolare indovinato por
     const playedFinalRow = row.isConnected && animations.length > 0
     await Promise.allSettled(animations.map(animation => animation.finished))
     await new Promise(requestAnimationFrame)
-    const accented = Array.from(document.querySelectorAll('.pitch .player')).find(player => player.getAnimations().length > 0)
-    return { playedFinalRow, accentedName: accented?.querySelector('.player-caption span')?.textContent }
+    const waving = Array.from(document.querySelectorAll('.pitch .player')).filter(player => player.getAnimations().length > 0)
+    return { playedFinalRow, waving: waving.length }
   })
-  expect(finalFeedback).toEqual({ playedFinalRow: true, accentedName: 'Eto’o' })
+  expect(finalFeedback).toEqual({ playedFinalRow: true, waving: 11 })
   await expect(page.getByRole('heading', { name: 'Sfida conclusa' })).toBeFocused()
   await expect(page.getByText('11 su 11 indovinati · 13 tentativi', { exact: true })).toBeVisible()
   await expect(page.locator('.player-attempts')).toHaveCount(11)
@@ -424,6 +424,15 @@ test('ogni maglia mostra la propria griglia e l’ultimo titolare indovinato por
   })).toBe(true)
   await expect(page.getByRole('button', { name: /^Maglia / })).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+
+  const frontPage = page.getByRole('region', { name: /Una memoria da scudetto/ })
+  await expect(frontPage).toBeVisible()
+  await expect(frontPage.getByRole('img', { name: 'Indovinato, 3 tentativi' })).toHaveCount(1)
+  await expect(frontPage.getByRole('button')).toHaveCount(0)
+
+  await page.reload()
+  expect(await page.locator('.pitch .player').evaluateAll(players => players.every(player =>
+    player.getAnimations().some(animation => animation.effect?.getComputedTiming().iterations === Infinity)))).toBe(true)
 })
 
 test('con il movimento ridotto il feedback e il risultato compaiono subito', async ({ page }) => {
@@ -491,7 +500,7 @@ test('annullare Termina conserva i tentativi e confermare salva il risultato con
   await expect(stankovic.locator('.player-attempts')).toHaveText('0')
   const milito = page.locator('.player').filter({ has: page.getByText('Milito', { exact: true }) })
   await expect(milito.locator('.player-attempts')).toHaveText('5')
-  for (const { name } of starters) await expect(page.getByText(name, { exact: true })).toBeVisible()
+  for (const { name } of starters) await expect(page.locator('.pitch').getByText(name, { exact: true })).toBeVisible()
   await expect(input).toHaveCount(0)
   await expect(conclude).toHaveCount(0)
 

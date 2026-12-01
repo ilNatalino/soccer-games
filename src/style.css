@@ -48,22 +48,20 @@ h1, h2, p { margin: 0; }
 .challenge-picker a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 10px; border: 1px solid #8898ac; border-radius: 4px; background: white; text-decoration: none; }
 .challenge-picker a:hover { background: #edf3fb; }
 .challenge-picker a[aria-current] { color: white; border-color: #112238; background: #112238; }
+.challenge-picker .challenge-arrow { display: none; justify-content: center; min-width: 44px; font-size: 1.5rem; line-height: 1; }
+.challenge-picker .challenge-arrow:not([href]) { visibility: hidden; }
 .challenge-unavailable { font-size: 1.5rem; }
 .game-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 36px; margin-top: 32px; align-items: start; }
-.game-layout.finished { grid-template-columns: minmax(0, 1fr); }
-.game-layout:not(.finished) .formation {
+.game-layout .formation {
   display: grid;
   grid-column: 1;
   grid-row: 1 / 3;
   grid-template-rows: subgrid;
 }
-.challenge-result { margin-bottom: 20px; padding: 16px 20px; background: #edf3fb; border-radius: 8px; }
-.challenge-result p { font-size: 1.125rem; font-weight: 700; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .section-heading h2 { font-size: 1rem; }
 .section-heading > span { color: #53647a; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .pitch { position: relative; display: grid; grid-auto-rows: 1fr; gap: 8px; padding: 20px 12px; background: repeating-linear-gradient(0deg, #245e49 0 10%, #28664f 10% 20%); border-radius: 8px; overflow: hidden; }
-.finished .pitch { min-height: 510px; }
 .pitch-markings { position: absolute; inset: 14px; border: 1px solid #ffffff59; pointer-events: none; }
 .pitch-markings::before, .pitch-markings::after { content: ''; position: absolute; width: 48%; height: 14%; left: 26%; border: 1px solid #ffffff59; }
 .pitch-markings::before { top: -1px; }
@@ -119,7 +117,7 @@ button.player:hover { background: #ffffff18; }
 .conclude { margin-top: auto; }
 .guess-panel { display: flex; flex-direction: column; grid-column: 2; grid-row: 2; align-self: stretch; background: white; border: 1px solid #dce2e9; border-radius: 8px; padding: 24px; }
 /* Leave room for six formation rows at the default text size. */
-.game-layout:not(.finished) :is(.pitch, .guess-panel) { height: 570px; overflow: auto; }
+.game-layout :is(.pitch, .guess-panel, .front-page) { height: 570px; overflow: auto; }
 #app:has(> main > .start-screen) { display: grid; grid-template-rows: auto 1fr; min-height: 100svh; }
 main:has(> .start-screen) { display: flex; flex-direction: column; width: 100%; margin-block: 0; }
 .start-screen { display: grid; flex: 1; align-content: center; justify-items: center; gap: 24px; padding-block: 24px; }
@@ -149,7 +147,61 @@ main:has(> .start-screen) { display: flex; flex-direction: column; width: 100%; 
 @keyframes reveal-symbol {
   from { opacity: 0; }
 }
+/* A won lineup keeps waving from goalkeeper to forwards; each 2.4s loop rests after the wave. */
+.pitch.ola .player { animation: ola-wave 2.4s ease-in-out calc(var(--row) * 110ms + var(--column) * 35ms) infinite; }
+@keyframes ola-wave {
+  0%, 22%, 100% { transform: none; }
+  10% { transform: translateY(-8px); background-color: #ffffff24; }
+}
+.front-page {
+  --paper: #f7d7df;
+  --ink: #1a1a1a;
+  --ink-muted: #5a4045;
+  --rule: #e5b3c0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  grid-column: 2;
+  grid-row: 2;
+  align-self: stretch;
+  padding: 20px 24px;
+  border-radius: 4px;
+  color: var(--ink);
+  /* The horizontal crease of a folded newspaper. */
+  background: linear-gradient(180deg, var(--paper) 0 48%, #e9bfcb 50%, #fbe3e9 51.5%, var(--paper) 56%);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.front-page.arriving { animation: front-page-land 650ms cubic-bezier(.2, .8, .2, 1) 450ms backwards; }
+@keyframes front-page-land {
+  from { opacity: 0; transform: translateY(18px) rotate(-2.5deg) scale(.97); }
+}
+.front-page-price { position: absolute; top: 12px; right: 12px; padding: 1px 5px; border: 1px solid var(--ink); font: 800 .625rem -apple-system, BlinkMacSystemFont, sans-serif; }
+.front-page-masthead { font-family: Didot, 'Bodoni 72', Georgia, serif; font-size: clamp(1.375rem, 4vw, 1.75rem); font-weight: 700; line-height: 1.1; text-align: center; }
+.front-page-dateline { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0 12px; padding: 3px 0; border-block: 1px solid var(--ink); font-size: .625rem; letter-spacing: .1em; text-transform: uppercase; }
+.front-page h2 { font-size: clamp(1.5rem, 4.4vw, 2.125rem); font-weight: 900; line-height: 1; letter-spacing: -.02em; text-transform: uppercase; }
+.front-page h2:focus-visible { outline-color: var(--ink); }
+.front-page-byline { margin-top: 8px; color: var(--ink-muted); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; }
+.front-page-quote { margin-top: 10px; font-family: 'Bodoni 72', Didot, Georgia, serif; font-size: clamp(1.25rem, 3.6vw, 1.5rem); font-style: italic; line-height: 1.15; }
+.front-page-report {
+  display: grid;
+  flex: 1;
+  grid-template-rows: repeat(6, minmax(28px, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  column-gap: 18px;
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+  background: linear-gradient(90deg, transparent calc(50% - .5px), #1a1a1a44 calc(50% - .5px) calc(50% + .5px), transparent 0);
+}
+.front-page-report li { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; border-bottom: 1px solid var(--rule); font-size: .875rem; }
+.front-page-report li > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.report-tries { display: flex; flex: none; align-items: center; gap: 2px; }
+.report-tries i { width: 9px; height: 9px; background: #e3a9b8; }
+.report-tries i.hit { background: var(--ink); }
+.report-tries b { margin-left: 2px; font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: .875rem; line-height: 1; color: #a32d2d; }
 @media (prefers-reduced-motion: reduce) {
+  .pitch.ola .player, .front-page.arriving { animation: none; }
   .revealing .letter, .revealing .letter small, .player.celebrating {
     animation-duration: 1ms;
     animation-delay: 0ms;
@@ -174,11 +226,14 @@ input { width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid #889
   .masthead { padding: 14px 18px; }
   .masthead > span { display: none; }
   main { padding: 24px 16px 20px; }
+  .challenge-picker { flex-wrap: nowrap; }
+  .challenge-picker a:not([aria-current], .challenge-arrow) { display: none; }
+  .challenge-picker .challenge-arrow { display: inline-flex; }
   .game-layout { grid-template-columns: minmax(0, 1fr); margin-top: 24px; }
   .pitch { padding: 16px 4px; gap: 0; }
-  .finished .pitch { min-height: 440px; }
   .player { padding: 4px 2px; min-width: min(58px, 100% / var(--shirts-in-row)); }
   .player-caption { gap: 3px; }
   .player-attempts { padding-inline: 3px; }
-  .guess-panel { grid-column: 1; grid-row: 3; margin-top: 24px; padding: 20px; }
+  :is(.guess-panel, .front-page) { grid-column: 1; grid-row: 3; margin-top: 24px; padding: 20px; }
+  .front-page-dateline span + span { display: none; }
 }

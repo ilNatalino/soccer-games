@@ -54,7 +54,7 @@ test('sceglie il giorno prima di iniziare e ritrova i tentativi tornando alla sf
 
   const calendar = page.getByRole('navigation', { name: 'Calendario delle sfide' })
   const activeDate = calendar.locator('[aria-current="page"] time')
-  const dateLinks = calendar.getByRole('link')
+  const dateLinks = calendar.locator('a:has(time)')
   const field = page.locator('.pitch')
   const match = page.locator('.match')
   const start = page.getByRole('button', { name: 'Inizia', exact: true })
@@ -65,11 +65,18 @@ test('sceglie il giorno prima di iniziare e ritrova i tentativi tornando alla sf
 
   await expect(dateLinks).toHaveCount(8)
   await expect(dateLinks.first()).toHaveText('Oggi')
-  const datePositions = await dateLinks.evaluateAll(links => links.map(link => {
-    const { top, right } = link.getBoundingClientRect()
-    return { top, right }
-  }))
-  expect(datePositions).toEqual([...datePositions].sort((a, b) => a.top - b.top || b.right - a.right))
+  if (isMobile) {
+    // mobile shows only the selected date between the arrows
+    await expect(dateLinks.filter({ visible: true })).toHaveCount(1)
+    await expect(calendar.getByRole('link', { name: 'Giorno precedente' })).toBeVisible()
+    await expect(calendar.locator('.challenge-arrow:not([href])')).toBeHidden()
+  } else {
+    const datePositions = await dateLinks.evaluateAll(links => links.map(link => {
+      const { top, right } = link.getBoundingClientRect()
+      return { top, right }
+    }))
+    expect(datePositions).toEqual([...datePositions].sort((a, b) => a.top - b.top || b.right - a.right))
+  }
   await expect(activeDate).toHaveText('Oggi')
   await expect(activeDate).toHaveAttribute('datetime', '2026-11-22')
   await expect(calendar.locator('time').last()).toHaveAttribute('datetime', '2026-11-15')
@@ -77,7 +84,9 @@ test('sceglie il giorno prima di iniziare e ritrova i tentativi tornando alla sf
   await expect(match.locator('time')).toHaveAttribute('datetime', '2009-08-29')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
-  const yesterday = calendar.locator('a[href="?giorno=2026-11-21"]')
+  const yesterday = isMobile
+    ? calendar.getByRole('link', { name: 'Giorno precedente' })
+    : dateLinks.and(calendar.locator('[href="?giorno=2026-11-21"]'))
   if (isMobile) await yesterday.tap()
   else await yesterday.click()
   await expect(activeDate).toHaveAttribute('datetime', '2026-11-21')
@@ -97,7 +106,7 @@ test('sceglie il giorno prima di iniziare e ritrova i tentativi tornando alla sf
   expect(await panel.boundingBox()).toMatchObject({ width, height })
   expect(await field.evaluate(element => element.scrollHeight <= element.clientHeight)).toBe(true)
 
-  const today = calendar.getByRole('link', { name: 'Oggi' })
+  const today = calendar.getByRole('link', { name: isMobile ? 'Giorno successivo' : 'Oggi' })
   await today.click()
   await expect(field).toHaveCount(0)
   await start.click()
@@ -143,11 +152,18 @@ test('usa il nome breve senza iniziale e ripiega sul nome della formazione', asy
   }
 })
 
-test('mostra le date senza sfida e limita i link diretti agli otto giorni', async ({ page }) => {
+test('mostra le date senza sfida e limita i link diretti agli otto giorni', async ({ page, isMobile }) => {
   await page.clock.setFixedTime(new Date('2026-11-22T12:00:00Z'))
   await page.goto('/')
   const calendar = page.getByRole('navigation', { name: 'Calendario delle sfide' })
-  await calendar.locator('a[href="?giorno=2026-11-20"]').click()
+  if (isMobile) {
+    for (const date of ['2026-11-21', '2026-11-20']) {
+      await calendar.getByRole('link', { name: 'Giorno precedente' }).click()
+      await expect(page).toHaveURL(`/?giorno=${date}`)
+    }
+  } else {
+    await calendar.locator('a:has(time)[href="?giorno=2026-11-20"]').click()
+  }
   await expect(page.getByRole('heading', { name: 'Sfida non disponibile' })).toBeVisible()
   await expect(calendar).toBeVisible()
   await expect(page.getByRole('button', { name: 'Inizia', exact: true })).toHaveCount(0)

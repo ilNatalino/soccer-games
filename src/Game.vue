@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, reactive, ref, shallowRef, useTemplateRef } from 'vue'
+import { computed, nextTick, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { orderStarters, quizPlayerName, teamColors, type StrikerMatch } from './strikerapi'
 import { evaluateGuess } from './wordle'
 
@@ -71,6 +71,21 @@ const phase = computed(() => {
   return remaining.value === 0 && !revealing.value ? 'finished' : 'playing'
 })
 const finished = computed(() => phase.value === 'finished')
+// The ola keeps going on any 11/11 page; the front page lands only at the moment of the win.
+const waving = computed(() => finished.value && guessedCount.value === shirts.length && !reducedMotion.matches)
+const won = ref(false)
+watch(waving, (isWaving, wasWaving) => {
+  if (isWaving && !wasWaving) won.value = true
+})
+const reportShirts = [...lineup].reverse().flatMap(line => line.players)
+const editionDate = new Intl.DateTimeFormat('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(game.date))
+const frontPage = computed(() => {
+  const missed = shirts.length - guessedCount.value
+  if (missed === 0) return { headline: 'Una memoria da scudetto', quote: `${attemptLabel(totalAttempts.value)}, nessun rimpianto` }
+  if (missed <= 3) return { headline: 'Quasi un en plein', quote: missed === 1 ? 'Ne è sfuggito solo uno' : `Ne sono sfuggiti solo ${missed}` }
+  if (guessedCount.value >= shirts.length / 3) return { headline: 'Una partita a metà', quote: 'Qualcuno è rimasto negli spogliatoi' }
+  return { headline: 'Una serata da dimenticare', quote: 'Si riparte dalla prossima giornata' }
+})
 const guessInput = useTemplateRef<HTMLInputElement>('guessInput')
 const guessGrid = useTemplateRef<HTMLDivElement>('guessGrid')
 const pitch = useTemplateRef<HTMLDivElement>('pitch')
@@ -289,23 +304,20 @@ function finishEarly() {
   </section>
   <div v-else class="game-layout" :class="{ finished }">
     <section class="formation" aria-labelledby="formation-title">
-      <div v-if="finished" class="challenge-result">
-        <h2 ref="scoreHeading" tabindex="-1" aria-describedby="challenge-score">Sfida conclusa</h2>
-        <p id="challenge-score">{{ guessedCount }} su {{ shirts.length }} indovinati · {{ attemptLabel(totalAttempts) }}</p>
-      </div>
       <div class="section-heading">
         <h2 id="formation-title">{{ quizTeam.name }}</h2>
         <span>{{ formation.formation }}</span>
       </div>
-      <div ref="pitch" class="pitch" :style="shirtColors">
+      <div ref="pitch" class="pitch" :class="{ ola: waving }" :style="shirtColors">
         <div class="pitch-markings" aria-hidden="true"><i></i></div>
-        <div v-for="line in lineup" :key="line.row" class="pitch-row" :style="{ '--shirts-in-row': line.players.length }">
+        <div v-for="line in lineup" :key="line.row" class="pitch-row" :style="{ '--shirts-in-row': line.players.length, '--row': line.row }">
           <component
-            v-for="shirt in line.players"
+            v-for="(shirt, column) in line.players"
             :key="shirt.player.player_id"
             :is="finished ? 'div' : 'button'"
             :type="finished ? undefined : 'button'"
             :disabled="!finished && remaining === 0"
+            :style="{ '--column': column }"
             class="player"
             :class="{ selected: !finished && selected === shirt, resolved: shirt.visibleOutcome, celebrating: celebrating === shirt }"
             :aria-label="finished ? undefined : (shirt.visibleOutcome ? `Maglia ${shirt.player.jersey}, ${shirt.name}, ${shirt.visibleOutcome}` : `Maglia ${shirt.player.jersey}, ${line.role}`)"
@@ -361,6 +373,27 @@ function finishEarly() {
       </template>
       <p v-else class="intro">Seleziona la maglia sul campo e scrivi il nome. Ogni lettera è un indizio.</p>
       <button type="button" class="secondary conclude" :disabled="remaining === 0" aria-haspopup="dialog" @click="openFinishDialog">Termina</button>
+    </section>
+    <section v-else class="front-page" :class="{ arriving: won }" aria-labelledby="front-page-title">
+      <div aria-hidden="true">
+        <span class="front-page-price">€ 1,50</span>
+        <p class="front-page-masthead">Il Corriere dell’XI</p>
+        <p class="front-page-dateline"><span>{{ editionDate }}</span><span>Edizione straordinaria</span></p>
+      </div>
+      <h2 id="front-page-title" ref="scoreHeading" tabindex="-1" aria-describedby="challenge-score">
+        <span class="visually-hidden">Sfida conclusa: </span>{{ frontPage.headline }}
+      </h2>
+      <p class="front-page-byline">di Missing XI · <span id="challenge-score">{{ guessedCount }} su {{ shirts.length }} indovinati · {{ attemptLabel(totalAttempts) }}</span></p>
+      <p class="front-page-quote">«{{ frontPage.quote }}»</p>
+      <ul class="front-page-report">
+        <li v-for="shirt in reportShirts" :key="shirt.player.player_id">
+          <span>{{ shirt.name }}</span>
+          <span class="report-tries" role="img" :aria-label="`${shirt.outcome}, ${attemptLabel(shirt.attempts.length)}`">
+            <i v-for="attempt in shirt.attempts.length" :key="attempt" :class="{ hit: shirt.outcome === 'Indovinato' && attempt === shirt.attempts.length }"></i>
+            <b v-if="shirt.outcome === 'Rivelato'">×</b>
+          </span>
+        </li>
+      </ul>
     </section>
   </div>
   <dialog v-if="phase === 'playing' && remaining > 0" ref="finishDialog" class="finish-dialog" aria-labelledby="finish-title">
