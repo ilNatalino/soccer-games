@@ -1,0 +1,707 @@
+{
+  "games": [
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 2,
+        "team_id": "103"
+      },
+      "date": "2021-09-25",
+      "game_id": "614871",
+      "home": {
+        "name": "Spezia",
+        "score": 1,
+        "team_id": "4056"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 0,
+        "team_id": "118"
+      },
+      "date": "2021-09-23",
+      "game_id": "614884",
+      "home": {
+        "name": "AS Roma",
+        "score": 1,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      },
+      "date": "2021-09-23",
+      "game_id": "614881",
+      "home": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 4,
+        "team_id": "114"
+      },
+      "date": "2021-09-23",
+      "game_id": "614882",
+      "home": {
+        "name": "Sampdoria",
+        "score": 0,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Empoli",
+        "score": 2,
+        "team_id": "2574"
+      },
+      "date": "2021-09-22",
+      "game_id": "614876",
+      "home": {
+        "name": "Cagliari",
+        "score": 0,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Venezia",
+        "score": 0,
+        "team_id": "17530"
+      },
+      "date": "2021-09-22",
+      "game_id": "614885",
+      "home": {
+        "name": "AC Milan",
+        "score": 2,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Hellas Verona",
+        "score": 2,
+        "team_id": "119"
+      },
+      "date": "2021-09-22",
+      "game_id": "614878",
+      "home": {
+        "name": "Salernitana",
+        "score": 2,
+        "team_id": "3240"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 3,
+        "team_id": "111"
+      },
+      "date": "2021-09-22",
+      "game_id": "614880",
+      "home": {
+        "name": "Spezia",
+        "score": 2,
+        "team_id": "4056"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 3,
+        "team_id": "110"
+      },
+      "date": "2021-09-21",
+      "game_id": "614879",
+      "home": {
+        "name": "Fiorentina",
+        "score": 1,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Sassuolo",
+        "score": 1,
+        "team_id": "3997"
+      },
+      "date": "2021-09-21",
+      "game_id": "614883",
+      "home": {
+        "name": "Atalanta",
+        "score": 2,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 2,
+        "team_id": "3263"
+      },
+      "date": "2021-09-21",
+      "game_id": "614877",
+      "home": {
+        "name": "Bologna",
+        "score": 2,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 4,
+        "team_id": "114"
+      },
+      "date": "2021-09-20",
+      "game_id": "614891",
+      "home": {
+        "name": "Udinese",
+        "score": 0,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      },
+      "date": "2021-09-19",
+      "game_id": "614890",
+      "home": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 2,
+        "team_id": "2925"
+      },
+      "date": "2021-09-19",
+      "game_id": "614888",
+      "home": {
+        "name": "Lazio",
+        "score": 2,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 2,
+        "team_id": "104"
+      },
+      "date": "2021-09-19",
+      "game_id": "614892",
+      "home": {
+        "name": "Hellas Verona",
+        "score": 3,
+        "team_id": "119"
+      }
+    },
+    {
+      "away": {
+        "name": "Spezia",
+        "score": 2,
+        "team_id": "4056"
+      },
+      "date": "2021-09-19",
+      "game_id": "614894",
+      "home": {
+        "name": "Venezia",
+        "score": 1,
+        "team_id": "17530"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 3,
+        "team_id": "2734"
+      },
+      "date": "2021-09-19",
+      "game_id": "614893",
+      "home": {
+        "name": "Empoli",
+        "score": 0,
+        "team_id": "2574"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      },
+      "date": "2021-09-18",
+      "game_id": "614886",
+      "home": {
+        "name": "Salernitana",
+        "score": 0,
+        "team_id": "3240"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 1,
+        "team_id": "107"
+      },
+      "date": "2021-09-18",
+      "game_id": "614887",
+      "home": {
+        "name": "Internazionale",
+        "score": 6,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 2,
+        "team_id": "109"
+      },
+      "date": "2021-09-18",
+      "game_id": "614889",
+      "home": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      },
+      "date": "2021-09-17",
+      "game_id": "614895",
+      "home": {
+        "name": "Sassuolo",
+        "score": 0,
+        "team_id": "3997"
+      }
+    },
+    {
+      "away": {
+        "name": "Hellas Verona",
+        "score": 0,
+        "team_id": "119"
+      },
+      "date": "2021-09-13",
+      "game_id": "614898",
+      "home": {
+        "name": "Bologna",
+        "score": 1,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Sassuolo",
+        "score": 1,
+        "team_id": "3997"
+      },
+      "date": "2021-09-12",
+      "game_id": "614903",
+      "home": {
+        "name": "AS Roma",
+        "score": 2,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 0,
+        "team_id": "112"
+      },
+      "date": "2021-09-12",
+      "game_id": "614901",
+      "home": {
+        "name": "AC Milan",
+        "score": 2,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 3,
+        "team_id": "3263"
+      },
+      "date": "2021-09-12",
+      "game_id": "614897",
+      "home": {
+        "name": "Cagliari",
+        "score": 2,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Salernitana",
+        "score": 0,
+        "team_id": "3240"
+      },
+      "date": "2021-09-12",
+      "game_id": "614902",
+      "home": {
+        "name": "Torino",
+        "score": 4,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      },
+      "date": "2021-09-12",
+      "game_id": "614904",
+      "home": {
+        "name": "Spezia",
+        "score": 0,
+        "team_id": "4056"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 2,
+        "team_id": "110"
+      },
+      "date": "2021-09-12",
+      "game_id": "614899",
+      "home": {
+        "name": "Sampdoria",
+        "score": 2,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 2,
+        "team_id": "109"
+      },
+      "date": "2021-09-11",
+      "game_id": "614896",
+      "home": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      },
+      "date": "2021-09-11",
+      "game_id": "614900",
+      "home": {
+        "name": "Napoli",
+        "score": 2,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Venezia",
+        "score": 2,
+        "team_id": "17530"
+      },
+      "date": "2021-09-11",
+      "game_id": "614905",
+      "home": {
+        "name": "Empoli",
+        "score": 1,
+        "team_id": "2574"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      },
+      "date": "2021-08-29",
+      "game_id": "614907",
+      "home": {
+        "name": "AC Milan",
+        "score": 4,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 4,
+        "team_id": "104"
+      },
+      "date": "2021-08-29",
+      "game_id": "614911",
+      "home": {
+        "name": "Salernitana",
+        "score": 0,
+        "team_id": "3240"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 2,
+        "team_id": "114"
+      },
+      "date": "2021-08-29",
+      "game_id": "614910",
+      "home": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 0,
+        "team_id": "2734"
+      },
+      "date": "2021-08-29",
+      "game_id": "614912",
+      "home": {
+        "name": "Sassuolo",
+        "score": 0,
+        "team_id": "3997"
+      }
+    },
+    {
+      "away": {
+        "name": "Empoli",
+        "score": 1,
+        "team_id": "2574"
+      },
+      "date": "2021-08-28",
+      "game_id": "614908",
+      "home": {
+        "name": "Juventus",
+        "score": 0,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      },
+      "date": "2021-08-28",
+      "game_id": "614914",
+      "home": {
+        "name": "Fiorentina",
+        "score": 2,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 0,
+        "team_id": "107"
+      },
+      "date": "2021-08-28",
+      "game_id": "614906",
+      "home": {
+        "name": "Atalanta",
+        "score": 0,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Spezia",
+        "score": 1,
+        "team_id": "4056"
+      },
+      "date": "2021-08-28",
+      "game_id": "614913",
+      "home": {
+        "name": "Lazio",
+        "score": 6,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 3,
+        "team_id": "110"
+      },
+      "date": "2021-08-27",
+      "game_id": "614909",
+      "home": {
+        "name": "Hellas Verona",
+        "score": 1,
+        "team_id": "119"
+      }
+    },
+    {
+      "away": {
+        "name": "Venezia",
+        "score": 0,
+        "team_id": "17530"
+      },
+      "date": "2021-08-27",
+      "game_id": "614915",
+      "home": {
+        "name": "Udinese",
+        "score": 3,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      },
+      "date": "2021-08-23",
+      "game_id": "614921",
+      "home": {
+        "name": "Sampdoria",
+        "score": 0,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Spezia",
+        "score": 2,
+        "team_id": "4056"
+      },
+      "date": "2021-08-23",
+      "game_id": "614924",
+      "home": {
+        "name": "Cagliari",
+        "score": 2,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 1,
+        "team_id": "109"
+      },
+      "date": "2021-08-22",
+      "game_id": "614917",
+      "home": {
+        "name": "AS Roma",
+        "score": 3,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Venezia",
+        "score": 0,
+        "team_id": "17530"
+      },
+      "date": "2021-08-22",
+      "game_id": "614925",
+      "home": {
+        "name": "Napoli",
+        "score": 2,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 2,
+        "team_id": "111"
+      },
+      "date": "2021-08-22",
+      "game_id": "614919",
+      "home": {
+        "name": "Udinese",
+        "score": 2,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Salernitana",
+        "score": 2,
+        "team_id": "3240"
+      },
+      "date": "2021-08-22",
+      "game_id": "614922",
+      "home": {
+        "name": "Bologna",
+        "score": 3,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 2,
+        "team_id": "105"
+      },
+      "date": "2021-08-21",
+      "game_id": "614916",
+      "home": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 3,
+        "team_id": "112"
+      },
+      "date": "2021-08-21",
+      "game_id": "614920",
+      "home": {
+        "name": "Empoli",
+        "score": 1,
+        "team_id": "2574"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 0,
+        "team_id": "3263"
+      },
+      "date": "2021-08-21",
+      "game_id": "614918",
+      "home": {
+        "name": "Internazionale",
+        "score": 4,
+        "team_id": "110"
+      }
+    }
+  ],
+  "offset": 329,
+  "rejected": {},
+  "season": 2021
+}

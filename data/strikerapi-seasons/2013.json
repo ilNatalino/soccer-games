@@ -1,0 +1,707 @@
+{
+  "games": [
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 3,
+        "team_id": "2734"
+      },
+      "date": "2014-05-17",
+      "game_id": "376936",
+      "home": {
+        "name": "Udinese",
+        "score": 3,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      },
+      "date": "2014-05-11",
+      "game_id": "376945",
+      "home": {
+        "name": "AS Roma",
+        "score": 0,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Catania",
+        "score": 2,
+        "team_id": "3258"
+      },
+      "date": "2014-05-11",
+      "game_id": "376941",
+      "home": {
+        "name": "Bologna",
+        "score": 1,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Chievo Verona",
+        "score": 1,
+        "team_id": "238"
+      },
+      "date": "2014-05-11",
+      "game_id": "376942",
+      "home": {
+        "name": "Cagliari",
+        "score": 0,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 1,
+        "team_id": "109"
+      },
+      "date": "2014-05-11",
+      "game_id": "376943",
+      "home": {
+        "name": "Livorno",
+        "score": 0,
+        "team_id": "2926"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 2,
+        "team_id": "3263"
+      },
+      "date": "2014-05-11",
+      "game_id": "376944",
+      "home": {
+        "name": "Sassuolo",
+        "score": 4,
+        "team_id": "3997"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 5,
+        "team_id": "114"
+      },
+      "date": "2014-05-11",
+      "game_id": "376947",
+      "home": {
+        "name": "Sampdoria",
+        "score": 2,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Parma",
+        "score": 1,
+        "team_id": "115"
+      },
+      "date": "2014-05-11",
+      "game_id": "376948",
+      "home": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      },
+      "date": "2014-05-11",
+      "game_id": "376940",
+      "home": {
+        "name": "Atalanta",
+        "score": 2,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      },
+      "date": "2014-05-10",
+      "game_id": "376946",
+      "home": {
+        "name": "Internazionale",
+        "score": 4,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 2,
+        "team_id": "118"
+      },
+      "date": "2014-05-10",
+      "game_id": "376949",
+      "home": {
+        "name": "Hellas Verona",
+        "score": 2,
+        "team_id": "119"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 0,
+        "team_id": "2925"
+      },
+      "date": "2014-05-06",
+      "game_id": "376952",
+      "home": {
+        "name": "Napoli",
+        "score": 3,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Sassuolo",
+        "score": 4,
+        "team_id": "3997"
+      },
+      "date": "2014-05-06",
+      "game_id": "376957",
+      "home": {
+        "name": "Fiorentina",
+        "score": 3,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 0,
+        "team_id": "105"
+      },
+      "date": "2014-05-05",
+      "game_id": "376950",
+      "home": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Hellas Verona",
+        "score": 3,
+        "team_id": "119"
+      },
+      "date": "2014-05-05",
+      "game_id": "376959",
+      "home": {
+        "name": "Lazio",
+        "score": 3,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 0,
+        "team_id": "110"
+      },
+      "date": "2014-05-04",
+      "game_id": "376953",
+      "home": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 0,
+        "team_id": "107"
+      },
+      "date": "2014-05-04",
+      "game_id": "376951",
+      "home": {
+        "name": "Genoa",
+        "score": 0,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Livorno",
+        "score": 3,
+        "team_id": "2926"
+      },
+      "date": "2014-05-04",
+      "game_id": "376954",
+      "home": {
+        "name": "Udinese",
+        "score": 5,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 1,
+        "team_id": "104"
+      },
+      "date": "2014-05-04",
+      "game_id": "376955",
+      "home": {
+        "name": "Catania",
+        "score": 4,
+        "team_id": "3258"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 0,
+        "team_id": "2734"
+      },
+      "date": "2014-05-04",
+      "game_id": "376956",
+      "home": {
+        "name": "Parma",
+        "score": 2,
+        "team_id": "115"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      },
+      "date": "2014-05-04",
+      "game_id": "376958",
+      "home": {
+        "name": "Chievo Verona",
+        "score": 0,
+        "team_id": "238"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 3,
+        "team_id": "111"
+      },
+      "date": "2014-04-28",
+      "game_id": "376965",
+      "home": {
+        "name": "Sassuolo",
+        "score": 1,
+        "team_id": "3997"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      },
+      "date": "2014-04-27",
+      "game_id": "376964",
+      "home": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Chievo Verona",
+        "score": 1,
+        "team_id": "238"
+      },
+      "date": "2014-04-27",
+      "game_id": "376962",
+      "home": {
+        "name": "Sampdoria",
+        "score": 2,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 2,
+        "team_id": "112"
+      },
+      "date": "2014-04-27",
+      "game_id": "376966",
+      "home": {
+        "name": "Livorno",
+        "score": 0,
+        "team_id": "2926"
+      }
+    },
+    {
+      "away": {
+        "name": "Parma",
+        "score": 0,
+        "team_id": "115"
+      },
+      "date": "2014-04-27",
+      "game_id": "376968",
+      "home": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 0,
+        "team_id": "118"
+      },
+      "date": "2014-04-27",
+      "game_id": "376969",
+      "home": {
+        "name": "Torino",
+        "score": 2,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Catania",
+        "score": 0,
+        "team_id": "3258"
+      },
+      "date": "2014-04-27",
+      "game_id": "376961",
+      "home": {
+        "name": "Hellas Verona",
+        "score": 4,
+        "team_id": "119"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 0,
+        "team_id": "114"
+      },
+      "date": "2014-04-26",
+      "game_id": "376967",
+      "home": {
+        "name": "Internazionale",
+        "score": 0,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 3,
+        "team_id": "109"
+      },
+      "date": "2014-04-26",
+      "game_id": "376963",
+      "home": {
+        "name": "Bologna",
+        "score": 0,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 0,
+        "team_id": "103"
+      },
+      "date": "2014-04-25",
+      "game_id": "376960",
+      "home": {
+        "name": "AS Roma",
+        "score": 2,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 1,
+        "team_id": "104"
+      },
+      "date": "2014-04-19",
+      "game_id": "376975",
+      "home": {
+        "name": "Fiorentina",
+        "score": 0,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 0,
+        "team_id": "107"
+      },
+      "date": "2014-04-19",
+      "game_id": "376970",
+      "home": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 2,
+        "team_id": "2925"
+      },
+      "date": "2014-04-19",
+      "game_id": "376971",
+      "home": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 2,
+        "team_id": "110"
+      },
+      "date": "2014-04-19",
+      "game_id": "376972",
+      "home": {
+        "name": "Parma",
+        "score": 0,
+        "team_id": "115"
+      }
+    },
+    {
+      "away": {
+        "name": "Livorno",
+        "score": 0,
+        "team_id": "2926"
+      },
+      "date": "2014-04-19",
+      "game_id": "376973",
+      "home": {
+        "name": "AC Milan",
+        "score": 3,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 1,
+        "team_id": "114"
+      },
+      "date": "2014-04-19",
+      "game_id": "376974",
+      "home": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 1,
+        "team_id": "2734"
+      },
+      "date": "2014-04-19",
+      "game_id": "376976",
+      "home": {
+        "name": "Catania",
+        "score": 2,
+        "team_id": "3258"
+      }
+    },
+    {
+      "away": {
+        "name": "Sassuolo",
+        "score": 1,
+        "team_id": "3997"
+      },
+      "date": "2014-04-19",
+      "game_id": "376977",
+      "home": {
+        "name": "Chievo Verona",
+        "score": 0,
+        "team_id": "238"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 3,
+        "team_id": "239"
+      },
+      "date": "2014-04-19",
+      "game_id": "376978",
+      "home": {
+        "name": "Lazio",
+        "score": 3,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Hellas Verona",
+        "score": 2,
+        "team_id": "119"
+      },
+      "date": "2014-04-19",
+      "game_id": "376979",
+      "home": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 2,
+        "team_id": "111"
+      },
+      "date": "2014-04-14",
+      "game_id": "376987",
+      "home": {
+        "name": "Udinese",
+        "score": 0,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Catania",
+        "score": 0,
+        "team_id": "3258"
+      },
+      "date": "2014-04-13",
+      "game_id": "376982",
+      "home": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Chievo Verona",
+        "score": 4,
+        "team_id": "238"
+      },
+      "date": "2014-04-13",
+      "game_id": "376983",
+      "home": {
+        "name": "Livorno",
+        "score": 2,
+        "team_id": "2926"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 5,
+        "team_id": "109"
+      },
+      "date": "2014-04-13",
+      "game_id": "376984",
+      "home": {
+        "name": "Hellas Verona",
+        "score": 3,
+        "team_id": "119"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      },
+      "date": "2014-04-13",
+      "game_id": "376985",
+      "home": {
+        "name": "Torino",
+        "score": 2,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 4,
+        "team_id": "110"
+      },
+      "date": "2014-04-13",
+      "game_id": "376986",
+      "home": {
+        "name": "Sampdoria",
+        "score": 0,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 2,
+        "team_id": "112"
+      },
+      "date": "2014-04-13",
+      "game_id": "376988",
+      "home": {
+        "name": "Napoli",
+        "score": 4,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Parma",
+        "score": 1,
+        "team_id": "115"
+      },
+      "date": "2014-04-13",
+      "game_id": "376989",
+      "home": {
+        "name": "Bologna",
+        "score": 1,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      },
+      "date": "2014-04-12",
+      "game_id": "376980",
+      "home": {
+        "name": "AS Roma",
+        "score": 3,
+        "team_id": "104"
+      }
+    }
+  ],
+  "offset": 9,
+  "rejected": {},
+  "season": 2013
+}
