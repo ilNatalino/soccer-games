@@ -15,6 +15,22 @@
     "team": "Lazio",
     "team_id": "112"
   },
+  "185463": {
+    "date": "2026-12-20",
+    "game_id": "491506",
+    "name": "Federico Di Francesco",
+    "short_name": "Di Francesco",
+    "team": "Bologna",
+    "team_id": "107"
+  },
+  "23112": {
+    "date": "2026-12-16",
+    "game_id": "351946",
+    "name": "Mounir El Hamdaoui",
+    "short_name": "El Hamdaoui",
+    "team": "Fiorentina",
+    "team_id": "109"
+  },
   "68070": {
     "date": "2026-12-01",
     "game_id": "491535",
@@ -22,5 +38,21 @@
     "short_name": "De Silvestri",
     "team": "Torino",
     "team_id": "239"
+  },
+  "87145": {
+    "date": "2026-12-18",
+    "game_id": "351899",
+    "name": "Juan Manuel Vargas",
+    "short_name": "Manuel Vargas",
+    "team": "Genoa",
+    "team_id": "3263"
+  },
+  "92096": {
+    "date": "2026-12-19",
+    "game_id": "376971",
+    "name": "Sebastian De Maio",
+    "short_name": "De Maio",
+    "team": "Genoa",
+    "team_id": "3263"
   }
 }

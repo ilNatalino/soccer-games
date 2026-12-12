@@ -100,20 +100,6 @@
     },
     {
       "away": {
-        "name": "Chievo Verona",
-        "score": 1,
-        "team_id": "238"
-      },
-      "date": "2009-02-08",
-      "game_id": "251385",
-      "home": {
-        "name": "Torino",
-        "score": 1,
-        "team_id": "239"
-      }
-    },
-    {
-      "away": {
         "name": "Genoa",
         "score": 0,
         "team_id": "3263"
@@ -436,20 +422,6 @@
     },
     {
       "away": {
-        "name": "Reggina",
-        "score": 0,
-        "team_id": "117"
-      },
-      "date": "2009-01-28",
-      "game_id": "251280",
-      "home": {
-        "name": "Torino",
-        "score": 0,
-        "team_id": "239"
-      }
-    },
-    {
-      "away": {
         "name": "Siena",
         "score": 0,
         "team_id": "2735"
@@ -675,6 +647,8 @@
   ],
   "offset": 146,
   "rejected": {
+    "251280": "nessuna formazione valida (Torino: attesi undici titolari distinti, Reggina: attesi undici titolari distinti)",
+    "251385": "nessuna formazione valida (Torino: attesi undici titolari distinti, Chievo Verona: modulo mancante o non valido)",
     "251391": "nessuna formazione valida (Fiorentina: attesi undici titolari distinti, Lazio: attesi undici titolari distinti)",
     "251474": "nessuna formazione valida (Chievo Verona: attesi undici titolari distinti, Napoli: modulo mancante o non valido)"
   },

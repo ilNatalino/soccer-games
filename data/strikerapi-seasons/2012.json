@@ -1,0 +1,707 @@
+{
+  "games": [
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 1,
+        "team_id": "104"
+      },
+      "date": "2013-01-06",
+      "game_id": "351904",
+      "home": {
+        "name": "Napoli",
+        "score": 4,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 0,
+        "team_id": "105"
+      },
+      "date": "2013-01-06",
+      "game_id": "351898",
+      "home": {
+        "name": "Chievo Verona",
+        "score": 1,
+        "team_id": "238"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 0,
+        "team_id": "107"
+      },
+      "date": "2013-01-06",
+      "game_id": "351899",
+      "home": {
+        "name": "Genoa",
+        "score": 2,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Palermo",
+        "score": 1,
+        "team_id": "2923"
+      },
+      "date": "2013-01-06",
+      "game_id": "351902",
+      "home": {
+        "name": "Parma",
+        "score": 2,
+        "team_id": "115"
+      }
+    },
+    {
+      "away": {
+        "name": "Pescara",
+        "score": 2,
+        "team_id": "3290"
+      },
+      "date": "2013-01-06",
+      "game_id": "351903",
+      "home": {
+        "name": "Fiorentina",
+        "score": 0,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 2,
+        "team_id": "2734"
+      },
+      "date": "2013-01-06",
+      "game_id": "351905",
+      "home": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Siena",
+        "score": 1,
+        "team_id": "2735"
+      },
+      "date": "2013-01-06",
+      "game_id": "351906",
+      "home": {
+        "name": "AC Milan",
+        "score": 2,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 0,
+        "team_id": "110"
+      },
+      "date": "2013-01-06",
+      "game_id": "351901",
+      "home": {
+        "name": "Udinese",
+        "score": 3,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      },
+      "date": "2013-01-05",
+      "game_id": "351900",
+      "home": {
+        "name": "Lazio",
+        "score": 2,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 0,
+        "team_id": "239"
+      },
+      "date": "2013-01-05",
+      "game_id": "351907",
+      "home": {
+        "name": "Catania",
+        "score": 0,
+        "team_id": "3258"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 2,
+        "team_id": "103"
+      },
+      "date": "2012-12-22",
+      "game_id": "351908",
+      "home": {
+        "name": "AS Roma",
+        "score": 4,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Chievo Verona",
+        "score": 0,
+        "team_id": "238"
+      },
+      "date": "2012-12-22",
+      "game_id": "351910",
+      "home": {
+        "name": "Torino",
+        "score": 2,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 3,
+        "team_id": "109"
+      },
+      "date": "2012-12-22",
+      "game_id": "351911",
+      "home": {
+        "name": "Palermo",
+        "score": 0,
+        "team_id": "2923"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      },
+      "date": "2012-12-22",
+      "game_id": "351914",
+      "home": {
+        "name": "Sampdoria",
+        "score": 0,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 2,
+        "team_id": "114"
+      },
+      "date": "2012-12-22",
+      "game_id": "351915",
+      "home": {
+        "name": "Siena",
+        "score": 0,
+        "team_id": "2735"
+      }
+    },
+    {
+      "away": {
+        "name": "Parma",
+        "score": 2,
+        "team_id": "115"
+      },
+      "date": "2012-12-22",
+      "game_id": "351916",
+      "home": {
+        "name": "Bologna",
+        "score": 1,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      },
+      "date": "2012-12-22",
+      "game_id": "351917",
+      "home": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      },
+      "date": "2012-12-22",
+      "game_id": "351912",
+      "home": {
+        "name": "Internazionale",
+        "score": 1,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 3,
+        "team_id": "111"
+      },
+      "date": "2012-12-21",
+      "game_id": "351913",
+      "home": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Catania",
+        "score": 1,
+        "team_id": "3258"
+      },
+      "date": "2012-12-21",
+      "game_id": "351909",
+      "home": {
+        "name": "Pescara",
+        "score": 2,
+        "team_id": "3290"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 3,
+        "team_id": "107"
+      },
+      "date": "2012-12-16",
+      "game_id": "351919",
+      "home": {
+        "name": "Napoli",
+        "score": 2,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 0,
+        "team_id": "105"
+      },
+      "date": "2012-12-16",
+      "game_id": "351918",
+      "home": {
+        "name": "Juventus",
+        "score": 3,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      },
+      "date": "2012-12-16",
+      "game_id": "351920",
+      "home": {
+        "name": "Parma",
+        "score": 4,
+        "team_id": "115"
+      }
+    },
+    {
+      "away": {
+        "name": "Pescara",
+        "score": 1,
+        "team_id": "3290"
+      },
+      "date": "2012-12-16",
+      "game_id": "351923",
+      "home": {
+        "name": "AC Milan",
+        "score": 4,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 0,
+        "team_id": "104"
+      },
+      "date": "2012-12-16",
+      "game_id": "351924",
+      "home": {
+        "name": "Chievo Verona",
+        "score": 1,
+        "team_id": "238"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 1,
+        "team_id": "2734"
+      },
+      "date": "2012-12-16",
+      "game_id": "351925",
+      "home": {
+        "name": "Catania",
+        "score": 3,
+        "team_id": "3258"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      },
+      "date": "2012-12-16",
+      "game_id": "351927",
+      "home": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Siena",
+        "score": 1,
+        "team_id": "2735"
+      },
+      "date": "2012-12-16",
+      "game_id": "351926",
+      "home": {
+        "name": "Fiorentina",
+        "score": 4,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 0,
+        "team_id": "110"
+      },
+      "date": "2012-12-15",
+      "game_id": "351921",
+      "home": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Palermo",
+        "score": 1,
+        "team_id": "2923"
+      },
+      "date": "2012-12-15",
+      "game_id": "351922",
+      "home": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 0,
+        "team_id": "112"
+      },
+      "date": "2012-12-10",
+      "game_id": "351934",
+      "home": {
+        "name": "Bologna",
+        "score": 0,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 2,
+        "team_id": "118"
+      },
+      "date": "2012-12-10",
+      "game_id": "351937",
+      "home": {
+        "name": "Sampdoria",
+        "score": 0,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 1,
+        "team_id": "114"
+      },
+      "date": "2012-12-09",
+      "game_id": "351935",
+      "home": {
+        "name": "Internazionale",
+        "score": 2,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 4,
+        "team_id": "103"
+      },
+      "date": "2012-12-09",
+      "game_id": "351928",
+      "home": {
+        "name": "Torino",
+        "score": 2,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Catania",
+        "score": 3,
+        "team_id": "3258"
+      },
+      "date": "2012-12-09",
+      "game_id": "351929",
+      "home": {
+        "name": "Siena",
+        "score": 1,
+        "team_id": "2735"
+      }
+    },
+    {
+      "away": {
+        "name": "Chievo Verona",
+        "score": 2,
+        "team_id": "238"
+      },
+      "date": "2012-12-09",
+      "game_id": "351930",
+      "home": {
+        "name": "Cagliari",
+        "score": 0,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 0,
+        "team_id": "3263"
+      },
+      "date": "2012-12-09",
+      "game_id": "351932",
+      "home": {
+        "name": "Pescara",
+        "score": 2,
+        "team_id": "3290"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      },
+      "date": "2012-12-09",
+      "game_id": "351933",
+      "home": {
+        "name": "Palermo",
+        "score": 0,
+        "team_id": "2923"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 2,
+        "team_id": "109"
+      },
+      "date": "2012-12-08",
+      "game_id": "351931",
+      "home": {
+        "name": "AS Roma",
+        "score": 4,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Parma",
+        "score": 1,
+        "team_id": "115"
+      },
+      "date": "2012-12-08",
+      "game_id": "351936",
+      "home": {
+        "name": "Atalanta",
+        "score": 2,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 2,
+        "team_id": "2734"
+      },
+      "date": "2012-12-02",
+      "game_id": "351946",
+      "home": {
+        "name": "Fiorentina",
+        "score": 2,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      },
+      "date": "2012-12-02",
+      "game_id": "351939",
+      "home": {
+        "name": "Bologna",
+        "score": 2,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      },
+      "date": "2012-12-02",
+      "game_id": "351940",
+      "home": {
+        "name": "Udinese",
+        "score": 4,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Chievo Verona",
+        "score": 4,
+        "team_id": "238"
+      },
+      "date": "2012-12-02",
+      "game_id": "351941",
+      "home": {
+        "name": "Genoa",
+        "score": 2,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Palermo",
+        "score": 0,
+        "team_id": "2923"
+      },
+      "date": "2012-12-02",
+      "game_id": "351942",
+      "home": {
+        "name": "Internazionale",
+        "score": 1,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Parma",
+        "score": 1,
+        "team_id": "115"
+      },
+      "date": "2012-12-02",
+      "game_id": "351943",
+      "home": {
+        "name": "Lazio",
+        "score": 2,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 3,
+        "team_id": "104"
+      },
+      "date": "2012-12-02",
+      "game_id": "351945",
+      "home": {
+        "name": "Siena",
+        "score": 1,
+        "team_id": "2735"
+      }
+    },
+    {
+      "away": {
+        "name": "Pescara",
+        "score": 1,
+        "team_id": "3290"
+      },
+      "date": "2012-12-02",
+      "game_id": "351944",
+      "home": {
+        "name": "Napoli",
+        "score": 5,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 0,
+        "team_id": "239"
+      },
+      "date": "2012-12-01",
+      "game_id": "351947",
+      "home": {
+        "name": "Juventus",
+        "score": 3,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 3,
+        "team_id": "103"
+      },
+      "date": "2012-11-30",
+      "game_id": "351938",
+      "home": {
+        "name": "Catania",
+        "score": 1,
+        "team_id": "3258"
+      }
+    }
+  ],
+  "offset": 190,
+  "rejected": {},
+  "season": 2012
+}
