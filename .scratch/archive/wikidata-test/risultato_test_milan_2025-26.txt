@@ -1,0 +1,104 @@
+[1/4] Periodi al club Q1543 (https://query-next.wikidata.org/sparql)
+      1465 periodi in tutto, 117 senza data di inizio, 1 con fine 'sconosciuta', 50 giocatori nella stagione 2025/26
+[2/4] Carriere complete
+[3/4] Attributi (nazionalità, ruolo, nascita, fama)
+[4/4] Controlli e file CSV
+
+Rosa 2025/26: 50 giocatori (attesi circa 25-35, prestiti compresi)
+
+Copertura dei dati
+  nazionalità sportiva (P1532) : 62%
+  nazionalità qualsiasi        : 98%
+  ruolo (P413)                 : 98%
+  data di nascita (P569)       : 100%
+  città di nascita (P19)       : 100%
+  presenze nel periodo Milan   : 34%
+  periodi di carriera: 359, con inizio 94%, con fine 65%, con presenze 68%
+
+Rosa (ordinata per fama)
+  Luka Modrić                  2025-oggi  centrocampista central Croazia            sitelinks 114
+  Álvaro Morata                2024-2026  attaccante             Spagna             sitelinks 71
+  Adrien Rabiot                2025-oggi  centrocampista         Francia            sitelinks 61
+  Rafael Leão                  2019-2026  ala                    Portogallo         sitelinks 61
+  Christian Pulisic            2023-oggi  centrocampista         Stati Uniti d'Amer sitelinks 59
+  Niclas Füllkrug              2026-2026  attaccante             Germania           sitelinks 52
+  Mike Maignan                 2021-oggi  portiere               Francia            sitelinks 51
+  Christopher Nkunku           2025-oggi  centrocampista         Francia            sitelinks 49
+  Fikayo Tomori                2021-oggi  difensore centrale     Inghilterra        sitelinks 44
+  Ruben Loftus-Cheek           2023-oggi  centrocampista         Inghilterra        sitelinks 43
+  Alexis Saelemaekers          2020-oggi  centrocampista         Belgio             sitelinks 42
+  Youssouf Fofana              2024-oggi  centrocampista         Francia            sitelinks 41
+  Samuel Chukwueze             2023-oggi  mezzala                Nigeria            sitelinks 41
+  Pervis Estupiñán             2025-oggi  difensore              Ecuador            sitelinks 40
+  Santiago Giménez             2025-oggi  attaccante             Messico            sitelinks 40
+  Strahinja Pavlović           2024-oggi  difensore              Serbia             sitelinks 39
+  Jens Petter Hauge            2020-oggi  centrocampista, difens Norvegia           sitelinks 38
+  Ardon Jashari                2025-oggi  centrocampista         Svizzera           sitelinks 34
+  Daniel Maldini               2020-oggi  regista                Italia             sitelinks 33
+  Yunus Musah                  2023-oggi  attaccante             Inghilterra, Stati sitelinks 31
+  Koni De Winter               2025-oggi  difensore              Belgio             sitelinks 30
+  Luka Romero                  2023-oggi  centrocampista, attacc Argentina          sitelinks 30
+  Simone Verdi                 2015-oggi  centrocampista         Italia             sitelinks 26
+  Michael Agazzi               2016-oggi  portiere               Italia             sitelinks 26
+  Soualiho Meïté               2021-oggi  centrocampista         Costa d'Avorio, Fr sitelinks 24
+  Lorenzo Colombo              2020-2026  attaccante             Italia             sitelinks 20
+  Stefan Simič                 2014-oggi  difensore centrale     Repubblica Ceca    sitelinks 19
+  Rodrigo Nascimento França    2019-oggi  difensore              Brasile            sitelinks 18
+  Andreas Jungdal              2022-oggi  portiere               Danimarca          sitelinks 16
+  Sebastián Gamarra            2015-oggi  centrocampista         Bolivia            sitelinks 13
+  Lorenzo Torriani             2024-oggi  portiere               Italia             sitelinks 9
+  Davide Di Molfetta           2014-oggi  attaccante             Italia             sitelinks 9
+  Gian Filippo Felicioli       2015-oggi  centrocampista         Italia             sitelinks 8
+  Andrei Coubiș                2024-2026  difensore centrale     Romania            sitelinks 7
+  Alessandro Mastalli          2014-oggi  centrocampista         Italia             sitelinks 6
+  Gianmario Comi               2012-oggi  attaccante             Italia             sitelinks 6
+  Matteo Duțu                  2024-2026  difensore centrale     Romania            sitelinks 5
+  Cheveyo Balentien            2025-oggi                                            sitelinks 5
+  Alex Pontons                 2013-oggi  attaccante             Bolivia            sitelinks 5
+  Matteo Chinellato            2011-oggi  attaccante             Italia             sitelinks 5
+  Mattia Desole                2012-oggi  terzino                Svizzera           sitelinks 4
+  Andrej Modić                 2015-oggi  centrocampista         Bosnia ed Erzegovi sitelinks 4
+  Luca Santonocito             2011-oggi  centrocampista, difens Italia             sitelinks 4
+  Marco Bergamini              2007-oggi  difensore              Italia             sitelinks 4
+  Marco Gaeta                  2011-oggi  attaccante             Italia             sitelinks 4
+  Mitja Novinić                2011-oggi  centrocampista         Slovenia           sitelinks 3
+  Giovanni Scampini            2010-oggi  centrocampista         Italia             sitelinks 3
+  Luca Meregalli               2010-oggi  difensore              Italia             sitelinks 3
+  Matteo Barbini               2010-oggi  centrocampista         Italia             sitelinks 3
+  Vincenzo Maiolo              1996-oggi  attaccante             Italia             sitelinks 3
+
+Da controllare: prestito, cessione a metà stagione o dato non aggiornato
+  Andreas Jungdal: in un altro club nella stessa stagione: US Cremonese
+  Andrei Coubiș: in un altro club nella stessa stagione: Milan Futuro, UC Sampdoria, UC Sampdoria, Fotbal Club Universitatea Cluj
+  Matteo Duțu: in un altro club nella stessa stagione: Milan Futuro, Dinamo Bucarest
+  Alex Pontons: in un altro club nella stessa stagione: Club Deportivo Oriente Petrolero, UC Sampdoria, Nocerina 1910
+  Mattia Desole: in un altro club nella stessa stagione: Football Club Chiasso
+  Adrien Rabiot: in un altro club nella stessa stagione: Olympique de Marseille
+  Davide Di Molfetta: in un altro club nella stessa stagione: Benevento Calcio
+  Andrej Modić: in un altro club nella stessa stagione: Vicenza Calcio
+  Christopher Nkunku: in un altro club nella stessa stagione: Chelsea Football Club
+  Jens Petter Hauge: in un altro club nella stessa stagione: Fotballklubben Bodø/Glimt
+  Niclas Füllkrug: in un altro club nella stessa stagione: West Ham Utd FC
+  Álvaro Morata: in un altro club nella stessa stagione: Como 1907, Galatasaray Spor Kulübü
+  Gianmario Comi: in un altro club nella stessa stagione: US Livorno 1915
+  Lorenzo Colombo: in un altro club nella stessa stagione: Genoa CFC
+  Marco Bergamini: in un altro club nella stessa stagione: Associazione Calcio Renate
+  Marco Gaeta: in un altro club nella stessa stagione: Teramo Calcio 1913, Forza e Coraggio Avezzano
+  Matteo Barbini: in un altro club nella stessa stagione: Società Sportiva Sacilese Calcio
+  Matteo Chinellato: in un altro club nella stessa stagione: AC Cuneo 1905 Olmo
+  Soualiho Meïté: in un altro club nella stessa stagione: Sportvereniging Zulte Waregem
+  Vincenzo Maiolo: in un altro club nella stessa stagione: Como 1907, Pro Sesto 1913, Pro Sesto 1913, Pro Sesto 1913, Associazione Calcio Legnano, Associazione Calcio Prato, US Livorno 1915
+
+Classifica di prova, giocatore segreto: Luka Modrić
+  #2   Álvaro Morata                 234.9  1.0 anni insieme (AC Milan); 3.0 anni insieme (Real Madrid CF)
+  #3   Michael Agazzi                138.6  1.5 anni insieme (AC Milan)
+  #4   Marco Bergamini               137.3  1.5 anni insieme (AC Milan)
+  #5   Matteo Barbini                134.4  1.5 anni insieme (AC Milan)
+  #6   Marco Gaeta                   134.4  1.5 anni insieme (AC Milan)
+  #7   Luca Santonocito              134.4  1.5 anni insieme (AC Milan)
+  #8   Mitja Novinić                 134.2  1.5 anni insieme (AC Milan)
+  #9   Luca Meregalli                134.0  1.5 anni insieme (AC Milan)
+  #10  Matteo Chinellato             133.8  1.5 anni insieme (AC Milan)
+  #11  Giovanni Scampini             133.7  1.5 anni insieme (AC Milan)
+
+File creati: rosa_Q1543_2025.csv, carriere_Q1543_2025.csv

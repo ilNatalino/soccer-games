@@ -2,6 +2,7 @@
 import { computed, nextTick, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { orderStarters, quizPlayerName, teamColors, type StrikerMatch } from './strikerapi'
 import { evaluateGuess } from './wordle'
+import { cheer, finalWhistle, flips, groan, tac } from './sound'
 
 const { match } = defineProps<{ match: StrikerMatch }>()
 const { game } = match
@@ -225,18 +226,31 @@ function submitGuess() {
   saveProgress()
   if (reducedMotion.matches) {
     revealing.value = null
+    playOutcome(shirt)
     return focusGame()
   }
+  tac()
   return revealFeedback(shirt)
+}
+
+let silenceFlips = () => {}
+
+function playOutcome(shirt: Shirt) {
+  // On the last shirt the whistle replaces the shirt's own chant.
+  if (finished.value) finalWhistle(guessedCount.value === shirts.length)
+  else if (shirt.outcome === 'Indovinato') void cheer()
+  else if (shirt.outcome === 'Rivelato') void groan()
 }
 
 async function revealFeedback(shirt: Shirt) {
   const attempt = {
     shirt,
     row: shirt.attempts.length - 1,
-    stagger: Math.min(32, 270 / Math.max(1, shirt.answer.length - 1)),
+    // About 75ms per tile so each flip is audible, with the whole row done within ~800ms.
+    stagger: Math.min(75, 670 / Math.max(1, shirt.answer.length - 1)),
   }
   revealing.value = attempt
+  silenceFlips = flips(evaluateGuess(shirt.answer, shirt.attempts[attempt.row]), attempt.stagger)
   if (!shirt.outcome) await focusGame()
   else await nextTick()
   if (revealing.value !== attempt) return
@@ -258,7 +272,10 @@ async function revealFeedback(shirt: Shirt) {
 function finishReveal() {
   const shirt = revealing.value?.shirt
   revealing.value = null
-  if (shirt?.outcome === 'Indovinato' && !reducedMotion.matches) celebrating.value = shirt
+  silenceFlips()
+  if (!shirt) return
+  if (shirt.outcome === 'Indovinato') celebrating.value = shirt
+  playOutcome(shirt)
 }
 
 function selectShirt(shirt: Shirt) {
@@ -277,11 +294,13 @@ function openFinishDialog(event: MouseEvent) {
 function finishEarly() {
   finishDialog.value?.close()
   revealing.value = null
+  silenceFlips()
   celebrating.value = null
   restoreProgress()
   if (!finished.value) {
     endedEarly.value = true
     saveProgress()
+    finalWhistle(false)
   }
   return focusGame()
 }

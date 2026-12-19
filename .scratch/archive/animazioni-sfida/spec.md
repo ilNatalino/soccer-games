@@ -12,7 +12,7 @@
 
 - Valutare e salvare il tentativo all’invio. Far dipendere dalla sequenza solo la presentazione del feedback e il passaggio visivo al risultato.
 - Tenere visibile la riga fino alla fine della sequenza. Coordinare gli spostamenti automatici del focus con la comparsa del nome e del risultato. Se chi gioca sceglie un’altra maglia nel frattempo, il focus segue quella scelta.
-- Provare una sequenza complessiva entro circa 400 ms anche per i nomi lunghi e un accento di circa 200 ms sulla maglia. Rifinire i tempi su desktop e telefono.
+- Provare circa 70–80 ms tra una casella e l’altra, con una sequenza complessiva entro circa 800 ms anche per i nomi lunghi (ritmo deciso con i [suoni della sfida](../suoni-sfida/spec.md)), e un accento di circa 200 ms sulla maglia. Rifinire i tempi su desktop e telefono.
 
 ## Verifiche
 
