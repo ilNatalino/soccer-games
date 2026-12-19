@@ -5,6 +5,7 @@ import Game from './Game.vue'
 import { derby } from './derby'
 import schedule from './calendar.json'
 import { strikerMatches } from './strikerapi'
+import { soundOn } from './sound'
 import './style.css'
 
 const timeZone = 'Europe/Rome'
@@ -68,6 +69,13 @@ onUnmounted(() => {
   <header class="masthead">
     <a href="/" class="wordmark" aria-label="Missing XI, inizio">MISSING <b>XI</b></a>
     <span>Il calcio, a memoria.</span>
+    <button type="button" class="sound-toggle" :aria-label="soundOn ? 'Disattiva suoni' : 'Attiva suoni'" @click="soundOn = !soundOn">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
+        <path v-if="soundOn" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
+        <path v-else d="m17 9 5 6m0-6-5 6" />
+      </svg>
+    </button>
   </header>
 
   <main>

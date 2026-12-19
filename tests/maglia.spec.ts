@@ -161,6 +161,8 @@ test('si sceglie con la tastiera e ETOO chiude la maglia come indovinata', async
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Missing XI, inizio' })).toBeFocused()
   await page.keyboard.press('Tab')
+  await expect(page.getByRole('button', { name: 'Disattiva suoni', exact: true })).toBeFocused()
+  await page.keyboard.press('Tab')
   await expect(start).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('button', { name: 'Maglia 22, attaccante', exact: true })).toBeFocused()
@@ -511,7 +513,7 @@ test('annullare Termina conserva i tentativi e confermare salva il risultato con
   await expect(reopened.getByText('7 su 11 indovinati · 20 tentativi', { exact: true })).toBeVisible()
   const restored = reopened.locator('.player').filter({ has: reopened.getByText('Stanković', { exact: true }) })
   await expect(restored.locator('.player-attempts')).toHaveText('0')
-  await expect(reopened.getByRole('button')).toHaveCount(0)
+  await expect(reopened.getByRole('main').getByRole('button')).toHaveCount(0)
 })
 
 test('il sesto errore sull’ultima maglia conclude la sfida e il risultato resta dopo la ricarica', async ({ page }) => {
@@ -547,7 +549,7 @@ test('il sesto errore sull’ultima maglia conclude la sfida e il risultato rest
   await expect(page.getByRole('heading', { name: 'Sfida conclusa' })).toBeVisible()
   await expect(page.getByText('10 su 11 indovinati · 16 tentativi', { exact: true })).toBeVisible()
   await expect(etoo.locator('.player-attempts')).toHaveText('6')
-  await expect(page.getByRole('button')).toHaveCount(0)
+  await expect(page.getByRole('main').getByRole('button')).toHaveCount(0)
 })
 
 test('una scheda già aperta mostra l’esito salvato della maglia o della sfida', async ({ context, page }) => {

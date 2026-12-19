@@ -24,7 +24,9 @@ a { color: inherit; }
 }
 .wordmark { text-decoration: none; font-weight: 800; letter-spacing: -.04em; font-size: 1.5rem; }
 .wordmark b { color: #8fb7ff; }
-.masthead > span { color: #c1cddd; font-size: .875rem; }
+.masthead > span { color: #c1cddd; font-size: .875rem; margin-left: auto; }
+.sound-toggle { display: flex; margin-left: 16px; padding: 6px; border: 0; border-radius: 8px; color: white; background: none; }
+.sound-toggle:hover { background: #ffffff1f; }
 main { max-width: 1128px; margin: auto; padding: 36px 24px 20px; }
 h1, h2, p { margin: 0; }
 .eyebrow { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: #53647a; }
