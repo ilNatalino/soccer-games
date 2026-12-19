@@ -4,6 +4,8 @@ struct ChallengeView: View {
     let challenge: Challenge
     @State private var state: GameState
     @State private var confirming = false
+    @State private var offering = false
+    private let reminder = Reminder()
 
     init(challenge: Challenge) {
         self.challenge = challenge
@@ -71,6 +73,13 @@ struct ChallengeView: View {
         .alert(state.remaining == 1 ? "Vuoi rivelare 1 titolare rimasto?" : "Vuoi rivelare i \(state.remaining) titolari rimasti?", isPresented: $confirming) {
             Button("Continua a giocare", role: .cancel) {}
             Button("Rivela e concludi") { state.concludeEarly() }
+        }
+        .onChange(of: state.finished) { _, finished in
+            if finished && reminder.shouldAsk() { offering = true }
+        }
+        .alert("Vuoi un promemoria per la sfida di domani?", isPresented: $offering) {
+            Button("No", role: .cancel) {}
+            Button("Sì") { Task { await reminder.accept() } }
         }
         // Bring the rows into view above the keyboard once it is up.
         .onChange(of: state.selected) {
