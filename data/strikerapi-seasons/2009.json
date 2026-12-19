@@ -1,0 +1,695 @@
+{
+  "games": [
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 0,
+        "team_id": "111"
+      },
+      "date": "2010-03-21",
+      "game_id": "278355",
+      "home": {
+        "name": "Sampdoria",
+        "score": 1,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Livorno",
+        "score": 0,
+        "team_id": "2926"
+      },
+      "date": "2010-03-21",
+      "game_id": "278240",
+      "home": {
+        "name": "Atalanta",
+        "score": 3,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 1,
+        "team_id": "114"
+      },
+      "date": "2010-03-21",
+      "game_id": "278291",
+      "home": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 0,
+        "team_id": "107"
+      },
+      "date": "2010-03-21",
+      "game_id": "278382",
+      "home": {
+        "name": "Siena",
+        "score": 1,
+        "team_id": "2735"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 2,
+        "team_id": "112"
+      },
+      "date": "2010-03-21",
+      "game_id": "278478",
+      "home": {
+        "name": "Cagliari",
+        "score": 0,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Catania",
+        "score": 1,
+        "team_id": "3258"
+      },
+      "date": "2010-03-21",
+      "game_id": "278606",
+      "home": {
+        "name": "Chievo Verona",
+        "score": 1,
+        "team_id": "238"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 2,
+        "team_id": "118"
+      },
+      "date": "2010-03-20",
+      "game_id": "278482",
+      "home": {
+        "name": "AS Roma",
+        "score": 4,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 1,
+        "team_id": "110"
+      },
+      "date": "2010-03-20",
+      "game_id": "278531",
+      "home": {
+        "name": "Palermo",
+        "score": 1,
+        "team_id": "2923"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 0,
+        "team_id": "3263"
+      },
+      "date": "2010-03-20",
+      "game_id": "278350",
+      "home": {
+        "name": "Fiorentina",
+        "score": 3,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Chievo Verona",
+        "score": 0,
+        "team_id": "238"
+      },
+      "date": "2010-03-14",
+      "game_id": "278602",
+      "home": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Bari",
+        "score": 2,
+        "team_id": "106"
+      },
+      "date": "2010-03-14",
+      "game_id": "278269",
+      "home": {
+        "name": "Lazio",
+        "score": 0,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 0,
+        "team_id": "105"
+      },
+      "date": "2010-03-14",
+      "game_id": "278361",
+      "home": {
+        "name": "Parma",
+        "score": 1,
+        "team_id": "115"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 1,
+        "team_id": "2734"
+      },
+      "date": "2010-03-14",
+      "game_id": "278375",
+      "home": {
+        "name": "Bologna",
+        "score": 1,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 3,
+        "team_id": "104"
+      },
+      "date": "2010-03-14",
+      "game_id": "278476",
+      "home": {
+        "name": "Livorno",
+        "score": 3,
+        "team_id": "2926"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 3,
+        "team_id": "2925"
+      },
+      "date": "2010-03-14",
+      "game_id": "278492",
+      "home": {
+        "name": "Genoa",
+        "score": 5,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Palermo",
+        "score": 2,
+        "team_id": "2923"
+      },
+      "date": "2010-03-14",
+      "game_id": "278508",
+      "home": {
+        "name": "Udinese",
+        "score": 3,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Siena",
+        "score": 3,
+        "team_id": "2735"
+      },
+      "date": "2010-03-14",
+      "game_id": "278595",
+      "home": {
+        "name": "Juventus",
+        "score": 3,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 3,
+        "team_id": "109"
+      },
+      "date": "2010-03-13",
+      "game_id": "278254",
+      "home": {
+        "name": "Napoli",
+        "score": 1,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 1,
+        "team_id": "110"
+      },
+      "date": "2010-03-12",
+      "game_id": "278506",
+      "home": {
+        "name": "Catania",
+        "score": 3,
+        "team_id": "3258"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 0,
+        "team_id": "3263"
+      },
+      "date": "2010-03-07",
+      "game_id": "278301",
+      "home": {
+        "name": "Internazionale",
+        "score": 0,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Livorno",
+        "score": 0,
+        "team_id": "2926"
+      },
+      "date": "2010-03-07",
+      "game_id": "278232",
+      "home": {
+        "name": "Palermo",
+        "score": 1,
+        "team_id": "2923"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      },
+      "date": "2010-03-07",
+      "game_id": "278247",
+      "home": {
+        "name": "Sampdoria",
+        "score": 2,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 0,
+        "team_id": "118"
+      },
+      "date": "2010-03-07",
+      "game_id": "278314",
+      "home": {
+        "name": "Atalanta",
+        "score": 0,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 1,
+        "team_id": "114"
+      },
+      "date": "2010-03-07",
+      "game_id": "278324",
+      "home": {
+        "name": "Bologna",
+        "score": 2,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Parma",
+        "score": 1,
+        "team_id": "115"
+      },
+      "date": "2010-03-07",
+      "game_id": "278333",
+      "home": {
+        "name": "Siena",
+        "score": 1,
+        "team_id": "2735"
+      }
+    },
+    {
+      "away": {
+        "name": "Catania",
+        "score": 2,
+        "team_id": "3258"
+      },
+      "date": "2010-03-07",
+      "game_id": "278558",
+      "home": {
+        "name": "Cagliari",
+        "score": 2,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Chievo Verona",
+        "score": 0,
+        "team_id": "238"
+      },
+      "date": "2010-03-07",
+      "game_id": "278566",
+      "home": {
+        "name": "Bari",
+        "score": 1,
+        "team_id": "106"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 0,
+        "team_id": "103"
+      },
+      "date": "2010-03-06",
+      "game_id": "278523",
+      "home": {
+        "name": "AS Roma",
+        "score": 0,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 2,
+        "team_id": "111"
+      },
+      "date": "2010-03-06",
+      "game_id": "278403",
+      "home": {
+        "name": "Fiorentina",
+        "score": 1,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Palermo",
+        "score": 2,
+        "team_id": "2923"
+      },
+      "date": "2010-02-28",
+      "game_id": "278329",
+      "home": {
+        "name": "Juventus",
+        "score": 0,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      },
+      "date": "2010-02-28",
+      "game_id": "278236",
+      "home": {
+        "name": "AC Milan",
+        "score": 3,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 3,
+        "team_id": "110"
+      },
+      "date": "2010-02-28",
+      "game_id": "278315",
+      "home": {
+        "name": "Udinese",
+        "score": 2,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 4,
+        "team_id": "107"
+      },
+      "date": "2010-02-28",
+      "game_id": "278320",
+      "home": {
+        "name": "Genoa",
+        "score": 3,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      },
+      "date": "2010-02-28",
+      "game_id": "278334",
+      "home": {
+        "name": "Chievo Verona",
+        "score": 2,
+        "team_id": "238"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 0,
+        "team_id": "2734"
+      },
+      "date": "2010-02-28",
+      "game_id": "278451",
+      "home": {
+        "name": "Parma",
+        "score": 1,
+        "team_id": "115"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 2,
+        "team_id": "104"
+      },
+      "date": "2010-02-28",
+      "game_id": "278514",
+      "home": {
+        "name": "Napoli",
+        "score": 2,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Siena",
+        "score": 2,
+        "team_id": "2735"
+      },
+      "date": "2010-02-28",
+      "game_id": "278594",
+      "home": {
+        "name": "Livorno",
+        "score": 1,
+        "team_id": "2926"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 1,
+        "team_id": "109"
+      },
+      "date": "2010-02-27",
+      "game_id": "278488",
+      "home": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Bari",
+        "score": 0,
+        "team_id": "106"
+      },
+      "date": "2010-02-27",
+      "game_id": "278497",
+      "home": {
+        "name": "Catania",
+        "score": 4,
+        "team_id": "3258"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 2,
+        "team_id": "103"
+      },
+      "date": "2010-02-24",
+      "game_id": "278494",
+      "home": {
+        "name": "Fiorentina",
+        "score": 1,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      },
+      "date": "2010-02-24",
+      "game_id": "278496",
+      "home": {
+        "name": "Udinese",
+        "score": 2,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 2,
+        "team_id": "103"
+      },
+      "date": "2010-02-21",
+      "game_id": "278286",
+      "home": {
+        "name": "Bari",
+        "score": 0,
+        "team_id": "106"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      },
+      "date": "2010-02-21",
+      "game_id": "278233",
+      "home": {
+        "name": "Palermo",
+        "score": 3,
+        "team_id": "2923"
+      }
+    },
+    {
+      "away": {
+        "name": "Livorno",
+        "score": 1,
+        "team_id": "2926"
+      },
+      "date": "2010-02-21",
+      "game_id": "278270",
+      "home": {
+        "name": "Fiorentina",
+        "score": 2,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 2,
+        "team_id": "111"
+      },
+      "date": "2010-02-21",
+      "game_id": "278397",
+      "home": {
+        "name": "Bologna",
+        "score": 1,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Catania",
+        "score": 0,
+        "team_id": "3258"
+      },
+      "date": "2010-02-21",
+      "game_id": "278498",
+      "home": {
+        "name": "AS Roma",
+        "score": 1,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Parma",
+        "score": 0,
+        "team_id": "115"
+      },
+      "date": "2010-02-21",
+      "game_id": "278521",
+      "home": {
+        "name": "Cagliari",
+        "score": 2,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Chievo Verona",
+        "score": 1,
+        "team_id": "238"
+      },
+      "date": "2010-02-21",
+      "game_id": "278589",
+      "home": {
+        "name": "Atalanta",
+        "score": 0,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 0,
+        "team_id": "114"
+      },
+      "date": "2010-02-21",
+      "game_id": "278590",
+      "home": {
+        "name": "Siena",
+        "score": 0,
+        "team_id": "2735"
+      }
+    }
+  ],
+  "offset": 90,
+  "rejected": {
+    "278381": "nessuna formazione valida (Bari: attesi undici titolari distinti, Parma: attesi undici titolari distinti)"
+  },
+  "season": 2009
+}

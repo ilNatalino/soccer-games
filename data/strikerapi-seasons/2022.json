@@ -1,0 +1,707 @@
+{
+  "games": [
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      },
+      "date": "2023-03-18",
+      "game_id": "644881",
+      "home": {
+        "name": "Udinese",
+        "score": 3,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 2,
+        "team_id": "107"
+      },
+      "date": "2023-03-18",
+      "game_id": "644884",
+      "home": {
+        "name": "Salernitana",
+        "score": 2,
+        "team_id": "3240"
+      }
+    },
+    {
+      "away": {
+        "name": "Cremonese",
+        "score": 1,
+        "team_id": "4050"
+      },
+      "date": "2023-03-18",
+      "game_id": "644885",
+      "home": {
+        "name": "Monza",
+        "score": 1,
+        "team_id": "4007"
+      }
+    },
+    {
+      "away": {
+        "name": "Empoli",
+        "score": 1,
+        "team_id": "2574"
+      },
+      "date": "2023-03-17",
+      "game_id": "644877",
+      "home": {
+        "name": "Atalanta",
+        "score": 2,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Spezia",
+        "score": 0,
+        "team_id": "4056"
+      },
+      "date": "2023-03-17",
+      "game_id": "644882",
+      "home": {
+        "name": "Sassuolo",
+        "score": 1,
+        "team_id": "3997"
+      }
+    },
+    {
+      "away": {
+        "name": "Salernitana",
+        "score": 1,
+        "team_id": "3240"
+      },
+      "date": "2023-03-13",
+      "game_id": "644876",
+      "home": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 2,
+        "team_id": "2734"
+      },
+      "date": "2023-03-12",
+      "game_id": "644867",
+      "home": {
+        "name": "Juventus",
+        "score": 4,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Sassuolo",
+        "score": 4,
+        "team_id": "3997"
+      },
+      "date": "2023-03-12",
+      "game_id": "644874",
+      "home": {
+        "name": "AS Roma",
+        "score": 3,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 2,
+        "team_id": "109"
+      },
+      "date": "2023-03-12",
+      "game_id": "644869",
+      "home": {
+        "name": "Cremonese",
+        "score": 0,
+        "team_id": "4050"
+      }
+    },
+    {
+      "away": {
+        "name": "Monza",
+        "score": 1,
+        "team_id": "4007"
+      },
+      "date": "2023-03-12",
+      "game_id": "644872",
+      "home": {
+        "name": "Hellas Verona",
+        "score": 1,
+        "team_id": "119"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 2,
+        "team_id": "239"
+      },
+      "date": "2023-03-12",
+      "game_id": "644871",
+      "home": {
+        "name": "Lecce",
+        "score": 0,
+        "team_id": "113"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 0,
+        "team_id": "112"
+      },
+      "date": "2023-03-11",
+      "game_id": "644870",
+      "home": {
+        "name": "Bologna",
+        "score": 0,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 0,
+        "team_id": "105"
+      },
+      "date": "2023-03-11",
+      "game_id": "644875",
+      "home": {
+        "name": "Napoli",
+        "score": 2,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      },
+      "date": "2023-03-11",
+      "game_id": "644868",
+      "home": {
+        "name": "Empoli",
+        "score": 0,
+        "team_id": "2574"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 1,
+        "team_id": "110"
+      },
+      "date": "2023-03-10",
+      "game_id": "644873",
+      "home": {
+        "name": "Spezia",
+        "score": 2,
+        "team_id": "4056"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 0,
+        "team_id": "107"
+      },
+      "date": "2023-03-06",
+      "game_id": "644861",
+      "home": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Cremonese",
+        "score": 2,
+        "team_id": "4050"
+      },
+      "date": "2023-03-06",
+      "game_id": "644864",
+      "home": {
+        "name": "Sassuolo",
+        "score": 3,
+        "team_id": "3997"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 0,
+        "team_id": "111"
+      },
+      "date": "2023-03-05",
+      "game_id": "644862",
+      "home": {
+        "name": "AS Roma",
+        "score": 1,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Lecce",
+        "score": 0,
+        "team_id": "113"
+      },
+      "date": "2023-03-05",
+      "game_id": "644858",
+      "home": {
+        "name": "Internazionale",
+        "score": 2,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "Salernitana",
+        "score": 0,
+        "team_id": "3240"
+      },
+      "date": "2023-03-05",
+      "game_id": "644863",
+      "home": {
+        "name": "Sampdoria",
+        "score": 0,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Hellas Verona",
+        "score": 0,
+        "team_id": "119"
+      },
+      "date": "2023-03-05",
+      "game_id": "644865",
+      "home": {
+        "name": "Spezia",
+        "score": 0,
+        "team_id": "4056"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      },
+      "date": "2023-03-04",
+      "game_id": "644859",
+      "home": {
+        "name": "Fiorentina",
+        "score": 2,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 0,
+        "team_id": "118"
+      },
+      "date": "2023-03-04",
+      "game_id": "644860",
+      "home": {
+        "name": "Atalanta",
+        "score": 0,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Empoli",
+        "score": 1,
+        "team_id": "2574"
+      },
+      "date": "2023-03-04",
+      "game_id": "644857",
+      "home": {
+        "name": "Monza",
+        "score": 2,
+        "team_id": "4007"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      },
+      "date": "2023-03-03",
+      "game_id": "644866",
+      "home": {
+        "name": "Napoli",
+        "score": 0,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 2,
+        "team_id": "239"
+      },
+      "date": "2023-02-28",
+      "game_id": "644853",
+      "home": {
+        "name": "Juventus",
+        "score": 4,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 1,
+        "team_id": "104"
+      },
+      "date": "2023-02-28",
+      "game_id": "644855",
+      "home": {
+        "name": "Cremonese",
+        "score": 2,
+        "team_id": "4050"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 0,
+        "team_id": "2734"
+      },
+      "date": "2023-02-27",
+      "game_id": "644852",
+      "home": {
+        "name": "Lazio",
+        "score": 1,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 3,
+        "team_id": "109"
+      },
+      "date": "2023-02-27",
+      "game_id": "644851",
+      "home": {
+        "name": "Hellas Verona",
+        "score": 0,
+        "team_id": "119"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 0,
+        "team_id": "105"
+      },
+      "date": "2023-02-26",
+      "game_id": "644850",
+      "home": {
+        "name": "AC Milan",
+        "score": 2,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Spezia",
+        "score": 2,
+        "team_id": "4056"
+      },
+      "date": "2023-02-26",
+      "game_id": "644848",
+      "home": {
+        "name": "Udinese",
+        "score": 2,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Monza",
+        "score": 0,
+        "team_id": "4007"
+      },
+      "date": "2023-02-26",
+      "game_id": "644849",
+      "home": {
+        "name": "Salernitana",
+        "score": 3,
+        "team_id": "3240"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 0,
+        "team_id": "110"
+      },
+      "date": "2023-02-26",
+      "game_id": "644847",
+      "home": {
+        "name": "Bologna",
+        "score": 1,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Sassuolo",
+        "score": 1,
+        "team_id": "3997"
+      },
+      "date": "2023-02-25",
+      "game_id": "644856",
+      "home": {
+        "name": "Lecce",
+        "score": 0,
+        "team_id": "113"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 2,
+        "team_id": "114"
+      },
+      "date": "2023-02-25",
+      "game_id": "644854",
+      "home": {
+        "name": "Empoli",
+        "score": 0,
+        "team_id": "2574"
+      }
+    },
+    {
+      "away": {
+        "name": "Cremonese",
+        "score": 2,
+        "team_id": "4050"
+      },
+      "date": "2023-02-20",
+      "game_id": "644839",
+      "home": {
+        "name": "Torino",
+        "score": 2,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Hellas Verona",
+        "score": 0,
+        "team_id": "119"
+      },
+      "date": "2023-02-19",
+      "game_id": "644844",
+      "home": {
+        "name": "AS Roma",
+        "score": 1,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 2,
+        "team_id": "111"
+      },
+      "date": "2023-02-19",
+      "game_id": "644840",
+      "home": {
+        "name": "Spezia",
+        "score": 0,
+        "team_id": "4056"
+      }
+    },
+    {
+      "away": {
+        "name": "Empoli",
+        "score": 1,
+        "team_id": "2574"
+      },
+      "date": "2023-02-19",
+      "game_id": "644838",
+      "home": {
+        "name": "Fiorentina",
+        "score": 1,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 2,
+        "team_id": "112"
+      },
+      "date": "2023-02-19",
+      "game_id": "644843",
+      "home": {
+        "name": "Salernitana",
+        "score": 0,
+        "team_id": "3240"
+      }
+    },
+    {
+      "away": {
+        "name": "Lecce",
+        "score": 2,
+        "team_id": "113"
+      },
+      "date": "2023-02-19",
+      "game_id": "644837",
+      "home": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      },
+      "date": "2023-02-18",
+      "game_id": "644846",
+      "home": {
+        "name": "Internazionale",
+        "score": 3,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      },
+      "date": "2023-02-18",
+      "game_id": "644845",
+      "home": {
+        "name": "Monza",
+        "score": 0,
+        "team_id": "4007"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 2,
+        "team_id": "107"
+      },
+      "date": "2023-02-18",
+      "game_id": "644842",
+      "home": {
+        "name": "Sampdoria",
+        "score": 1,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 2,
+        "team_id": "114"
+      },
+      "date": "2023-02-17",
+      "game_id": "644841",
+      "home": {
+        "name": "Sassuolo",
+        "score": 0,
+        "team_id": "3997"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 0,
+        "team_id": "110"
+      },
+      "date": "2023-02-13",
+      "game_id": "644828",
+      "home": {
+        "name": "Sampdoria",
+        "score": 0,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Salernitana",
+        "score": 0,
+        "team_id": "3240"
+      },
+      "date": "2023-02-13",
+      "game_id": "644836",
+      "home": {
+        "name": "Hellas Verona",
+        "score": 1,
+        "team_id": "119"
+      }
+    },
+    {
+      "away": {
+        "name": "Cremonese",
+        "score": 0,
+        "team_id": "4050"
+      },
+      "date": "2023-02-12",
+      "game_id": "644829",
+      "home": {
+        "name": "Napoli",
+        "score": 3,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 0,
+        "team_id": "109"
+      },
+      "date": "2023-02-12",
+      "game_id": "644833",
+      "home": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Monza",
+        "score": 1,
+        "team_id": "4007"
+      },
+      "date": "2023-02-12",
+      "game_id": "644835",
+      "home": {
+        "name": "Bologna",
+        "score": 0,
+        "team_id": "107"
+      }
+    }
+  ],
+  "offset": 116,
+  "rejected": {},
+  "season": 2022
+}

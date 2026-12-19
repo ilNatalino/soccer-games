@@ -1,0 +1,707 @@
+{
+  "games": [
+    {
+      "away": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      },
+      "date": "2017-05-21",
+      "game_id": "460939",
+      "home": {
+        "name": "Genoa",
+        "score": 2,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 1,
+        "team_id": "109"
+      },
+      "date": "2017-05-20",
+      "game_id": "460934",
+      "home": {
+        "name": "Napoli",
+        "score": 4,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 5,
+        "team_id": "104"
+      },
+      "date": "2017-05-20",
+      "game_id": "460937",
+      "home": {
+        "name": "Chievo Verona",
+        "score": 3,
+        "team_id": "238"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      },
+      "date": "2017-05-14",
+      "game_id": "460944",
+      "home": {
+        "name": "AS Roma",
+        "score": 3,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Chievo Verona",
+        "score": 1,
+        "team_id": "238"
+      },
+      "date": "2017-05-14",
+      "game_id": "460941",
+      "home": {
+        "name": "Sampdoria",
+        "score": 1,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Empoli",
+        "score": 2,
+        "team_id": "2574"
+      },
+      "date": "2017-05-14",
+      "game_id": "460942",
+      "home": {
+        "name": "Cagliari",
+        "score": 3,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 0,
+        "team_id": "3263"
+      },
+      "date": "2017-05-14",
+      "game_id": "460943",
+      "home": {
+        "name": "Palermo",
+        "score": 1,
+        "team_id": "2923"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 5,
+        "team_id": "114"
+      },
+      "date": "2017-05-14",
+      "game_id": "460946",
+      "home": {
+        "name": "Torino",
+        "score": 0,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Pescara",
+        "score": 1,
+        "team_id": "3290"
+      },
+      "date": "2017-05-14",
+      "game_id": "460947",
+      "home": {
+        "name": "Bologna",
+        "score": 3,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 0,
+        "team_id": "118"
+      },
+      "date": "2017-05-14",
+      "game_id": "460949",
+      "home": {
+        "name": "Crotone",
+        "score": 1,
+        "team_id": "3173"
+      }
+    },
+    {
+      "away": {
+        "name": "Sassuolo",
+        "score": 2,
+        "team_id": "3997"
+      },
+      "date": "2017-05-14",
+      "game_id": "460948",
+      "home": {
+        "name": "Internazionale",
+        "score": 1,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      },
+      "date": "2017-05-13",
+      "game_id": "460940",
+      "home": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 2,
+        "team_id": "112"
+      },
+      "date": "2017-05-13",
+      "game_id": "460945",
+      "home": {
+        "name": "Fiorentina",
+        "score": 3,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 4,
+        "team_id": "104"
+      },
+      "date": "2017-05-07",
+      "game_id": "460957",
+      "home": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 1,
+        "team_id": "107"
+      },
+      "date": "2017-05-07",
+      "game_id": "460951",
+      "home": {
+        "name": "Empoli",
+        "score": 3,
+        "team_id": "2574"
+      }
+    },
+    {
+      "away": {
+        "name": "Crotone",
+        "score": 1,
+        "team_id": "3173"
+      },
+      "date": "2017-05-07",
+      "game_id": "460953",
+      "home": {
+        "name": "Pescara",
+        "score": 0,
+        "team_id": "3290"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 2,
+        "team_id": "109"
+      },
+      "date": "2017-05-07",
+      "game_id": "460954",
+      "home": {
+        "name": "Sassuolo",
+        "score": 2,
+        "team_id": "3997"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 0,
+        "team_id": "110"
+      },
+      "date": "2017-05-07",
+      "game_id": "460955",
+      "home": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Palermo",
+        "score": 1,
+        "team_id": "2923"
+      },
+      "date": "2017-05-07",
+      "game_id": "460956",
+      "home": {
+        "name": "Chievo Verona",
+        "score": 1,
+        "team_id": "238"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 3,
+        "team_id": "2734"
+      },
+      "date": "2017-05-07",
+      "game_id": "460958",
+      "home": {
+        "name": "Lazio",
+        "score": 7,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      },
+      "date": "2017-05-07",
+      "game_id": "460950",
+      "home": {
+        "name": "Udinese",
+        "score": 1,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      },
+      "date": "2017-05-06",
+      "game_id": "460959",
+      "home": {
+        "name": "Juventus",
+        "score": 1,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      },
+      "date": "2017-05-06",
+      "game_id": "460952",
+      "home": {
+        "name": "Napoli",
+        "score": 3,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 1,
+        "team_id": "114"
+      },
+      "date": "2017-04-30",
+      "game_id": "460965",
+      "home": {
+        "name": "Internazionale",
+        "score": 0,
+        "team_id": "110"
+      }
+    },
+    {
+      "away": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      },
+      "date": "2017-04-30",
+      "game_id": "460960",
+      "home": {
+        "name": "Crotone",
+        "score": 1,
+        "team_id": "3173"
+      }
+    },
+    {
+      "away": {
+        "name": "Chievo Verona",
+        "score": 2,
+        "team_id": "238"
+      },
+      "date": "2017-04-30",
+      "game_id": "460961",
+      "home": {
+        "name": "Genoa",
+        "score": 1,
+        "team_id": "3263"
+      }
+    },
+    {
+      "away": {
+        "name": "Fiorentina",
+        "score": 0,
+        "team_id": "109"
+      },
+      "date": "2017-04-30",
+      "game_id": "460962",
+      "home": {
+        "name": "Palermo",
+        "score": 2,
+        "team_id": "2923"
+      }
+    },
+    {
+      "away": {
+        "name": "Pescara",
+        "score": 0,
+        "team_id": "3290"
+      },
+      "date": "2017-04-30",
+      "game_id": "460966",
+      "home": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Sassuolo",
+        "score": 3,
+        "team_id": "3997"
+      },
+      "date": "2017-04-30",
+      "game_id": "460968",
+      "home": {
+        "name": "Empoli",
+        "score": 1,
+        "team_id": "2574"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 0,
+        "team_id": "118"
+      },
+      "date": "2017-04-30",
+      "game_id": "460969",
+      "home": {
+        "name": "Bologna",
+        "score": 4,
+        "team_id": "107"
+      }
+    },
+    {
+      "away": {
+        "name": "Lazio",
+        "score": 3,
+        "team_id": "112"
+      },
+      "date": "2017-04-30",
+      "game_id": "460964",
+      "home": {
+        "name": "AS Roma",
+        "score": 1,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 1,
+        "team_id": "2734"
+      },
+      "date": "2017-04-29",
+      "game_id": "460967",
+      "home": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Juventus",
+        "score": 2,
+        "team_id": "111"
+      },
+      "date": "2017-04-28",
+      "game_id": "460963",
+      "home": {
+        "name": "Atalanta",
+        "score": 2,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "AS Roma",
+        "score": 4,
+        "team_id": "104"
+      },
+      "date": "2017-04-24",
+      "game_id": "460978",
+      "home": {
+        "name": "Pescara",
+        "score": 1,
+        "team_id": "3290"
+      }
+    },
+    {
+      "away": {
+        "name": "Genoa",
+        "score": 0,
+        "team_id": "3263"
+      },
+      "date": "2017-04-23",
+      "game_id": "460974",
+      "home": {
+        "name": "Juventus",
+        "score": 4,
+        "team_id": "111"
+      }
+    },
+    {
+      "away": {
+        "name": "Cagliari",
+        "score": 1,
+        "team_id": "2925"
+      },
+      "date": "2017-04-23",
+      "game_id": "460971",
+      "home": {
+        "name": "Udinese",
+        "score": 2,
+        "team_id": "118"
+      }
+    },
+    {
+      "away": {
+        "name": "Crotone",
+        "score": 2,
+        "team_id": "3173"
+      },
+      "date": "2017-04-23",
+      "game_id": "460972",
+      "home": {
+        "name": "Sampdoria",
+        "score": 1,
+        "team_id": "2734"
+      }
+    },
+    {
+      "away": {
+        "name": "Empoli",
+        "score": 2,
+        "team_id": "2574"
+      },
+      "date": "2017-04-23",
+      "game_id": "460973",
+      "home": {
+        "name": "AC Milan",
+        "score": 1,
+        "team_id": "103"
+      }
+    },
+    {
+      "away": {
+        "name": "Palermo",
+        "score": 2,
+        "team_id": "2923"
+      },
+      "date": "2017-04-23",
+      "game_id": "460977",
+      "home": {
+        "name": "Lazio",
+        "score": 6,
+        "team_id": "112"
+      }
+    },
+    {
+      "away": {
+        "name": "Torino",
+        "score": 3,
+        "team_id": "239"
+      },
+      "date": "2017-04-23",
+      "game_id": "460979",
+      "home": {
+        "name": "Chievo Verona",
+        "score": 1,
+        "team_id": "238"
+      }
+    },
+    {
+      "away": {
+        "name": "Napoli",
+        "score": 2,
+        "team_id": "114"
+      },
+      "date": "2017-04-23",
+      "game_id": "460976",
+      "home": {
+        "name": "Sassuolo",
+        "score": 2,
+        "team_id": "3997"
+      }
+    },
+    {
+      "away": {
+        "name": "Internazionale",
+        "score": 4,
+        "team_id": "110"
+      },
+      "date": "2017-04-22",
+      "game_id": "460975",
+      "home": {
+        "name": "Fiorentina",
+        "score": 5,
+        "team_id": "109"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 2,
+        "team_id": "107"
+      },
+      "date": "2017-04-22",
+      "game_id": "460970",
+      "home": {
+        "name": "Atalanta",
+        "score": 3,
+        "team_id": "105"
+      }
+    },
+    {
+      "away": {
+        "name": "Udinese",
+        "score": 0,
+        "team_id": "118"
+      },
+      "date": "2017-04-15",
+      "game_id": "460989",
+      "home": {
+        "name": "Napoli",
+        "score": 3,
+        "team_id": "114"
+      }
+    },
+    {
+      "away": {
+        "name": "Sampdoria",
+        "score": 1,
+        "team_id": "2734"
+      },
+      "date": "2017-04-15",
+      "game_id": "460988",
+      "home": {
+        "name": "Sassuolo",
+        "score": 2,
+        "team_id": "3997"
+      }
+    },
+    {
+      "away": {
+        "name": "Atalanta",
+        "score": 1,
+        "team_id": "105"
+      },
+      "date": "2017-04-15",
+      "game_id": "460981",
+      "home": {
+        "name": "AS Roma",
+        "score": 1,
+        "team_id": "104"
+      }
+    },
+    {
+      "away": {
+        "name": "Bologna",
+        "score": 0,
+        "team_id": "107"
+      },
+      "date": "2017-04-15",
+      "game_id": "460982",
+      "home": {
+        "name": "Palermo",
+        "score": 0,
+        "team_id": "2923"
+      }
+    },
+    {
+      "away": {
+        "name": "Chievo Verona",
+        "score": 0,
+        "team_id": "238"
+      },
+      "date": "2017-04-15",
+      "game_id": "460983",
+      "home": {
+        "name": "Cagliari",
+        "score": 4,
+        "team_id": "2925"
+      }
+    },
+    {
+      "away": {
+        "name": "Crotone",
+        "score": 1,
+        "team_id": "3173"
+      },
+      "date": "2017-04-15",
+      "game_id": "460984",
+      "home": {
+        "name": "Torino",
+        "score": 1,
+        "team_id": "239"
+      }
+    },
+    {
+      "away": {
+        "name": "Empoli",
+        "score": 2,
+        "team_id": "2574"
+      },
+      "date": "2017-04-15",
+      "game_id": "460985",
+      "home": {
+        "name": "Fiorentina",
+        "score": 1,
+        "team_id": "109"
+      }
+    }
+  ],
+  "offset": 17,
+  "rejected": {},
+  "season": 2016
+}
