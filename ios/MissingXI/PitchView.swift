@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The formation on the pitch, forwards at the top and the goalkeeper at the bottom, like the site.
 struct PitchView: View {
-    let challenge: Challenge
+    let state: GameState
+    private var challenge: Challenge { state.challenge }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -10,8 +11,17 @@ struct PitchView: View {
                 let line = challenge.lines[row]
                 HStack(spacing: 0) {
                     ForEach(line.players) { player in
-                        PlayerView(player: player, role: line.role, shirt: challenge.shirt)
-                            .frame(maxWidth: .infinity)
+                        Button { state.select(player) } label: {
+                            PlayerView(
+                                player: player, role: line.role, shirt: challenge.shirt,
+                                outcome: state.visibleOutcome(of: player) == nil ? nil : player.name,
+                                guessed: state.visibleOutcome(of: player) == .guessed,
+                                attempts: state.attempts(of: player).count,
+                                selected: state.selected == player.id,
+                                celebrations: state.celebrations[player.id] ?? 0)
+                        }
+                        .buttonStyle(.plain)
+                        .frame(maxWidth: .infinity)
                     }
                 }
                 .frame(maxHeight: .infinity)
@@ -54,6 +64,20 @@ struct PlayerView: View {
     let player: Challenge.Player
     let role: String
     let shirt: Challenge.Shirt?
+    /// The original name, once the shirt is guessed or revealed.
+    var outcome: String?
+    var guessed = false
+    var attempts = 0
+    var selected = false
+    var celebrations = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var details: String? {
+        var parts: [String] = []
+        if player.goals > 0 { parts.append("Marcatore") }
+        if outcome != nil { parts.append(attempts == 1 ? "1 tentativo" : "\(attempts) tentativi") }
+        return parts.isEmpty ? nil : parts.joined(separator: ", ")
+    }
 
     var body: some View {
         VStack(spacing: 4) {
@@ -65,15 +89,29 @@ struct PlayerView: View {
                             .alignmentGuide(.trailing) { $0[.leading] + 8 }
                     }
                 }
-            Text("· · ·")
-                .font(.subheadline)
+            Text(outcome ?? "· · ·")
+                .font(.subheadline.weight(outcome == nil ? .regular : .bold))
         }
         .foregroundStyle(.white)
         .padding(.vertical, 4)
         .padding(.horizontal, 2)
         .frame(minHeight: 78)
+        .background(selected ? Color(hex: "#10233c").opacity(0.33) : .clear, in: .rect(cornerRadius: 6))
+        .overlay { RoundedRectangle(cornerRadius: 6).stroke(selected ? Color(hex: "#c9e1ff") : .clear, lineWidth: 2) }
+        // The site's 200 ms accent: the guessed shirt hops 3 pt.
+        .keyframeAnimator(initialValue: 0.0, trigger: reduceMotion ? 0 : celebrations) { view, lift in
+            view.offset(y: lift)
+        } keyframes: { _ in
+            KeyframeTrack {
+                LinearKeyframe(0, duration: 0.001)
+                CubicKeyframe(-3, duration: 0.09)
+                CubicKeyframe(0, duration: 0.11)
+            }
+        }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(player.goals > 0 ? "Maglia \(player.jersey), \(role), Marcatore" : "Maglia \(player.jersey), \(role)")
+        .accessibilityLabel(outcome.map { "Maglia \(player.jersey), \($0), \(guessed ? "Indovinato" : "Rivelato")" } ?? "Maglia \(player.jersey), \(role)")
+        .accessibilityValue(details ?? "")
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 

@@ -2,8 +2,15 @@ import SwiftUI
 
 struct ChallengeView: View {
     let challenge: Challenge
+    @State private var state: GameState
+
+    init(challenge: Challenge) {
+        self.challenge = challenge
+        _state = State(initialValue: GameState(challenge: challenge))
+    }
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: 24) {
                 VStack(spacing: 8) {
@@ -43,10 +50,19 @@ struct ChallengeView: View {
                             .monospacedDigit()
                             .foregroundStyle(Color.muted)
                     }
-                    PitchView(challenge: challenge)
+                    PitchView(state: state)
+                    GuessView(state: state).id("guess")
                 }
             }
             .padding()
+        }
+        // Bring the rows into view above the keyboard once it is up.
+        .onChange(of: state.selected) {
+            Task { try? await Task.sleep(for: .milliseconds(400)); withAnimation { proxy.scrollTo("guess", anchor: .bottom) } }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
+            withAnimation { proxy.scrollTo("guess", anchor: .bottom) }
+        }
         }
     }
 }

@@ -1,0 +1,7 @@
+[
+  { "answer": "ETOO", "guess": "ETOO", "feedback": ["correct", "correct", "correct", "correct"] },
+  { "answer": "ETOO", "guess": "OOOO", "feedback": ["absent", "absent", "correct", "correct"] },
+  { "answer": "ETOO", "guess": "OTTO", "feedback": ["present", "correct", "absent", "correct"] },
+  { "answer": "ANNA", "guess": "NANA", "feedback": ["present", "present", "correct", "correct"] },
+  { "answer": "ABC", "guess": "XYZ", "feedback": ["absent", "absent", "absent"] }
+]
