@@ -54,6 +54,87 @@ struct ChallengeTests {
     }
 }
 
+struct CalendarAndOfflineTests {
+    private func utc(_ text: String) throws -> Date { try Date(text, strategy: .iso8601) }
+    private func fixture() throws -> Data {
+        try Data(contentsOf: #require(Bundle(for: Fixtures.self).url(forResource: "2026-11-22", withExtension: "json")))
+    }
+    private func tempFolder() -> URL { URL.temporaryDirectory.appending(path: UUID().uuidString) }
+    private struct Offline: Error {}
+
+    @Test func daysAreTodayAndSevenBeforeAcrossRomeMidnight() throws {
+        let before = ChallengeFiles.days(now: try utc("2026-12-18T22:59:00Z"))
+        #expect(before.first == "2026-12-18" && before.last == "2026-12-11" && before.count == 8)
+        let after = ChallengeFiles.days(now: try utc("2026-12-18T23:00:00Z"))
+        #expect(after.first == "2026-12-19" && after.last == "2026-12-12")
+        // Across the end of month and of the summer time change.
+        #expect(ChallengeFiles.days(now: try utc("2026-11-03T12:00:00Z")).last == "2026-10-27")
+        #expect(ChallengeFiles.days(now: try utc("2026-10-26T12:00:00Z")).last == "2026-10-19")
+    }
+
+    @Test func midnightIsRomes() throws {
+        #expect(ChallengeFiles.nextMidnight(after: try utc("2026-12-18T22:00:00Z")) == (try utc("2026-12-18T23:00:00Z")))
+        #expect(ChallengeFiles.nextMidnight(after: try utc("2026-07-01T21:59:00Z")) == (try utc("2026-07-01T22:00:00Z")))
+        // At the midnight itself the next one is a day later.
+        #expect(ChallengeFiles.nextMidnight(after: try utc("2026-12-18T23:00:00Z")) == (try utc("2026-12-19T23:00:00Z")))
+    }
+
+    @Test func savedFilesStayReadableOffline() async throws {
+        let folder = tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let data = try fixture()
+        let now = try utc("2026-11-22T10:00:00Z")
+        // 2026-11-10 is older than the calendar; 2026-11-25 is in the future.
+        let index = await ChallengeFiles.sync(now: now, in: folder) { name in
+            switch name {
+            case "index.json": Data(#"{"schema_version": 1, "dates": ["2026-11-10", "2026-11-22", "2026-11-25"]}"#.utf8)
+            default: data
+            }
+        }
+        #expect(index?.dates.count == 3)
+        #expect(ChallengeFiles.saved("2026-11-22", in: folder)?.quizTeam.name == "Internazionale")
+        #expect(ChallengeFiles.saved("2026-11-25", in: folder) != nil)
+        #expect(ChallengeFiles.saved("2026-11-10", in: folder) == nil)
+
+        // No network: the sync reports it and the saved files are still there.
+        let offline = await ChallengeFiles.sync(now: now, in: folder) { _ in throw Offline() }
+        #expect(offline == nil)
+        #expect(ChallengeFiles.saved("2026-11-22", in: folder) != nil)
+    }
+
+    @Test func firstLaunchWithoutNetworkHasNothing() async {
+        let folder = tempFolder()
+        #expect(await ChallengeFiles.sync(in: folder) { _ in throw Offline() } == nil)
+        #expect(ChallengeFiles.saved("2026-11-22", in: folder) == nil)
+    }
+
+    @Test func aNewerSchemaDownloadsNothingAndKeepsTheSavedFiles() async throws {
+        let folder = tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let data = try fixture()
+        let now = try utc("2026-11-22T10:00:00Z")
+        _ = await ChallengeFiles.sync(now: now, in: folder) { $0 == "index.json" ? Data(#"{"schema_version": 1, "dates": ["2026-11-22"]}"#.utf8) : data }
+
+        let index = await ChallengeFiles.sync(now: now, in: folder) { name in
+            name == "index.json" ? Data(#"{"schema_version": 2, "dates": ["2026-11-22", "2026-11-23"]}"#.utf8) : Data("{}".utf8)
+        }
+        #expect(index?.schemaVersion == 2)
+        #expect(ChallengeFiles.saved("2026-11-22", in: folder) != nil)
+        #expect(ChallengeFiles.saved("2026-11-23", in: folder) == nil)
+    }
+
+    @Test func aBrokenFileKeepsTheSavedCopy() async throws {
+        let folder = tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let data = try fixture()
+        let now = try utc("2026-11-22T10:00:00Z")
+        let index = Data(#"{"schema_version": 1, "dates": ["2026-11-22"]}"#.utf8)
+        _ = await ChallengeFiles.sync(now: now, in: folder) { $0 == "index.json" ? index : data }
+        _ = await ChallengeFiles.sync(now: now, in: folder) { $0 == "index.json" ? index : Data("<html>".utf8) }
+        #expect(ChallengeFiles.saved("2026-11-22", in: folder) != nil)
+    }
+}
+
 struct WordleTests {
     private struct Case: Decodable {
         let answer: String

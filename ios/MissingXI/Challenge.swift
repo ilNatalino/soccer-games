@@ -71,11 +71,46 @@ enum ChallengeFiles {
         Date.ISO8601FormatStyle(timeZone: TimeZone(identifier: "Europe/Rome")!).year().month().day().format(now)
     }
 
-    /// The challenge of `date`, or nil when the index does not list it.
-    static func challenge(for date: String) async throws -> Challenge? {
-        let index: ChallengeIndex = try await download("index.json")
-        guard index.dates.contains(date) else { return nil }
-        return try await download("\(date).json")
+    /// The newest index `schema_version` this app can read; with a higher one the new files are left alone.
+    static let supportedSchema = 1
+
+    private static let rome = TimeZone(identifier: "Europe/Rome")!
+    private static let dayStyle = Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day()
+
+    /// Where the downloaded files live: Application Support, which iOS does not empty like Caches.
+    static let folder = URL.applicationSupportDirectory.appending(path: "sfide")
+
+    /// Today and the seven days before it, newest first, like the site's calendar.
+    static func days(now: Date = .now) -> [String] {
+        let today = (try? Date(today(now: now), strategy: dayStyle)) ?? now
+        return (0..<8).map { dayStyle.format(today.addingTimeInterval(-86_400 * Double($0))) }
+    }
+
+    /// The next midnight in Rome, when «Oggi» moves on.
+    static func nextMidnight(after now: Date = .now) -> Date {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = rome
+        return calendar.nextDate(after: now, matching: DateComponents(hour: 0, minute: 0), matchingPolicy: .nextTime) ?? now.addingTimeInterval(3600)
+    }
+
+    /// The saved challenge of `date`, readable with no network.
+    static func saved(_ date: String, in folder: URL = folder) -> Challenge? {
+        (try? Data(contentsOf: folder.appending(path: "\(date).json"))).flatMap { try? decode($0) }
+    }
+
+    /// Downloads the index and the files of the calendar days and later (future ones included) into `folder`.
+    /// `fetch` gets a file name; the default revalidates with the ETag. Nil when the index could not be read.
+    static func sync(now: Date = .now, in folder: URL = folder, fetch: (String) async throws -> Data = download) async -> ChallengeIndex? {
+        guard let index: ChallengeIndex = try? await decode(fetch("index.json")) else { return nil }
+        guard index.schemaVersion <= supportedSchema else { return index }
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let oldest = days(now: now).last!
+        for date in index.dates where date >= oldest {
+            // A broken file keeps the saved copy of that day.
+            guard let data = try? await fetch("\(date).json"), (try? decode(data) as Challenge) != nil else { continue }
+            try? data.write(to: folder.appending(path: "\(date).json"), options: .atomic)
+        }
+        return index
     }
 
     static func decode<T: Decodable>(_ data: Data) throws -> T {
@@ -84,9 +119,9 @@ enum ChallengeFiles {
         return try decoder.decode(T.self, from: data)
     }
 
-    private static func download<T: Decodable>(_ name: String) async throws -> T {
+    private static func download(_ name: String) async throws -> Data {
         let (data, response) = try await URLSession.shared.data(from: baseURL.appending(path: "sfide/\(name)"))
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
-        return try decode(data)
+        return data
     }
 }
