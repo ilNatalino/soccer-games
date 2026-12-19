@@ -7,3 +7,5 @@ src/strikerapi/*
 /.env
 /.vercel/
 __pycache__/
+xcuserdata/
+DerivedData/

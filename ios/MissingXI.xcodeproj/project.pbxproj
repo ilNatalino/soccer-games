@@ -1,0 +1,377 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXContainerItemProxy section */
+		5D370E6859A5935E09742CDF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 04EC0B541B9B42D35B6F4B70 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D801F11A495C40B8570DBE1E;
+			remoteInfo = MissingXI;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		12D68885EDC45020842FB133 /* MissingXI.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MissingXI.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3E3C692841A11E7E8AB1FBCF /* MissingXITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MissingXITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		6683FC4BB6E8DA10F3AFB71F /* Exceptions for "MissingXI" folder in "MissingXI" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = D801F11A495C40B8570DBE1E /* MissingXI */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		CDC2C689F3B8A2A34B493A00 /* MissingXI */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				6683FC4BB6E8DA10F3AFB71F /* Exceptions for "MissingXI" folder in "MissingXI" target */,
+			);
+			path = MissingXI;
+			sourceTree = "<group>";
+		};
+		03436BF8E0CC3617757AE90E /* MissingXITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MissingXITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		5640F7FE41843FD5C0A259CE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		673FD7898D8990572D88FA72 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		D92B0A5BB3A17A4E1D497265 = {
+			isa = PBXGroup;
+			children = (
+				CDC2C689F3B8A2A34B493A00 /* MissingXI */,
+				03436BF8E0CC3617757AE90E /* MissingXITests */,
+				EBCFEC2CF9BCBC398D307DD8 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		EBCFEC2CF9BCBC398D307DD8 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				12D68885EDC45020842FB133 /* MissingXI.app */,
+				3E3C692841A11E7E8AB1FBCF /* MissingXITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		D801F11A495C40B8570DBE1E /* MissingXI */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BFDBC5C90AF67EF1D196AE08 /* Build configuration list for PBXNativeTarget "MissingXI" */;
+			buildPhases = (
+				2D2062FEB9314D31E93DED42 /* Sources */,
+				5640F7FE41843FD5C0A259CE /* Frameworks */,
+				5D7A2175468A250AFBC02B38 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				CDC2C689F3B8A2A34B493A00 /* MissingXI */,
+			);
+			name = MissingXI;
+			packageProductDependencies = (
+			);
+			productName = MissingXI;
+			productReference = 12D68885EDC45020842FB133 /* MissingXI.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C28866A12E868C3F0951B203 /* MissingXITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7409B684529F93596A896276 /* Build configuration list for PBXNativeTarget "MissingXITests" */;
+			buildPhases = (
+				26868B1B936248BF3A157C7D /* Sources */,
+				673FD7898D8990572D88FA72 /* Frameworks */,
+				88F09DCB599DCA96637252E7 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F86555D78C88277BF3363026 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				03436BF8E0CC3617757AE90E /* MissingXITests */,
+			);
+			name = MissingXITests;
+			packageProductDependencies = (
+			);
+			productName = MissingXITests;
+			productReference = 3E3C692841A11E7E8AB1FBCF /* MissingXITests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		04EC0B541B9B42D35B6F4B70 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2730;
+				LastUpgradeCheck = 2730;
+				TargetAttributes = {
+					D801F11A495C40B8570DBE1E = {
+						CreatedOnToolsVersion = 27.3;
+					};
+					C28866A12E868C3F0951B203 = {
+						CreatedOnToolsVersion = 27.3;
+						TestTargetID = D801F11A495C40B8570DBE1E;
+					};
+				};
+			};
+			buildConfigurationList = 6FB84D7D8F82DD1814A0E14E /* Build configuration list for PBXProject "MissingXI" */;
+			developmentRegion = it;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				it,
+				Base,
+			);
+			mainGroup = D92B0A5BB3A17A4E1D497265;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = EBCFEC2CF9BCBC398D307DD8 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D801F11A495C40B8570DBE1E /* MissingXI */,
+				C28866A12E868C3F0951B203 /* MissingXITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5D7A2175468A250AFBC02B38 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		88F09DCB599DCA96637252E7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		2D2062FEB9314D31E93DED42 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		26868B1B936248BF3A157C7D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		F86555D78C88277BF3363026 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D801F11A495C40B8570DBE1E /* MissingXI */;
+			targetProxy = 5D370E6859A5935E09742CDF /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		B14D9ED94C21B70FE37A5D61 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		1A11C8640426EEBB243B7C3B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		BA1F83AAA68EDF13B9201E83 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MissingXI/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Missing XI";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.missingxi.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		CBA998253F18C7BAEE5803A3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MissingXI/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Missing XI";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Light;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.missingxi.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		7E26DB427099688ED4A2037D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.missingxi.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MissingXI.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MissingXI";
+			};
+			name = Debug;
+		};
+		5B933BD626F7D4063511D437 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.missingxi.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MissingXI.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MissingXI";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		6FB84D7D8F82DD1814A0E14E /* Build configuration list for PBXProject "MissingXI" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B14D9ED94C21B70FE37A5D61 /* Debug */,
+				1A11C8640426EEBB243B7C3B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BFDBC5C90AF67EF1D196AE08 /* Build configuration list for PBXNativeTarget "MissingXI" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BA1F83AAA68EDF13B9201E83 /* Debug */,
+				CBA998253F18C7BAEE5803A3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7409B684529F93596A896276 /* Build configuration list for PBXNativeTarget "MissingXITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E26DB427099688ED4A2037D /* Debug */,
+				5B933BD626F7D4063511D437 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 04EC0B541B9B42D35B6F4B70 /* Project object */;
+}
