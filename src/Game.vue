@@ -1,16 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
-import { orderStarters, quizPlayerName, teamColors, type StrikerMatch } from './strikerapi'
+import type { StrikerMatch } from './strikerapi'
+import { challenge, letters, namePattern } from './challenge'
 import { evaluateGuess } from './wordle'
 import { cheer, finalWhistle, flips, groan, tac } from './sound'
 
 const { match } = defineProps<{ match: StrikerMatch }>()
 const { game } = match
-const quizTeam = game[match.quiz_side ?? 'away']
-const formation = match.lineups.find(team => team.team_id === quizTeam.team_id)!
-const isDemo = game.game_id === 'demo'
-const paletteTeamId = formation.team_id === 'inter' ? '110' : formation.team_id
-const palette = teamColors.get(paletteTeamId)
+const { team: quizTeam, lineup: formation, isDemo, palette, lines } = challenge(match)
 const shirtColors = {
   '--shirt-color': palette?.color,
   '--shirt-number-color': palette?.text_color,
@@ -25,12 +22,10 @@ const progressKey = isDemo
   : `missing-xi:strikerapi:${game.game_id}:${quizTeam.team_id}:v1`
 type ShirtOutcome = 'Indovinato' | 'Rivelato' | ''
 const endedEarly = ref(false)
-const starters = orderStarters(formation.starting_xi)
-let offset = 0
-const lineup = reactive([1, ...formation.formation.split('-').map(Number)].map((size, row, rows) => {
-  const players = starters.slice(offset, offset + size).map(player => {
-    const preferredName = isDemo ? player.name : quizPlayerName(formation.team_id, player)
-    const name = letters(preferredName) ? preferredName : player.name
+const lineup = reactive(lines.map(({ role, row, players }) => ({
+  role,
+  row,
+  players: players.map(({ player, name }) => {
     return {
       player,
       name,
@@ -46,14 +41,8 @@ const lineup = reactive([1, ...formation.formation.split('-').map(Number)].map((
         return revealing.value?.shirt === this ? '' : this.outcome
       },
     }
-  })
-  offset += size
-  const role = row === 0 ? 'portiere'
-    : row === 1 ? 'difensore'
-      : row === rows.length - 1 ? 'attaccante'
-        : row === rows.length - 2 && size === 1 ? 'trequartista' : 'centrocampista'
-  return { role, row, players }
-}).reverse())
+  }),
+})).reverse())
 type Shirt = (typeof lineup)[number]['players'][number]
 
 const shirts = lineup.flatMap(line => line.players)
@@ -110,14 +99,6 @@ const canSubmit = computed(() => {
 })
 const feedbackLabels = { correct: 'posizione corretta', present: 'presente altrove', absent: 'assente' }
 const feedbackSymbols = { correct: '✓', present: '↔', absent: '×' }
-
-function letters(text: string) {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase().replace(/[^A-Z]/g, '')
-}
-
-function namePattern(name: string) {
-  return name.trim().split(/\s+/).map(letters).join(' ')
-}
 
 function attemptLabel(count: number) {
   return `${count} ${count === 1 ? 'tentativo' : 'tentativi'}`
