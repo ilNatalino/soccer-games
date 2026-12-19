@@ -3,6 +3,7 @@ import SwiftUI
 struct ChallengeView: View {
     let challenge: Challenge
     @State private var state: GameState
+    @State private var confirming = false
 
     init(challenge: Challenge) {
         self.challenge = challenge
@@ -51,10 +52,25 @@ struct ChallengeView: View {
                             .foregroundStyle(Color.muted)
                     }
                     PitchView(state: state)
-                    GuessView(state: state).id("guess")
+                    if state.finished {
+                        Text("\(state.guessedCount) su \(state.players.count) indovinati · \(state.totalAttempts == 1 ? "1 tentativo" : "\(state.totalAttempts) tentativi")")
+                            .font(.title3.bold())
+                            .multilineTextAlignment(.center)
+                            .accessibilityAddTraits(.isHeader)
+                            .id("guess")
+                    } else {
+                        GuessView(state: state).id("guess")
+                        Button("Concludi") { confirming = true }
+                            .buttonStyle(.bordered)
+                            .tint(Color(hex: "#234e9d"))
+                    }
                 }
             }
             .padding()
+        }
+        .alert(state.remaining == 1 ? "Vuoi rivelare 1 titolare rimasto?" : "Vuoi rivelare i \(state.remaining) titolari rimasti?", isPresented: $confirming) {
+            Button("Continua a giocare", role: .cancel) {}
+            Button("Rivela e concludi") { state.concludeEarly() }
         }
         // Bring the rows into view above the keyboard once it is up.
         .onChange(of: state.selected) {

@@ -17,10 +17,11 @@ struct PitchView: View {
                                 outcome: state.visibleOutcome(of: player) == nil ? nil : player.name,
                                 guessed: state.visibleOutcome(of: player) == .guessed,
                                 attempts: state.attempts(of: player).count,
-                                selected: state.selected == player.id,
+                                selected: state.selected == player.id && !state.finished,
                                 celebrations: state.celebrations[player.id] ?? 0)
                         }
                         .buttonStyle(.plain)
+                        .allowsHitTesting(!state.finished)
                         .frame(maxWidth: .infinity)
                     }
                 }
@@ -91,11 +92,12 @@ struct PlayerView: View {
                 }
             Text(outcome ?? "· · ·")
                 .font(.subheadline.weight(outcome == nil ? .regular : .bold))
+            if outcome != nil { Text("\(attempts)").font(.caption).monospacedDigit().foregroundStyle(.white.opacity(0.8)) }
         }
         .foregroundStyle(.white)
         .padding(.vertical, 4)
         .padding(.horizontal, 2)
-        .frame(minHeight: 78)
+        .frame(minHeight: 92)
         .background(selected ? Color(hex: "#10233c").opacity(0.33) : .clear, in: .rect(cornerRadius: 6))
         .overlay { RoundedRectangle(cornerRadius: 6).stroke(selected ? Color(hex: "#c9e1ff") : .clear, lineWidth: 2) }
         // The site's 200 ms accent: the guessed shirt hops 3 pt.

@@ -1,10 +1,13 @@
+import Foundation
 import Observation
 
-/// The tries of the shirts being played, in memory and per shirt so ticket 03 can save them by game_id/team_id.
+/// The tries of the shirts being played, per shirt, saved by game_id/team_id after every submit.
 @Observable final class GameState {
     static let maxAttempts = 6
 
-    let challenge: Challenge
+    private(set) var challenge: Challenge
+    private let defaults: UserDefaults
+    private(set) var endedEarly = false
     private(set) var attempts: [String: [String]] = [:]
     var drafts: [String: String] = [:]
     var selected: String?
@@ -13,8 +16,65 @@ import Observation
     /// How many times each shirt was celebrated; a changing count triggers the accent.
     private(set) var celebrations: [String: Int] = [:]
 
-    init(challenge: Challenge) {
+    /// What is saved after every submit, like the site's `missing-xi:strikerapi:<game_id>:<team_id>:v1`.
+    struct Progress: Codable {
+        var endedEarly: Bool
+        var selected: String?
+        var attempts: [String: [String]]
+        var names: [String: String]
+    }
+
+    init(challenge: Challenge, defaults: UserDefaults = .standard) {
         self.challenge = challenge
+        self.defaults = defaults
+        restore()
+    }
+
+    private var key: String { "missing-xi:\(challenge.gameId):\(challenge.quizTeam.teamId):v1" }
+
+    var players: [Challenge.Player] { challenge.lines.flatMap(\.players) }
+
+    private func save() {
+        let progress = Progress(
+            endedEarly: endedEarly, selected: selected, attempts: attempts,
+            names: Dictionary(uniqueKeysWithValues: players.map { ($0.id, $0.name) }))
+        defaults.set(try? JSONEncoder().encode(progress), forKey: key)
+    }
+
+    /// Like the site, a save that does not fit every shirt (tries, lengths, a guess before the last) is ignored whole.
+    private func restore() {
+        guard let data = defaults.data(forKey: key), let saved = try? JSONDecoder().decode(Progress.self, from: data) else { return }
+        var restored = challenge
+        for line in restored.lines.indices {
+            for index in restored.lines[line].players.indices {
+                var player = restored.lines[line].players[index]
+                guard let name = saved.names[player.id], !letters(name).isEmpty, case let tries = saved.attempts[player.id] ?? [], tries.count <= Self.maxAttempts else { return }
+                player.name = name
+                player.grid = name.split(whereSeparator: \.isWhitespace).map { letters(String($0)) }.joined(separator: " ")
+                let answer = answer(player)
+                guard tries.enumerated().allSatisfy({ i, guess in guess.count == answer.count && letters(guess) == guess && (guess != answer || i == tries.count - 1) }) else { return }
+                restored.lines[line].players[index] = player
+            }
+        }
+        challenge = restored
+        attempts = saved.attempts.filter { !$0.value.isEmpty }
+        endedEarly = saved.endedEarly
+        selected = saved.selected.flatMap { player($0) }?.id
+    }
+
+    var remaining: Int { players.filter { outcome(of: $0) == nil }.count }
+
+    var guessedCount: Int { players.filter { outcome(of: $0) == .guessed }.count }
+
+    var totalAttempts: Int { attempts.values.reduce(0) { $0 + $1.count } }
+
+    /// Every shirt is closed and the last row has finished flipping.
+    var finished: Bool { remaining == 0 && revealing == nil }
+
+    func concludeEarly() {
+        endReveal()
+        endedEarly = true
+        save()
     }
 
     func player(_ id: String) -> Challenge.Player? {
@@ -35,7 +95,7 @@ import Observation
     func outcome(of player: Challenge.Player) -> Outcome? {
         let tries = attempts(of: player)
         if tries.contains(answer(player)) { return .guessed }
-        return tries.count == Self.maxAttempts ? .revealed : nil
+        return endedEarly || tries.count == Self.maxAttempts ? .revealed : nil
     }
 
     func visibleOutcome(of player: Challenge.Player) -> Outcome? {
@@ -54,6 +114,7 @@ import Observation
     func select(_ player: Challenge.Player) {
         if selected != player.id { endReveal() }
         selected = player.id
+        save()
     }
 
     /// Adds the draft as a try and starts its reveal; `animated` is false with «Riduci movimento».
@@ -61,6 +122,7 @@ import Observation
         guard canSubmit(player) else { return }
         attempts[player.id, default: []].append(draft(of: player))
         drafts[player.id] = ""
+        save()
         guard animated else { return endReveal(for: player) }
 
         revealing = player.id

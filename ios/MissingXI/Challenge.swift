@@ -16,7 +16,7 @@ struct Challenge: Codable {
     let quizSide: String
     let formation: String
     let shirt: Shirt?
-    let lines: [Line]
+    var lines: [Line]
 
     struct Team: Codable {
         let teamId: String
@@ -34,14 +34,15 @@ struct Challenge: Codable {
 
     struct Line: Codable {
         let role: String
-        let players: [Player]
+        var players: [Player]
     }
 
     struct Player: Codable, Identifiable {
         let playerId: String
         let jersey: String
-        let name: String
-        let grid: String
+        // var: a name saved when the challenge began replaces the file's one (see GameState).
+        var name: String
+        var grid: String
         let goals: Int
 
         var id: String { playerId }
