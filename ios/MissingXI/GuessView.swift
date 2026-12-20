@@ -4,7 +4,19 @@ import SwiftUI
 struct GuessSheet: View {
     let state: GameState
     let player: Challenge.Player
+    // A shirt already closed when the panel opens gets no keyboard and a locked field; one closing under the keyboard keeps both.
+    @State private var closedOnOpen: Bool
+    // The keyboard's height, kept from the panels that raise it, so a closed shirt rests where the keys would be.
+    @AppStorage("missing-xi:altezza-tastiera") private var keyboardHeight = 0.0
+    // The panel's own bottom inset, the home indicator's, which the keyboard covers when it is up.
+    @State private var bottomInset = 0.0
     @Environment(\.dismiss) private var dismiss
+
+    init(state: GameState, player: Challenge.Player) {
+        self.state = state
+        self.player = player
+        _closedOnOpen = State(initialValue: state.outcome(of: player) != nil)
+    }
 
     private var role: String { state.challenge.lines.first { $0.players.contains { $0.id == player.id } }?.role ?? "" }
 
@@ -20,12 +32,18 @@ struct GuessSheet: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Maglia \(player.jersey), \(role)")
                 .accessibilityAddTraits(.isHeader)
-                GuessView(state: state, player: player)
+                GuessView(state: state, player: player, locked: closedOnOpen)
             }
             .padding()
         }
         // Rest on the keyboard: the spare room goes above the shirt, not between the field and the keys.
-        .defaultScrollAnchor(.bottom)
+        // A closed shirt gets no keyboard but keeps its room, so it sits where it did while played; at the top before any keyboard was seen.
+        .defaultScrollAnchor(closedOnOpen && keyboardHeight == 0 ? .top : .bottom)
+        .safeAreaPadding(.bottom, closedOnOpen ? max(0, keyboardHeight - bottomInset) : 0)
+        .onGeometryChange(for: Double.self) { $0.safeAreaInsets.bottom } action: { bottomInset = $0 }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { note in
+            if let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect { keyboardHeight = frame.height }
+        }
         // Pinned to the panel's corner, not to the content resting on the keyboard.
         .overlay(alignment: .topTrailing) {
             Button { dismiss() } label: {
@@ -53,7 +71,7 @@ struct GuessSheet: View {
 struct GuessView: View {
     @Bindable var state: GameState
     let player: Challenge.Player
-    @FocusState private var focused: Bool
+    let locked: Bool
     // The field edits its own text and is rewritten with the normalised draft; a transforming Binding does not redraw it.
     @State private var input = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -66,24 +84,15 @@ struct GuessView: View {
                 }
             }
             HStack(spacing: 8) {
-                // No placeholder on screen, but VoiceOver still names the field.
-                TextField("", text: $input)
-                    .accessibilityLabel("Il tuo tentativo")
-                    .focused($focused)
-                    .textInputAutocapitalization(.characters)
-                    .autocorrectionDisabled()
-                    .keyboardType(.asciiCapable)
-                    .submitLabel(.go)
-                    .onSubmit { send(player) }
+                GuessField(text: $input) { send(player) }
                     .onChange(of: input) {
                         state.edit(player, to: input)
                         input = state.draft(of: player)
                     }
-                    .disabled(state.outcome(of: player) != nil)
-                    .font(.system(size: 18))
-                    .tracking(3.6)
+                    .disabled(locked)
                     .padding(.horizontal, 12)
-                    .frame(minHeight: 48)
+                    // A UIKit field hugs its text; stretch it like the SwiftUI one did.
+                    .frame(maxWidth: .infinity, minHeight: 48)
                     .background(.white, in: .rect(cornerRadius: 4))
                     .overlay { RoundedRectangle(cornerRadius: 4).stroke(Color(hex: "#8898ac")) }
                 // A square the field's height.
@@ -99,13 +108,65 @@ struct GuessView: View {
             }
         }
         .onChange(of: state.draft(of: player)) { input = state.draft(of: player) }
-        .onAppear { input = state.draft(of: player); focused = state.outcome(of: player) == nil }
+        .onAppear { input = state.draft(of: player) }
     }
 
     private func send(_ player: Challenge.Player) {
         guard state.canSubmit(player) else { return }
         Task { await state.submit(player, animated: !reduceMotion) }
-        focused = true
+    }
+}
+
+/// A UIKit field: SwiftUI's ends the editing on Return, so the keyboard dropped and came back after every guess.
+private struct GuessField: UIViewRepresentable {
+    @Binding var text: String
+    let onSubmit: () -> Void
+
+    func makeUIView(context: Context) -> KeepFocusField {
+        let field = KeepFocusField()
+        field.delegate = context.coordinator
+        field.addTarget(context.coordinator, action: #selector(Coordinator.changed), for: .editingChanged)
+        field.autocapitalizationType = .allCharacters
+        field.autocorrectionType = .no
+        field.spellCheckingType = .no
+        field.keyboardType = .asciiCapable
+        field.returnKeyType = .go
+        field.defaultTextAttributes = [.font: UIFont.systemFont(ofSize: 18), .kern: 3.6, .foregroundColor: UIColor(Color.ink)]
+        // No placeholder on screen, but VoiceOver still names the field.
+        field.accessibilityLabel = "Il tuo tentativo"
+        // SwiftUI sets the control's isEnabled from .disabled only later, so read it here for the first focus.
+        field.focusOnShow = context.environment.isEnabled
+        return field
+    }
+
+    func updateUIView(_ field: KeepFocusField, context: Context) {
+        context.coordinator.parent = self
+        if field.text != text { field.text = text }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
+
+    final class Coordinator: NSObject, UITextFieldDelegate {
+        var parent: GuessField
+        init(parent: GuessField) { self.parent = parent }
+
+        @objc func changed(_ field: UITextField) { parent.text = field.text ?? "" }
+
+        // Send but keep editing, so the keyboard stays up.
+        func textFieldShouldReturn(_ field: UITextField) -> Bool {
+            parent.onSubmit()
+            return false
+        }
+    }
+
+    /// Takes the keyboard as soon as the panel shows it, unless the shirt was already closed.
+    final class KeepFocusField: UITextField {
+        var focusOnShow = true
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            if window != nil, focusOnShow { becomeFirstResponder() }
+        }
     }
 }
 
