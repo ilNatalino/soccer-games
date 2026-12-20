@@ -32,6 +32,13 @@
 - Riaprendo l'app il pannello resta chiuso, anche se una maglia era selezionata.
 - Spariscono gli scorrimenti automatici verso le righe.
 
+## Conferma di «Concludi»
+
+- «Concludi» apre un pannello alto quanto il suo contenuto, con la maniglia in cima e lo sfondo della pagina.
+- Dentro: la domanda del sito («Vuoi rivelare i N titolari rimasti?»), poi «Rivela e concludi» (rosso pieno, lo stesso rosso di «Concludi») e sotto «Continua a giocare» (bianco con il bordo grigio). Entrambi larghi quanto il pannello e alti 48 punti.
+- «Continua a giocare» o il trascinamento giù chiudono il pannello senza cambiare nulla.
+- Con «Rivela e concludi» il pannello scende e solo dopo le maglie si scoprono, così si vede il campo che si riempie e la richiesta del promemoria non si perde.
+
 ## Approcci considerati
 
 - **Modale per maglia (scelto):** tutto sta in uno schermo. Mentre si scrive, però, il campo non si vede.

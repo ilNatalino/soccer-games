@@ -4,6 +4,7 @@ struct ChallengeView: View {
     let challenge: Challenge
     @State private var state: GameState
     @State private var confirming = false
+    @State private var concluding = false
     @State private var offering = false
     @State private var editing: Challenge.Player?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -80,9 +81,11 @@ struct ChallengeView: View {
             }
             .padding()
         }
-        .alert(state.remaining == 1 ? "Vuoi rivelare 1 titolare rimasto?" : "Vuoi rivelare i \(state.remaining) titolari rimasti?", isPresented: $confirming) {
-            Button("Continua a giocare", role: .cancel) {}
-            Button("Rivela e concludi") { state.concludeEarly() }
+        // Reveal once the panel is down, so the shirts turn in view and the reminder's alert is not dropped.
+        .sheet(isPresented: $confirming, onDismiss: {
+            if concluding { concluding = false; state.concludeEarly() }
+        }) {
+            ConcludeSheet(remaining: state.remaining) { concluding = true }
         }
         .sheet(item: $editing) { GuessSheet(state: state, player: $0) }
         // Once the last shirt's panel is down: an alert over the panel would be dropped.
@@ -96,5 +99,48 @@ struct ChallengeView: View {
             Button("Sì") { Task { await reminder.accept() } }
         }
         }
+    }
+}
+
+/// The site's «Termina» dialog as a panel the height of its content.
+private struct ConcludeSheet: View {
+    let remaining: Int
+    let conclude: () -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var height: CGFloat = 220
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Text(remaining == 1 ? "Vuoi rivelare 1 titolare rimasto?" : "Vuoi rivelare i \(remaining) titolari rimasti?")
+                .font(.title3.bold())
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 8) {
+                // The red of «Concludi», filled: this is the step that ends the challenge.
+                Button { conclude(); dismiss() } label: {
+                    Text("Rivela e concludi")
+                        .fontWeight(.semibold)
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(Color(hex: "#b91c1c"), in: .rect(cornerRadius: 4))
+                }
+                // Like the site's `.secondary`.
+                Button { dismiss() } label: {
+                    Text("Continua a giocare")
+                        .fontWeight(.semibold)
+                        .foregroundStyle(Color.ink)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(.white, in: .rect(cornerRadius: 4))
+                        .overlay { RoundedRectangle(cornerRadius: 4).stroke(Color(hex: "#8898ac")) }
+                }
+            }
+        }
+        .padding(24)
+        .foregroundStyle(Color.ink)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        .presentationDetents([.height(height)])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(Color.page)
     }
 }
