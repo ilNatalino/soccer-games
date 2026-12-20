@@ -64,6 +64,13 @@ struct ChallengeView: View {
                             .tint(Color(hex: "#234e9d"))
                     }
                 }
+                // App Review wants the privacy policy reachable from inside the app.
+                HStack(spacing: 20) {
+                    Link("Supporto", destination: ChallengeFiles.baseURL.appending(path: "supporto.html"))
+                    Link("Privacy", destination: ChallengeFiles.baseURL.appending(path: "privacy.html"))
+                }
+                .font(.footnote)
+                .tint(Color.muted)
             }
             .padding()
         }
