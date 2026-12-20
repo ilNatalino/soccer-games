@@ -137,7 +137,8 @@ import Observation
     }
 
     /// Adds the draft as a try and starts its reveal; `animated` is false with «Riduci movimento».
-    func submit(_ player: Challenge.Player, animated: Bool) async {
+    /// On the main actor, so SwiftUI never draws the try without its reveal.
+    @MainActor func submit(_ player: Challenge.Player, animated: Bool) async {
         guard canSubmit(player) else { return }
         attempts[player.id, default: []].append(draft(of: player))
         drafts[player.id] = ""

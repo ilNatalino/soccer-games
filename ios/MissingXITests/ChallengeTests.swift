@@ -228,6 +228,15 @@ struct WordleTests {
         #expect(state.visibleOutcome(of: etoo) == .guessed)
         await reveal.value
     }
+
+    /// Off the main thread SwiftUI could draw the try before its reveal: the shirt would show as guessed and the keyboard drop mid-flip.
+    @Test func submitRunsOnTheMainThread() async throws {
+        let (base, etoo, _) = try state()
+        var offMain = false
+        let state = GameState(challenge: base.challenge, defaults: UserDefaults(suiteName: UUID().uuidString)!, play: { _ in if !Thread.isMainThread { offMain = true } })
+        await play(state, etoo, "ETOO")
+        #expect(state.outcome(of: etoo) == .guessed && !offMain)
+    }
 }
 
 @MainActor struct ProgressTests {
