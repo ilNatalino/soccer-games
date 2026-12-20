@@ -5,6 +5,7 @@ struct ChallengeView: View {
     @State private var state: GameState
     @State private var confirming = false
     @State private var offering = false
+    @State private var editing: Challenge.Player?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let reminder = Reminder()
 
@@ -54,14 +55,19 @@ struct ChallengeView: View {
                             .monospacedDigit()
                             .foregroundStyle(Color.muted)
                     }
-                    PitchView(state: state)
+                    PitchView(state: state) { editing = $0 }
                     if state.finished {
-                        FrontPageView(state: state, arriving: state.justWon && !reduceMotion).id("guess")
+                        FrontPageView(state: state, arriving: state.justWon && !reduceMotion).id("frontPage")
                     } else {
-                        GuessView(state: state).id("guess")
-                        Button("Concludi") { confirming = true }
-                            .buttonStyle(.bordered)
-                            .tint(Color(hex: "#234e9d"))
+                        // The site's red for «Termina»: it ends the challenge.
+                        Button { confirming = true } label: {
+                            Text("Concludi")
+                                .fontWeight(.semibold)
+                                .foregroundStyle(Color(hex: "#991b1b"))
+                                .frame(maxWidth: .infinity, minHeight: 48)
+                                .background(.white, in: .rect(cornerRadius: 8))
+                                .overlay { RoundedRectangle(cornerRadius: 8).stroke(Color(hex: "#b91c1c")) }
+                        }
                     }
                 }
                 // App Review wants the privacy policy reachable from inside the app.
@@ -78,21 +84,16 @@ struct ChallengeView: View {
             Button("Continua a giocare", role: .cancel) {}
             Button("Rivela e concludi") { state.concludeEarly() }
         }
-        .onChange(of: state.finished) { _, finished in
-            guard finished else { return }
-            withAnimation { proxy.scrollTo("guess", anchor: .bottom) }
+        .sheet(item: $editing) { GuessSheet(state: state, player: $0) }
+        // Once the last shirt's panel is down: an alert over the panel would be dropped.
+        .onChange(of: state.finished && editing == nil) { _, concluded in
+            guard concluded else { return }
+            withAnimation { proxy.scrollTo("frontPage", anchor: .bottom) }
             if reminder.shouldAsk() { offering = true }
         }
         .alert("Vuoi un promemoria per la sfida di domani?", isPresented: $offering) {
             Button("No", role: .cancel) {}
             Button("Sì") { Task { await reminder.accept() } }
-        }
-        // Bring the rows into view above the keyboard once it is up.
-        .onChange(of: state.selected) {
-            Task { try? await Task.sleep(for: .milliseconds(400)); withAnimation { proxy.scrollTo("guess", anchor: .bottom) } }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
-            withAnimation { proxy.scrollTo("guess", anchor: .bottom) }
         }
         }
     }

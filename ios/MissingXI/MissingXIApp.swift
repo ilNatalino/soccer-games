@@ -55,13 +55,11 @@ struct RootView: View {
                         .accessibilityLabel("Missing XI")
                         .accessibilityAddTraits(.isHeader)
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    let sounds = Sounds.shared
-                    Button { sounds.toggle() } label: {
-                        Image(systemName: sounds.on ? "speaker.wave.2.fill" : "speaker.slash.fill")
-                    }
-                    .tint(.white)
-                    .accessibilityLabel(sounds.on ? "Disattiva suoni" : "Attiva suoni")
+                // Only the icon: iOS 26 puts a glass capsule behind bar buttons.
+                if #available(iOS 26, *) {
+                    ToolbarItem(placement: .topBarTrailing) { soundButton }.sharedBackgroundVisibility(.hidden)
+                } else {
+                    ToolbarItem(placement: .topBarTrailing) { soundButton }
                 }
             }
             .toolbarBackground(Color.navy, for: .navigationBar)
@@ -82,6 +80,17 @@ struct RootView: View {
             try? await Task.sleep(for: .seconds(ChallengeFiles.nextMidnight().timeIntervalSinceNow))
             refreshToday()
         }
+    }
+
+    private var soundButton: some View {
+        let sounds = Sounds.shared
+        return Button { sounds.toggle() } label: {
+            Image(systemName: sounds.on ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(.rect)
+        }
+        .tint(.white)
+        .accessibilityLabel(sounds.on ? "Disattiva suoni" : "Attiva suoni")
     }
 
     private func refreshToday() {
@@ -130,7 +139,8 @@ struct CalendarView: View {
         Button { date.map(choose) } label: {
             Image(systemName: symbol).font(.headline).frame(width: 44, height: 44)
         }
-        .tint(Color.navy)
+        // The page's ink would hide the disabled look.
+        .foregroundStyle(date == nil ? Color.muted.opacity(0.35) : Color.navy)
         .disabled(date == nil)
         .accessibilityLabel(label)
     }

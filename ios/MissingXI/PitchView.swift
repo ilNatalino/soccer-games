@@ -3,6 +3,8 @@ import SwiftUI
 /// The formation on the pitch, forwards at the top and the goalkeeper at the bottom, like the site.
 struct PitchView: View {
     let state: GameState
+    /// A tapped shirt, after it is selected.
+    var open: (Challenge.Player) -> Void = { _ in }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var waveStart = Date.now
     private var challenge: Challenge { state.challenge }
@@ -29,7 +31,7 @@ struct PitchView: View {
                         ForEach(Array(line.players.enumerated()), id: \.element.id) { column, player in
                             // From goalkeeper to forwards: 110 ms a line and 35 ms a shirt, like the site.
                             let lift = waving ? Self.wave(time - Double(row) * 0.11 - Double(column) * 0.035) : 0
-                            Button { state.select(player) } label: {
+                            Button { state.select(player); open(player) } label: {
                                 PlayerView(
                                     player: player, role: line.role, shirt: challenge.shirt,
                                     outcome: state.visibleOutcome(of: player) == nil ? nil : player.name,
