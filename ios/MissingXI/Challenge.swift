@@ -63,7 +63,7 @@ enum ChallengeFiles {
         // The shared scheme sets SFIDE_URL to `vite preview` on the Mac; untick it in Edit Scheme to use the site.
         if let local = ProcessInfo.processInfo.environment["SFIDE_URL"], let url = URL(string: local) { return url }
         #endif
-        return URL(string: "https://soccer-games-weld.vercel.app")!
+        return URL(string: "https://golgames.app")!
     }()
 
     /// Today's challenge date: everyone plays the same day as in Rome, like the site.
