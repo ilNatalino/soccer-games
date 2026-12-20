@@ -55,6 +55,14 @@ struct RootView: View {
                         .accessibilityLabel("Missing XI")
                         .accessibilityAddTraits(.isHeader)
                 }
+                ToolbarItem(placement: .topBarTrailing) {
+                    let sounds = Sounds.shared
+                    Button { sounds.toggle() } label: {
+                        Image(systemName: sounds.on ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                    }
+                    .tint(.white)
+                    .accessibilityLabel(sounds.on ? "Disattiva suoni" : "Attiva suoni")
+                }
             }
             .toolbarBackground(Color.navy, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
@@ -90,12 +98,16 @@ struct RootView: View {
     }
 }
 
-/// The last eight days, oldest first, scrolled to the chosen one.
+/// The chosen day of the last eight (oldest first), between arrows to the day before and after.
 struct CalendarView: View {
     let days: [String]
     let today: String
     let selected: String
     let choose: (String) -> Void
+
+    private var index: Int? { days.firstIndex(of: selected) }
+    var previous: String? { index.flatMap { $0 > 0 ? days[$0 - 1] : nil } }
+    var next: String? { index.flatMap { $0 < days.count - 1 ? days[$0 + 1] : nil } }
 
     private func label(_ date: String) -> String {
         guard date != today, let day = try? Date(date, strategy: .iso8601.year().month().day()) else { return "Oggi" }
@@ -103,28 +115,24 @@ struct CalendarView: View {
     }
 
     var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(days, id: \.self) { date in
-                        Button(label(date)) { choose(date) }
-                            .padding(.horizontal, 12)
-                            .frame(minHeight: 44)
-                            .foregroundStyle(date == selected ? .white : Color.ink)
-                            .background(date == selected ? Color.navy : .white, in: .rect(cornerRadius: 4))
-                            .overlay(RoundedRectangle(cornerRadius: 4).stroke(date == selected ? Color.navy : Color(hex: "#8898ac")))
-                            .accessibilityAddTraits(date == selected ? .isSelected : [])
-                            .id(date)
-                    }
-                }
-                .padding(.horizontal)
-                .padding(.vertical, 8)
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel("Calendario delle sfide")
-            }
-            .onAppear { proxy.scrollTo(selected, anchor: .trailing) }
-            .onChange(of: today) { proxy.scrollTo(selected, anchor: .trailing) }
+        HStack {
+            arrow("chevron.left", "Giorno precedente", to: previous)
+            Text(label(selected))
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+            arrow("chevron.right", "Giorno successivo", to: next)
         }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+    }
+
+    private func arrow(_ symbol: String, _ label: String, to date: String?) -> some View {
+        Button { date.map(choose) } label: {
+            Image(systemName: symbol).font(.headline).frame(width: 44, height: 44)
+        }
+        .tint(Color.navy)
+        .disabled(date == nil)
+        .accessibilityLabel(label)
     }
 }
 

@@ -3,6 +3,8 @@ import Testing
 @testable import MissingXI
 
 private final class Fixtures {}
+/// The game logic tests stay quiet: real audio on the main thread would skew their timers.
+private let silent: (Cue) -> Void = { _ in }
 
 struct ChallengeTests {
     @Test func decodesAPublishedChallengeFile() throws {
@@ -70,6 +72,14 @@ struct CalendarAndOfflineTests {
         // Across the end of month and of the summer time change.
         #expect(ChallengeFiles.days(now: try utc("2026-11-03T12:00:00Z")).last == "2026-10-27")
         #expect(ChallengeFiles.days(now: try utc("2026-10-26T12:00:00Z")).last == "2026-10-19")
+    }
+
+    @Test func calendarArrowsStopAtTheEnds() {
+        func calendar(_ selected: String) -> CalendarView {
+            CalendarView(days: ["2026-12-18", "2026-12-19", "2026-12-20"], today: "2026-12-20", selected: selected) { _ in }
+        }
+        #expect(calendar("2026-12-20").next == nil && calendar("2026-12-20").previous == "2026-12-19")
+        #expect(calendar("2026-12-18").previous == nil && calendar("2026-12-18").next == "2026-12-19")
     }
 
     @Test func midnightIsRomes() throws {
@@ -163,7 +173,7 @@ struct WordleTests {
     private func state() throws -> (GameState, Challenge.Player, Challenge.Player) {
         let url = try #require(Bundle(for: Fixtures.self).url(forResource: "2026-11-22", withExtension: "json"))
         let challenge: Challenge = try ChallengeFiles.decode(Data(contentsOf: url))
-        let state = GameState(challenge: challenge, defaults: UserDefaults(suiteName: UUID().uuidString)!)
+        let state = GameState(challenge: challenge, defaults: UserDefaults(suiteName: UUID().uuidString)!, play: silent)
         let players = challenge.lines.flatMap(\.players)
         return (state, players.first { $0.grid == "ETOO" }!, players.first { $0.grid == "CHIVU" }!)
     }
@@ -233,7 +243,7 @@ struct WordleTests {
     }
 
     @Test func aReopenedChallengeResumesWhereItWasLeft() async throws {
-        let first = GameState(challenge: try challenge(), defaults: defaults)
+        let first = GameState(challenge: try challenge(), defaults: defaults, play: silent)
         let etoo = player(first, "ETOO"), chivu = player(first, "CHIVU")
         first.select(etoo)
         first.edit(etoo, to: "OOOO")
@@ -244,22 +254,22 @@ struct WordleTests {
         first.edit(chivu, to: "AAAAA")
         await first.submit(chivu, animated: false)
 
-        let second = GameState(challenge: try challenge(), defaults: defaults)
+        let second = GameState(challenge: try challenge(), defaults: defaults, play: silent)
         #expect(second.attempts(of: etoo) == ["OOOO", "ETOO"] && second.outcome(of: etoo) == .guessed)
         #expect(second.attempts(of: chivu) == ["AAAAA"] && second.selected == chivu.id)
         #expect(!second.endedEarly && second.remaining == 10)
     }
 
     @Test func concludingIsDefinitive() throws {
-        let first = GameState(challenge: try challenge(), defaults: defaults)
+        let first = GameState(challenge: try challenge(), defaults: defaults, play: silent)
         first.concludeEarly()
-        let second = GameState(challenge: try challenge(), defaults: defaults)
+        let second = GameState(challenge: try challenge(), defaults: defaults, play: silent)
         #expect(second.finished && second.guessedCount == 0 && second.totalAttempts == 0)
         #expect(second.outcome(of: second.players[0]) == .revealed)
     }
 
     @Test func theSavedNameWinsOverTheFileOne() async throws {
-        let first = GameState(challenge: try challenge(), defaults: defaults)
+        let first = GameState(challenge: try challenge(), defaults: defaults, play: silent)
         let etoo = player(first, "ETOO")
         first.select(etoo)
         first.edit(etoo, to: "OOOO")
@@ -272,7 +282,7 @@ struct WordleTests {
                 changed.lines[line].players[i].grid = "ALTRO NOME"
             }
         }
-        let second = GameState(challenge: changed, defaults: defaults)
+        let second = GameState(challenge: changed, defaults: defaults, play: silent)
         #expect(second.player(etoo.id)?.name == etoo.name && second.player(etoo.id)?.grid == "ETOO")
         #expect(second.attempts(of: etoo) == ["OOOO"])
     }
@@ -281,7 +291,7 @@ struct WordleTests {
         let challenge = try challenge()
         let key = "missing-xi:\(challenge.gameId):\(challenge.quizTeam.teamId):v1"
         defaults.set(try JSONEncoder().encode(GameState.Progress(endedEarly: true, selected: nil, attempts: [:], names: [:])), forKey: key)
-        #expect(!GameState(challenge: challenge, defaults: defaults).endedEarly)
+        #expect(!GameState(challenge: challenge, defaults: defaults, play: silent).endedEarly)
     }
 }
 
@@ -312,5 +322,119 @@ struct WordleTests {
         let log = Log()
         await reminder(granted: false, log: log).accept()
         #expect(log.asked == 1 && log.scheduled == 0)
+    }
+}
+
+@MainActor struct SoundAndFrontPageTests {
+    private final class Cues { var played: [Cue] = [] }
+    private let defaults = UserDefaults(suiteName: UUID().uuidString)!
+
+    private func state(_ cues: Cues) throws -> GameState {
+        let url = try #require(Bundle(for: Fixtures.self).url(forResource: "2026-11-22", withExtension: "json"))
+        return GameState(challenge: try ChallengeFiles.decode(Data(contentsOf: url)), defaults: defaults) { cues.played.append($0) }
+    }
+
+    private func play(_ state: GameState, _ player: Challenge.Player, _ guess: String, animated: Bool = false) async {
+        state.select(player)
+        state.edit(player, to: guess)
+        await state.submit(player, animated: animated)
+    }
+
+    /// Guesses the first `count` shirts, then concludes if any are left.
+    private func finish(_ state: GameState, guessing count: Int) async {
+        for player in state.players.prefix(count) { await play(state, player, state.answer(player)) }
+        if state.remaining > 0 { state.concludeEarly() }
+    }
+
+    @Test func withReducedMotionOnlyTheChantsPlay() async throws {
+        let cues = Cues(), state = try state(cues)
+        let etoo = state.players.first { $0.grid == "ETOO" }!, chivu = state.players.first { $0.grid == "CHIVU" }!
+        await play(state, etoo, "ETOO")
+        for _ in 0..<5 { await play(state, chivu, "AAAAA") }
+        #expect(cues.played == [.cheer])
+        await play(state, chivu, "AAAAA")
+        #expect(cues.played == [.cheer, .groan])
+    }
+
+    @Test func theFlipsComeWithTheSubmitAndTheChantAfterThem() async throws {
+        let cues = Cues(), state = try state(cues)
+        let etoo = state.players.first { $0.grid == "ETOO" }!
+        await play(state, etoo, "ETOA", animated: true)
+        #expect(cues.played == [.flips([.correct, .correct, .correct, .absent], stagger: 75), .stopFlips])
+        await play(state, etoo, "ETOO", animated: true)
+        #expect(cues.played.suffix(3) == [.flips([.correct, .correct, .correct, .correct], stagger: 75), .stopFlips, .cheer])
+    }
+
+    @Test func switchingShirtStopsTheFlipsButTheChantPlays() async throws {
+        let cues = Cues(), state = try state(cues)
+        let etoo = state.players.first { $0.grid == "ETOO" }!, chivu = state.players.first { $0.grid == "CHIVU" }!
+        state.select(etoo)
+        state.edit(etoo, to: "ETOO")
+        let reveal = Task { await state.submit(etoo, animated: true) }
+        while state.revealing == nil { try await Task.sleep(for: .milliseconds(1)) }
+        state.select(chivu)
+        #expect(cues.played.dropFirst() == [.stopFlips, .cheer])
+        await reveal.value
+        #expect(cues.played.count == 3)
+    }
+
+    @Test func theLastShirtWhistlesInsteadOfItsChant() async throws {
+        let cues = Cues(), state = try state(cues)
+        await finish(state, guessing: 11)
+        #expect(cues.played == Array(repeating: .cheer, count: 10) + [.whistle(perfect: true)])
+        #expect(state.justWon)
+
+        let reopened = Cues()
+        #expect(try !self.state(reopened).justWon && reopened.played.isEmpty)
+    }
+
+    @Test func concludingPlaysOnlyTheWhistle() async throws {
+        let cues = Cues(), state = try state(cues)
+        let etoo = state.players.first { $0.grid == "ETOO" }!
+        state.select(etoo)
+        state.edit(etoo, to: "ETOO")
+        let reveal = Task { await state.submit(etoo, animated: true) }
+        while state.revealing == nil { try await Task.sleep(for: .milliseconds(1)) }
+        state.concludeEarly()
+        await reveal.value
+        #expect(cues.played.dropFirst() == [.stopFlips, .whistle(perfect: false)])
+        #expect(!state.justWon)
+    }
+
+    @Test(arguments: [
+        (11, "Una memoria da scudetto", "11 tentativi, nessun rimpianto"),
+        (10, "Quasi un en plein", "Ne è sfuggito solo uno"),
+        (8, "Quasi un en plein", "Ne sono sfuggiti solo 3"),
+        (4, "Una partita a metà", "Qualcuno è rimasto negli spogliatoi"),
+        (3, "Una serata da dimenticare", "Si riparte dalla prossima giornata"),
+    ])
+    func theFrontPageFollowsTheSitesBands(guessed: Int, headline: String, quote: String) async throws {
+        let state = try state(Cues())
+        await finish(state, guessing: guessed)
+        #expect(state.finished && state.guessedCount == guessed)
+        #expect(state.frontPage.headline == headline && state.frontPage.quote == quote)
+    }
+
+    @Test func theOlaRisesAtTenPercentAndRestsAfterTwentyTwo() {
+        func near(_ time: Double, _ value: Double) -> Bool { abs(PitchView.wave(time) - value) < 0.001 }
+        #expect(PitchView.wave(-1) == 0 && near(0.24, 1) && near(2.4 + 0.24, 1))
+        #expect(near(0.12, 0.5) && PitchView.wave(0.6) == 0)
+    }
+}
+
+/// Off the main actor: decoding the files there would delay the reveal timers of the other tests.
+@Suite struct SoundsTests {
+    @Test func theSoundSwitchIsRemembered() {
+        let suite = UserDefaults(suiteName: UUID().uuidString)!
+        #expect(Sounds(defaults: suite).on)
+        Sounds(defaults: suite).toggle()
+        #expect(!Sounds(defaults: suite).on)
+    }
+
+    @Test func theSitesFilesAreInTheAppAndTheDingsFallOnTheirTiles() {
+        for name in ["fischio", "yeah", "ohhh", "boato"] { #expect(!Sounds.clip(name).isEmpty, "\(name).m4a") }
+        #expect(Sounds.clip("fischio").count > Int(0.5 * Sounds.rate))
+        // A ding (0.25 s) on the second tile, 75 ms in, outlasts every flip.
+        #expect(Sounds.flips([.absent, .correct, .absent], stagger: 75).count == Int(0.075 * Sounds.rate) + Int(0.25 * Sounds.rate))
     }
 }

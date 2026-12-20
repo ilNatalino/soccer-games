@@ -5,6 +5,7 @@ struct ChallengeView: View {
     @State private var state: GameState
     @State private var confirming = false
     @State private var offering = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let reminder = Reminder()
 
     init(challenge: Challenge) {
@@ -55,11 +56,7 @@ struct ChallengeView: View {
                     }
                     PitchView(state: state)
                     if state.finished {
-                        Text("\(state.guessedCount) su \(state.players.count) indovinati · \(state.totalAttempts == 1 ? "1 tentativo" : "\(state.totalAttempts) tentativi")")
-                            .font(.title3.bold())
-                            .multilineTextAlignment(.center)
-                            .accessibilityAddTraits(.isHeader)
-                            .id("guess")
+                        FrontPageView(state: state, arriving: state.justWon && !reduceMotion).id("guess")
                     } else {
                         GuessView(state: state).id("guess")
                         Button("Concludi") { confirming = true }
@@ -75,7 +72,9 @@ struct ChallengeView: View {
             Button("Rivela e concludi") { state.concludeEarly() }
         }
         .onChange(of: state.finished) { _, finished in
-            if finished && reminder.shouldAsk() { offering = true }
+            guard finished else { return }
+            withAnimation { proxy.scrollTo("guess", anchor: .bottom) }
+            if reminder.shouldAsk() { offering = true }
         }
         .alert("Vuoi un promemoria per la sfida di domani?", isPresented: $offering) {
             Button("No", role: .cancel) {}

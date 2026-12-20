@@ -15,7 +15,24 @@ Raccogliere quello che serve, dopo la [prima versione](../app-ios/spec.md), per 
   - pulsante 🔊/🔇 che ricorda la scelta.
 
   Su iPhone l'audio rispetta il silenzioso e lascia continuare la musica di altre app. Si riusano i file CC0 di `public/sounds/`. Tac, flip e ding oggi sono sintetizzati in `src/sound.ts`: chi li realizza decide se sintetizzarli anche in Swift o registrarli in file brevi.
-- **Prima pagina e ola** della vittoria. A sfida conclusa compare una prima pagina con un titolo e una frase che dipendono dai titolari indovinati: 11, da 8 a 10, almeno 4, oppure meno. Con 11 su 11 i giocatori sul campo fanno l'ola, tranne con «Riduci movimento». Questo comportamento oggi esiste solo nel codice del sito (`frontPage` e `waving` in `src/Game.vue`, commit `9e633de`), non in una spec: va trascritto in una spec quando si porta.
+- **Prima pagina e ola** della vittoria, trascritte da `frontPage` e `waving` in `src/Game.vue` (commit `9e633de`):
+  - A sfida conclusa, al posto dei tentativi compare la prima pagina di un giornale, «Il Corriere dell'XI»:
+    - prezzo «€ 1,50» in alto a destra;
+    - data della partita storica per esteso, per esempio «sabato 29 agosto 2009». Sugli schermi larghi si aggiunge «Edizione straordinaria»;
+    - un titolo e una frase tra virgolette, che dipendono dai titolari indovinati;
+    - la firma «di Missing XI · 7 su 11 indovinati · 20 tentativi»;
+    - l'elenco delle maglie, dal portiere in giù, sei per colonna. Ogni nome ha un quadratino per tentativo, scuro quello giusto, e una × rossa se è stato rivelato.
+  - Titolo e frase per fascia di titolari indovinati:
+
+    | Indovinati | Titolo | Frase |
+    |---|---|---|
+    | 11 | Una memoria da scudetto | «20 tentativi, nessun rimpianto» |
+    | da 8 a 10 | Quasi un en plein | «Ne è sfuggito solo uno» oppure «Ne sono sfuggiti solo N» |
+    | almeno un terzo, cioè 4 su 11 | Una partita a metà | «Qualcuno è rimasto negli spogliatoi» |
+    | meno | Una serata da dimenticare | «Si riparte dalla prossima giornata» |
+  - Con 11 su 11 i giocatori sul campo fanno l'ola: si alzano di 8 punti a turno, dal portiere agli attaccanti, con 110 ms di ritardo per linea e 35 ms per maglia. Ogni ciclo dura 2,4 s, con la maglia in alto al 10% e di nuovo giù al 22%. L'ola continua finché la sfida resta aperta, anche quando si riapre una sfida vinta.
+  - Solo nel momento della vittoria per 11 a 11 la prima pagina «atterra»: compare dopo 450 ms, in 650 ms, partendo trasparente, ruotata di −2,5°, abbassata di 18 punti e ridotta al 97%. Riaprendo una sfida conclusa la prima pagina è già al suo posto.
+  - Con «Riduci movimento» non ci sono né l'ola né l'ingresso.
 
 ## Novità solo iPhone (da decidere)
 

@@ -3,47 +3,69 @@ import SwiftUI
 /// The formation on the pitch, forwards at the top and the goalkeeper at the bottom, like the site.
 struct PitchView: View {
     let state: GameState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var waveStart = Date.now
     private var challenge: Challenge { state.challenge }
+    /// The site's ola: a won lineup keeps waving, also when the challenge is reopened.
+    private var waving: Bool { state.finished && state.guessedCount == state.players.count && !reduceMotion }
+
+    /// The site's `ola-wave` at `time` seconds: a 2.4 s loop that is fully up (1) at 10% and back down (0) by 22%.
+    static func wave(_ time: Double) -> Double {
+        guard time > 0 else { return 0 }
+        let progress = time.truncatingRemainder(dividingBy: 2.4) / 2.4
+        func ease(_ x: Double) -> Double { x * x * (3 - 2 * x) }
+        if progress < 0.10 { return ease(progress / 0.10) }
+        if progress < 0.22 { return 1 - ease((progress - 0.10) / 0.12) }
+        return 0
+    }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ForEach(challenge.lines.indices.reversed(), id: \.self) { row in
-                let line = challenge.lines[row]
-                HStack(spacing: 0) {
-                    ForEach(line.players) { player in
-                        Button { state.select(player) } label: {
-                            PlayerView(
-                                player: player, role: line.role, shirt: challenge.shirt,
-                                outcome: state.visibleOutcome(of: player) == nil ? nil : player.name,
-                                guessed: state.visibleOutcome(of: player) == .guessed,
-                                attempts: state.attempts(of: player).count,
-                                selected: state.selected == player.id && !state.finished,
-                                celebrations: state.celebrations[player.id] ?? 0)
+        TimelineView(.animation(paused: !waving)) { timeline in
+            let time = timeline.date.timeIntervalSince(waveStart)
+            VStack(spacing: 0) {
+                ForEach(challenge.lines.indices.reversed(), id: \.self) { row in
+                    let line = challenge.lines[row]
+                    HStack(spacing: 0) {
+                        ForEach(Array(line.players.enumerated()), id: \.element.id) { column, player in
+                            // From goalkeeper to forwards: 110 ms a line and 35 ms a shirt, like the site.
+                            let lift = waving ? Self.wave(time - Double(row) * 0.11 - Double(column) * 0.035) : 0
+                            Button { state.select(player) } label: {
+                                PlayerView(
+                                    player: player, role: line.role, shirt: challenge.shirt,
+                                    outcome: state.visibleOutcome(of: player) == nil ? nil : player.name,
+                                    guessed: state.visibleOutcome(of: player) == .guessed,
+                                    attempts: state.attempts(of: player).count,
+                                    selected: state.selected == player.id && !state.finished,
+                                    celebrations: state.celebrations[player.id] ?? 0)
+                                .background(.white.opacity(0.14 * lift), in: .rect(cornerRadius: 6))
+                                .offset(y: -8 * lift)
+                            }
+                            .buttonStyle(.plain)
+                            .allowsHitTesting(!state.finished)
+                            .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.plain)
-                        .allowsHitTesting(!state.finished)
-                        .frame(maxWidth: .infinity)
+                    }
+                    .frame(maxHeight: .infinity)
+                }
+            }
+            .padding(.vertical, 16)
+            .padding(.horizontal, 4)
+            .aspectRatio(0.68, contentMode: .fit)
+            .background {
+                VStack(spacing: 0) {
+                    ForEach(0..<10) { band in
+                        Color(hex: band.isMultiple(of: 2) ? "#28664f" : "#245e49")
                     }
                 }
-                .frame(maxHeight: .infinity)
-            }
-        }
-        .padding(.vertical, 16)
-        .padding(.horizontal, 4)
-        .aspectRatio(0.68, contentMode: .fit)
-        .background {
-            VStack(spacing: 0) {
-                ForEach(0..<10) { band in
-                    Color(hex: band.isMultiple(of: 2) ? "#28664f" : "#245e49")
+                .overlay {
+                    PitchLines()
+                        .stroke(.white.opacity(0.35), lineWidth: 1)
+                        .padding(14)
                 }
             }
-            .overlay {
-                PitchLines()
-                    .stroke(.white.opacity(0.35), lineWidth: 1)
-                    .padding(14)
-            }
+            .clipShape(.rect(cornerRadius: 8))
         }
-        .clipShape(.rect(cornerRadius: 8))
+        .onChange(of: waving) { if waving { waveStart = .now } }
     }
 }
 

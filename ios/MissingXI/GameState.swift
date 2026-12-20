@@ -15,6 +15,10 @@ import Observation
     private(set) var revealing: String?
     /// How many times each shirt was celebrated; a changing count triggers the accent.
     private(set) var celebrations: [String: Int] = [:]
+    /// The last shirt has just closed with all eleven guessed: false when a won challenge is reopened.
+    private(set) var justWon = false
+    /// Sounds follow only what was just played: restoring a save plays nothing.
+    @ObservationIgnored private let play: (Cue) -> Void
 
     /// What is saved after every submit, like the site's `missing-xi:strikerapi:<game_id>:<team_id>:v1`.
     struct Progress: Codable {
@@ -24,9 +28,10 @@ import Observation
         var names: [String: String]
     }
 
-    init(challenge: Challenge, defaults: UserDefaults = .standard) {
+    init(challenge: Challenge, defaults: UserDefaults = .standard, play: @escaping (Cue) -> Void = { Sounds.shared.play($0) }) {
         self.challenge = challenge
         self.defaults = defaults
+        self.play = play
         restore()
     }
 
@@ -71,10 +76,24 @@ import Observation
     /// Every shirt is closed and the last row has finished flipping.
     var finished: Bool { remaining == 0 && revealing == nil }
 
+    /// The front page's headline and quote by band of guessed starters: 11, 8–10, at least 4, fewer. Like the site's `frontPage`.
+    var frontPage: (headline: String, quote: String) {
+        let missed = players.count - guessedCount
+        if missed == 0 { return ("Una memoria da scudetto", "\(Self.attemptsLabel(totalAttempts)), nessun rimpianto") }
+        if missed <= 3 { return ("Quasi un en plein", missed == 1 ? "Ne è sfuggito solo uno" : "Ne sono sfuggiti solo \(missed)") }
+        if Double(guessedCount) >= Double(players.count) / 3 { return ("Una partita a metà", "Qualcuno è rimasto negli spogliatoi") }
+        return ("Una serata da dimenticare", "Si riparte dalla prossima giornata")
+    }
+
+    static func attemptsLabel(_ count: Int) -> String { count == 1 ? "1 tentativo" : "\(count) tentativi" }
+
+    /// «Rivela e concludi» plays only the whistle: the chant of a shirt still flipping is skipped.
     func concludeEarly() {
-        endReveal()
+        if revealing != nil { play(.stopFlips) }
+        revealing = nil
         endedEarly = true
         save()
+        play(.whistle(perfect: false))
     }
 
     func player(_ id: String) -> Challenge.Player? {
@@ -125,20 +144,33 @@ import Observation
         save()
         guard animated else { return endReveal(for: player) }
 
+        play(.flips(evaluateGuess(answer: answer(player), guess: attempts(of: player).last!), stagger: Self.stagger(letters: answer(player).count)))
         revealing = player.id
         let flips = Self.flipDuration(letters: answer(player).count)
         try? await Task.sleep(for: .milliseconds(flips))
         if revealing == player.id { endReveal() }
     }
 
+    /// Switching shirt mid-sequence stops the flips, but the shirt's chant still plays.
     func endReveal() {
         guard let id = revealing, let player = player(id) else { return }
+        play(.stopFlips)
         endReveal(for: player)
     }
 
     private func endReveal(for player: Challenge.Player) {
         revealing = nil
-        if outcome(of: player) == .guessed { celebrations[player.id, default: 0] += 1 }
+        let outcome = outcome(of: player)
+        if outcome == .guessed { celebrations[player.id, default: 0] += 1 }
+        // On the last shirt the whistle, and the roar with 11 out of 11, replace the shirt's own chant.
+        if finished {
+            justWon = guessedCount == players.count
+            play(.whistle(perfect: justWon))
+        } else if outcome == .guessed {
+            play(.cheer)
+        } else if outcome == .revealed {
+            play(.groan)
+        }
     }
 
     /// Tiles flip 75 ms apart, squeezed to fit about 800 ms, plus the last tile's own 130 ms.
