@@ -7,10 +7,11 @@ struct SplashView: View {
     @State private var turned = false
 
     var body: some View {
-        HStack(spacing: 10) {
-            tile(Text("G"), .white, on: "#009246", edge: "#006b32", tilt: -6, order: 0)
-            tile(Image(systemName: "soccerball"), .navy, on: "#ffffff", edge: "#c9d1df", tilt: 3, order: 1)
-            tile(Text("L"), .white, on: "#ce2b37", edge: "#9b1f28", tilt: -4, order: 2)
+        // Cut from AppIcon.png with their margins, so side by side they sit as in the icon.
+        HStack(spacing: 0) {
+            tile("TileG", tilt: -6, order: 0)
+            tile("TileBall", tilt: 3, order: 1)
+            tile("TileL", tilt: -4, order: 2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.navy)
@@ -20,18 +21,17 @@ struct SplashView: View {
         .onAppear { withAnimation { turned = true } completion: { done() } }
     }
 
-    private func tile(_ symbol: some View, _ ink: Color, on face: String, edge: String, tilt: Double, order: Double) -> some View {
-        FlipTile(symbol: symbol.foregroundStyle(ink), face: face, edge: edge, angle: turned || reduceMotion ? 180 : 0)
+    private func tile(_ image: String, tilt: Double, order: Double) -> some View {
+        FlipTile(image: image, tilt: tilt, angle: turned || reduceMotion ? 180 : 0)
             .animation(.easeInOut(duration: 0.45).delay(0.3 + order * 0.15), value: turned)
-            .rotationEffect(.degrees(tilt))
     }
 }
 
 /// Blank like the game's empty cells, then the icon's face from halfway round.
-private struct FlipTile<Symbol: View>: View, Animatable {
-    let symbol: Symbol
-    let face: String
-    let edge: String
+private struct FlipTile: View, Animatable {
+    let image: String
+    /// The degrees the tile leans in the image: it turns around its own axis, not the screen's.
+    let tilt: Double
     var angle: Double
     var animatableData: Double {
         get { angle }
@@ -40,13 +40,10 @@ private struct FlipTile<Symbol: View>: View, Animatable {
 
     var body: some View {
         let shown = angle > 90
-        symbol
-            .font(.system(size: 52, weight: .heavy))
-            .opacity(shown ? 1 : 0)
-            .frame(width: 84, height: 84)
-            .background(Color(hex: shown ? face : "#ffffff"), in: .rect(cornerRadius: 14))
-            .background(Color(hex: shown ? edge : "#c9d1df"), in: .rect(cornerRadius: 14).offset(y: 8))
+        Image(shown ? image : image + "Blank")
             // The new face comes up from the other side, or it would land upside down.
-            .rotation3DEffect(.degrees(shown ? angle - 180 : angle), axis: (x: 1, y: 0, z: 0), perspective: 0.5)
+            .rotation3DEffect(
+                .degrees(shown ? angle - 180 : angle),
+                axis: (x: cos(tilt * .pi / 180), y: sin(tilt * .pi / 180), z: 0), perspective: 0.5)
     }
 }
