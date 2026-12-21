@@ -7,10 +7,11 @@ struct SplashView: View {
     @State private var landed = false
 
     var body: some View {
-        HStack(spacing: 10) {
-            tile(Text("G"), .white, on: "#009246", edge: "#006b32", tilt: -6, order: 0)
-            tile(Image(systemName: "soccerball"), .navy, on: "#ffffff", edge: "#c9d1df", tilt: 3, order: 1)
-            tile(Text("L"), .white, on: "#ce2b37", edge: "#9b1f28", tilt: -4, order: 2)
+        // Cut from AppIcon.png with their margins, so side by side they sit as in the icon.
+        HStack(spacing: 0) {
+            tile("TileG", lean: -24, order: 0)
+            tile("TileBall", lean: 12, order: 1)
+            tile("TileL", lean: -16, order: 2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.navy)
@@ -20,15 +21,11 @@ struct SplashView: View {
         .onAppear { withAnimation { landed = true } completion: { done() } }
     }
 
-    private func tile(_ symbol: some View, _ ink: Color, on face: String, edge: String, tilt: Double, order: Double) -> some View {
+    /// `lean` is the extra turn, in degrees, the tile loses as it falls.
+    private func tile(_ image: String, lean: Double, order: Double) -> some View {
         let down = landed || reduceMotion
-        return symbol
-            .font(.system(size: 52, weight: .heavy))
-            .foregroundStyle(ink)
-            .frame(width: 84, height: 84)
-            .background(Color(hex: face), in: .rect(cornerRadius: 14))
-            .background(Color(hex: edge), in: .rect(cornerRadius: 14).offset(y: 8))
-            .rotationEffect(.degrees(down ? tilt : tilt * 5))
+        return Image(image)
+            .rotationEffect(.degrees(down ? 0 : lean))
             .offset(y: down ? 0 : -600)
             .animation(.spring(duration: 0.55, bounce: 0.35).delay(order * 0.12), value: landed)
     }
