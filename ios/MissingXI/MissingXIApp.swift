@@ -17,6 +17,7 @@ struct RootView: View {
     /// What the last download found: nil until it ends, or when there is no network.
     @State private var index: ChallengeIndex?
     @State private var synced = false
+    @State private var splash = true
 
     private var date: String { selected ?? today }
 
@@ -65,6 +66,11 @@ struct RootView: View {
             .toolbarBackground(Color.navy, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
+        }
+        .overlay {
+            if splash {
+                SplashView { withAnimation(.easeOut(duration: 0.25).delay(0.4)) { splash = false } }
+            }
         }
         // On every opening and return to the foreground: a new day, then the saved file at once, then the download.
         .task(id: scenePhase) {
