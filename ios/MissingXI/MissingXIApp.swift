@@ -58,10 +58,10 @@ struct RootView: View {
                 }
                 // Only the icon: iOS 26 puts a glass capsule behind bar buttons.
                 if #available(iOS 26, *) {
-                    ToolbarItem(placement: .topBarLeading) { StreakBadge() }.sharedBackgroundVisibility(.hidden)
+                    ToolbarItem(placement: .topBarLeading) { trophiesLink }.sharedBackgroundVisibility(.hidden)
                     ToolbarItem(placement: .topBarTrailing) { soundButton }.sharedBackgroundVisibility(.hidden)
                 } else {
-                    ToolbarItem(placement: .topBarLeading) { StreakBadge() }
+                    ToolbarItem(placement: .topBarLeading) { trophiesLink }
                     ToolbarItem(placement: .topBarTrailing) { soundButton }
                 }
             }
@@ -92,6 +92,11 @@ struct RootView: View {
         }
     }
 
+    private var trophiesLink: some View {
+        NavigationLink { TrophiesView() } label: { StreakBadge() }
+            .accessibilityHint("Apre i trofei")
+    }
+
     private var soundButton: some View {
         let sounds = Sounds.shared
         return Button { sounds.toggle() } label: {
@@ -119,7 +124,7 @@ struct RootView: View {
 }
 
 /// The days won in a row; the flame fills once today's challenge is won.
-private struct StreakBadge: View {
+struct StreakBadge: View {
     private let streak = Streak.shared
 
     var body: some View {
@@ -132,7 +137,8 @@ private struct StreakBadge: View {
                 .foregroundStyle(.white)
         }
         .fixedSize()
-        .frame(minHeight: 44)
+        .frame(minWidth: 44, minHeight: 44)
+        .contentShape(.rect)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(streak.spokenLabel)
     }
