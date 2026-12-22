@@ -12,6 +12,7 @@ Dare un motivo per tornare ogni giorno: un numero che cresce a ogni sfida del gi
 - Conta solo la sfida di «Oggi», vinta entro mezzanotte ora italiana. Vale il momento in cui si invia l'ultimo nome.
 - Le sfide dei sette giorni precedenti restano giocabili, ma non aggiungono né recuperano giorni.
 - Un giorno senza sfida pubblicata non spezza la streak.
+  - Limite noto: se quel giorno viene riempito in ritardo dal calendario, risulta saltato. Succede se l'aggiornamento del sabato fallisce e non viene rilanciato a mano entro la domenica della settimana dopo, ultimo giorno già coperto.
 - La streak va a zero:
   - se passa un giorno con una sfida non vinta;
   - appena nella sfida di oggi un nome viene rivelato, al sesto errore o con «Concludi». Da quel momento 11 su 11 non è più possibile.

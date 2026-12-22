@@ -77,5 +77,10 @@ import Observation
         notify((saved.current, dates().filter { $0 > saved.lastWin }.min() ?? ChallengeFiles.day(after: saved.lastWin)))
     }
 
+    /// At zero today's challenge may be already lost, so nothing is said of it.
+    var spokenLabel: String {
+        "Streak: \(Self.daysLabel(current))" + (wonToday ? ", sfida di oggi vinta" : current > 0 ? ", sfida di oggi da vincere" : "")
+    }
+
     static func daysLabel(_ count: Int) -> String { count == 1 ? "1 giorno" : "\(count) giorni" }
 }

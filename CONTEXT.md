@@ -33,3 +33,7 @@ Un titolare identificato con un tentativo corretto sulla sua maglia.
 
 **Titolare rivelato**:
 Un titolare di cui il gioco mostra il nome al sesto errore o alla conclusione anticipata della sfida.
+
+**Streak**:
+Il numero di sfide del giorno vinte di fila con undici titolari indovinati su undici, ciascuna entro la mezzanotte italiana del suo giorno. Esiste solo nell'app.
+_Avoid_: Serie, che si confonde con la Serie A.

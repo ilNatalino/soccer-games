@@ -58,8 +58,10 @@ struct RootView: View {
                 }
                 // Only the icon: iOS 26 puts a glass capsule behind bar buttons.
                 if #available(iOS 26, *) {
+                    ToolbarItem(placement: .topBarLeading) { StreakBadge() }.sharedBackgroundVisibility(.hidden)
                     ToolbarItem(placement: .topBarTrailing) { soundButton }.sharedBackgroundVisibility(.hidden)
                 } else {
+                    ToolbarItem(placement: .topBarLeading) { StreakBadge() }
                     ToolbarItem(placement: .topBarTrailing) { soundButton }
                 }
             }
@@ -79,6 +81,8 @@ struct RootView: View {
             index = await ChallengeFiles.sync()
             synced = true
             challenge = ChallengeFiles.saved(date)
+            // The files of the days away may have just arrived.
+            Streak.shared.refresh()
         }
         .onChange(of: selected) { challenge = ChallengeFiles.saved(date) }
         // While the app stays open, «Oggi» moves on at Rome's midnight.
@@ -101,6 +105,7 @@ struct RootView: View {
 
     private func refreshToday() {
         today = ChallengeFiles.today()
+        Streak.shared.refresh()
         if let selected, !ChallengeFiles.days().contains(selected) { self.selected = nil }
         challenge = ChallengeFiles.saved(date)
     }
@@ -110,6 +115,26 @@ struct RootView: View {
         if let index, index.schemaVersion > ChallengeFiles.supportedSchema { return "Aggiorna l'app per giocare le nuove sfide" }
         if index == nil || index?.dates.contains(date) == true { return "Serve la connessione a Internet per scaricarla." }
         return nil
+    }
+}
+
+/// The days won in a row; the flame fills once today's challenge is won.
+private struct StreakBadge: View {
+    private let streak = Streak.shared
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: streak.wonToday ? "flame.fill" : "flame")
+                .foregroundStyle(streak.wonToday ? Color(hex: "#ffb02e") : .white)
+            Text("\(streak.current)")
+                .font(.headline)
+                .monospacedDigit()
+                .foregroundStyle(.white)
+        }
+        .fixedSize()
+        .frame(minHeight: 44)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(streak.spokenLabel)
     }
 }
 

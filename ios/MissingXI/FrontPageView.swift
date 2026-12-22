@@ -52,6 +52,14 @@ struct FrontPageView: View {
                 .textCase(.uppercase)
                 .foregroundStyle(Color(hex: "#5a4045"))
                 .padding(.top, 8)
+            // A past challenge neither adds to the streak nor breaks it.
+            if state.challenge.date == ChallengeFiles.today() {
+                Text("Streak \(Streak.daysLabel(Streak.shared.current)) · Record \(Streak.shared.record)")
+                    .font(.system(size: 11, weight: .bold))
+                    .tracking(1.3)
+                    .textCase(.uppercase)
+                    .padding(.top, 4)
+            }
             Text("«\(page.quote)»")
                 .font(.custom("Bodoni 72", size: 22, relativeTo: .title3).italic())
                 .padding(.top, 10)

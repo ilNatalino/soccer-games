@@ -28,10 +28,12 @@ private final class Fixtures {}
         win(streak(), "2026-11-22", "2026-11-23")
         let reopened = streak()
         #expect(reopened.current == 2 && reopened.record == 2 && reopened.wonToday)
+        #expect(reopened.spokenLabel == "Streak: 2 giorni, sfida di oggi vinta")
 
         world.today = "2026-11-24"
         reopened.refresh()
         #expect(reopened.current == 2 && !reopened.wonToday)
+        #expect(reopened.spokenLabel == "Streak: 2 giorni, sfida di oggi da vincere")
     }
 
     @Test func aSkippedDayBreaksItButKeepsTheRecord() {
@@ -80,6 +82,7 @@ private final class Fixtures {}
         streak.lost("2026-11-24")
         streak.refresh()
         #expect(streak.current == 0 && streak.record == 2 && !streak.wonToday)
+        #expect(streak.spokenLabel == "Streak: 0 giorni")
         win(streak, "2026-11-25")
         #expect(streak.current == 1)
     }
