@@ -10,7 +10,7 @@ async function openDemo(page: Page) {
 test('il derby mostra il riepilogo prima di Inizia e fa apparire il campo all’avvio', async ({ page, isMobile }) => {
   if (isMobile) await page.setViewportSize({ width: 320, height: 640 })
   await page.goto(demoUrl)
-  const title = page.getByRole('heading', { name: 'Milan 0–4 Inter', exact: true })
+  const title = page.getByRole('heading', { name: 'Milan 0-4 Inter', exact: true })
   const date = page.getByText('29 agosto 2009', { exact: true })
   const team = page.getByRole('heading', { name: 'Inter', exact: true })
   const formation = page.getByText('4-3-1-2', { exact: true })

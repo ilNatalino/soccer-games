@@ -60,7 +60,11 @@ export function orderStarters(starters: StrikerMatch['lineups'][number]['startin
 export const strikerMatches = Object.values(import.meta.glob<{ data: StrikerMatch }>('./strikerapi/*.json', {
   eager: true,
   import: 'default',
-})).map(({ data }) => data)
+})).map(({ data }) => {
+  // StrikerAPI uses the official name, the game the everyday one.
+  for (const team of [data.game.home, data.game.away]) team.name = team.name.replace('Internazionale', 'Inter')
+  return data
+})
 
 interface ShirtPalette {
   color: string

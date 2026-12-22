@@ -292,7 +292,7 @@ function finishEarly() {
   <section class="match" aria-labelledby="match-title">
     <p class="eyebrow">{{ isDemo ? 'Serie A · Il derby di Milano' : 'Serie A' }}</p>
     <div class="match-heading">
-      <h1 id="match-title">{{ game.home.name }} <strong>{{ game.home.score }}–{{ game.away.score }}</strong> {{ game.away.name }}</h1>
+      <h1 id="match-title">{{ game.home.name }} <strong>{{ game.home.score }}-{{ game.away.score }}</strong> {{ game.away.name }}</h1>
       <time :datetime="game.date">{{ dateLabel }}</time>
     </div>
     <p v-if="isDemo">Una notte da ricordare. Ma ricordi chi era in campo?</p>

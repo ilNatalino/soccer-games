@@ -11,7 +11,7 @@ struct ChallengeTests {
         let url = try #require(Bundle(for: Fixtures.self).url(forResource: "2026-11-22", withExtension: "json"))
         let challenge: Challenge = try ChallengeFiles.decode(Data(contentsOf: url))
 
-        #expect(challenge.quizTeam.name == "Internazionale")
+        #expect(challenge.quizTeam.name == "Inter")
         #expect(challenge.home.score == 0 && challenge.away.score == 4)
         #expect(challenge.matchDateLabel == "29 agosto 2009")
         #expect(challenge.shirt?.pattern == "stripes")
@@ -102,7 +102,7 @@ struct CalendarAndOfflineTests {
             }
         }
         #expect(index?.dates.count == 3)
-        #expect(ChallengeFiles.saved("2026-11-22", in: folder)?.quizTeam.name == "Internazionale")
+        #expect(ChallengeFiles.saved("2026-11-22", in: folder)?.quizTeam.name == "Inter")
         #expect(ChallengeFiles.saved("2026-11-25", in: folder) != nil)
         #expect(ChallengeFiles.saved("2026-11-10", in: folder) == nil)
 

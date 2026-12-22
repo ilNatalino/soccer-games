@@ -80,7 +80,7 @@ test('sceglie il giorno prima di iniziare e ritrova i tentativi tornando alla sf
   await expect(activeDate).toHaveText('Oggi')
   await expect(activeDate).toHaveAttribute('datetime', '2026-11-22')
   await expect(calendar.locator('time').last()).toHaveAttribute('datetime', '2026-11-15')
-  await expect(page.getByRole('heading', { name: 'Milan 0–4 Inter' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Milan 0-4 Inter' })).toBeVisible()
   await expect(match.locator('time')).toHaveAttribute('datetime', '2009-08-29')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
@@ -90,7 +90,7 @@ test('sceglie il giorno prima di iniziare e ritrova i tentativi tornando alla sf
   if (isMobile) await yesterday.tap()
   else await yesterday.click()
   await expect(activeDate).toHaveAttribute('datetime', '2026-11-21')
-  await expect(page.getByRole('heading', { name: 'Roma 0–4 Inter' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Roma 0-4 Inter' })).toBeVisible()
   await expect(field).toHaveCount(0)
   const calendarPosition = await calendar.boundingBox()
   const matchPosition = await match.boundingBox()
@@ -120,7 +120,7 @@ test('sceglie il giorno prima di iniziare e ritrova i tentativi tornando alla sf
 
   await yesterday.click()
   await expect(activeDate).toHaveAttribute('datetime', '2026-11-21')
-  await expect(page.getByRole('heading', { name: 'Roma 0–4 Inter' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Roma 0-4 Inter' })).toBeVisible()
 
   await today.click()
   await page.reload()
@@ -171,7 +171,7 @@ test('mostra le date senza sfida e limita i link diretti agli otto giorni', asyn
 
   for (const date of ['2026-11-14', '2026-11-23']) {
     await page.goto(`/?giorno=${date}`)
-    await expect(page.getByRole('heading', { name: 'Milan 0–4 Inter' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Milan 0-4 Inter' })).toBeVisible()
     await expect(page.locator('[aria-current="page"] time')).toHaveAttribute('datetime', '2026-11-22')
     await expect(page.getByRole('button', { name: 'Inizia', exact: true })).toBeVisible()
   }
@@ -185,7 +185,7 @@ test('cambia sfida a mezzanotte italiana anche nel giorno del cambio d’ora', a
   const activeDate = page.locator('[aria-current="page"] time')
   const start = page.getByRole('button', { name: 'Inizia', exact: true })
   await expect(activeDate).toHaveAttribute('datetime', '2026-10-25')
-  await expect(page.getByRole('heading', { name: 'Milan 0–4 Inter' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Milan 0-4 Inter' })).toBeVisible()
   await start.press('Enter')
 
   await page.clock.fastForward(25 * 60 * 60 * 1000 - 1)
@@ -193,6 +193,6 @@ test('cambia sfida a mezzanotte italiana anche nel giorno del cambio d’ora', a
   await page.clock.runFor(1)
   await expect(start).toBeVisible()
   await expect(activeDate).toHaveAttribute('datetime', '2026-10-26')
-  await expect(page.getByRole('heading', { name: 'Roma 0–4 Inter' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Roma 0-4 Inter' })).toBeVisible()
   await expect(page.locator('.pitch')).toHaveCount(0)
 })

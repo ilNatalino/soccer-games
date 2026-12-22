@@ -28,7 +28,7 @@ struct ChallengeView: View {
                         Text(challenge.home.name)
                             .frame(maxWidth: .infinity, alignment: .trailing)
                             .multilineTextAlignment(.trailing)
-                        Text("\(challenge.home.score)–\(challenge.away.score)")
+                        Text("\(challenge.home.score)-\(challenge.away.score)")
                             .monospacedDigit()
                             .padding(.horizontal, 6)
                             .foregroundStyle(.white)

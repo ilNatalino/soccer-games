@@ -22,7 +22,7 @@ test('la build pubblica l’indice e la sfida di ogni data già pronta per l’a
     game_id: '278524',
     match_date: '2009-08-29',
     home: { name: 'AC Milan', score: 0 },
-    away: { team_id: '110', name: 'Internazionale', score: 4 },
+    away: { team_id: '110', name: 'Inter', score: 4 },
     quiz_side: 'away',
     formation: '4-1-2-1-2',
     shirt: { color: '#00239C', pattern: 'stripes' },
