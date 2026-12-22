@@ -113,7 +113,13 @@ struct GuessView: View {
 
     private func send(_ player: Challenge.Player) {
         guard state.canSubmit(player) else { return }
-        Task { await state.submit(player, animated: !reduceMotion) }
+        let right = state.draft(of: player) == state.answer(player)
+        Task {
+            // Only a right name unlocks trophies; they show once its letters have turned.
+            let before = right ? Trophies.current : nil
+            await state.submit(player, animated: !reduceMotion)
+            if let before { TrophyPopup.shared.show(Trophies.current.new(since: before)) }
+        }
     }
 }
 

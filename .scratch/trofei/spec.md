@@ -74,14 +74,20 @@ Il contorno dice il livello:
 - Sotto ogni gagliardetto: il nome e «47 di 50», oppure «52, completo» all'ultimo livello.
 - I gagliardetti sono disegnati nel codice, come le maglie.
 
+### Il pop-up
+
+Appena un nome giusto sblocca un trofeo, il gagliardetto esce dall'alto dello schermo come i trofei delle console:
+
+- arriva quando le lettere hanno finito di girare, così non anticipa l'esito, e sta sopra anche al pannello del tentativo;
+- un cerchio con il gagliardetto che oscilla si allarga in «Nuovo gagliardetto» e «Portieri, argento», resta circa tre secondi e si richiude;
+- più trofei insieme escono uno dopo l'altro;
+- non ferma il gioco: i tocchi passano sotto;
+- i trofei già vinti prima dell'aggiornamento non vengono annunciati;
+- con «Riduci movimento» sfuma soltanto; VoiceOver legge «Nuovo gagliardetto: Portieri, argento».
+
 ### La prima pagina
 
-A sfida conclusa, sotto la riga del risultato:
-
-- «Nuovo gagliardetto: Portieri, argento», uno per riga, solo nel momento in cui la sfida si conclude. Sono i trofei che ci sono con quella sfida e non ci sarebbero senza.
-- «Ci sei quasi: AS Roma, ne mancano 3».
-
-Toccando una di queste righe si apre la bacheca.
+I trofei vinti non compaiono nel giornale. A sfida conclusa, sotto la riga del risultato, resta solo «Ci sei quasi: AS Roma, ne mancano 3», che apre la bacheca.
 
 ### Come si sceglie «Ci sei quasi»
 
@@ -102,7 +108,7 @@ Toccando una di queste righe si apre la bacheca.
 
 ## Cosa si tocca
 
-- App: un calcolo nuovo che legge i file delle sfide e i tentativi salvati, la schermata della bacheca, `StreakBadge` in `RootView`, `FrontPageView`.
+- App: un calcolo nuovo che legge i file delle sfide e i tentativi salvati, la schermata della bacheca, il pop-up, `GuessView`, `StreakBadge` in `RootView`, `FrontPageView`.
 - `public/supporto.html`: come funzionano i trofei.
 - `public/privacy.html`: nessun dato nuovo viene salvato; va solo riletta.
 - `CONTEXT.md`: le voci «Trofeo» e «Bacheca».
@@ -124,6 +130,6 @@ Con test automatici:
 - Giramondo richiede due club diversi, Fedelissimo tre sfide;
 - due file con lo stesso `team_id` e nomi diversi danno un solo club;
 - «Ci sei quasi» sceglie il trofeo più vicino e mai il record di streak;
-- i gagliardetti nuovi sono solo quelli dovuti alla sfida appena conclusa.
+- ogni nome sblocca solo i suoi trofei, un nome sbagliato nessuno, e un record di streak eguagliato non si annuncia.
 
-Nel simulatore: la bacheca vuota, a metà e piena, l'apertura dalla fiamma, le righe nella prima pagina, il testo grande e VoiceOver.
+Nel simulatore: la bacheca vuota, a metà e piena, l'apertura dalla fiamma, il pop-up sopra il pannello e i tocchi sotto, la riga nella prima pagina, il testo grande e VoiceOver.

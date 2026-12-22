@@ -16,11 +16,8 @@ import Observation
     private(set) var revealing: String?
     /// How many times each shirt was celebrated; a changing count triggers the accent.
     private(set) var celebrations: [String: Int] = [:]
-    /// The challenge ended while on screen: false when a concluded one is reopened.
-    private(set) var justConcluded = false
-    var justWon: Bool { justConcluded && guessedCount == players.count }
-    /// The streak's record before the last send: a trophy for it is new only if this challenge raised it.
-    private(set) var recordBefore = 0
+    /// The last shirt has just closed with all eleven guessed: false when a won challenge is reopened.
+    private(set) var justWon = false
     /// Sounds follow only what was just played: restoring a save plays nothing.
     @ObservationIgnored private let play: (Cue) -> Void
 
@@ -100,13 +97,11 @@ import Observation
         save()
         settleStreak()
         streak.refresh()
-        justConcluded = true
         play(.whistle(perfect: false))
     }
 
     /// Saved with the send, so a win sent before midnight counts; `streak.refresh` shows it after the flips.
     private func settleStreak() {
-        recordBefore = streak.record
         if guessedCount == players.count {
             streak.won(challenge.date)
         } else if players.contains(where: { outcome(of: $0) == .revealed }) {
@@ -185,7 +180,7 @@ import Observation
         if outcome == .guessed { celebrations[player.id, default: 0] += 1 }
         // On the last shirt the whistle, and the roar with 11 out of 11, replace the shirt's own chant.
         if finished {
-            justConcluded = true
+            justWon = guessedCount == players.count
             play(.whistle(perfect: justWon))
         } else if outcome == .guessed {
             play(.cheer)

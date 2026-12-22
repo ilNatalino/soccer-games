@@ -170,36 +170,49 @@ import Testing
         #expect(trophies(played, record: 99).nearest?.name == "Portieri")
     }
 
-    // The front page of a challenge just concluded
+    // The pop-up
 
-    @Test func onlyTheConcludedChallengesTrophiesAreNew() async {
-        let before = challenge("2026-12-01"), today = challenge("2026-12-22")
-        await play(before, ["p1": 1, "p2": 6])
-        let state = await play(today, all(2))
-        #expect(state.justConcluded)
-        let page = Trophies.concluded(state, among: [before, today], record: 0, defaults: defaults)
-        #expect(page.new == ["Titolari indovinati, bronzo", "11 su 11, bronzo", "Juventus, bronzo", "Occhio di falco"])
-        #expect(page.nearest != nil)
-
-        let reopened = Trophies.concluded(game(today), among: [before, today], record: 0, defaults: defaults)
-        #expect(reopened.new == [] && reopened.nearest?.id == page.nearest?.id)
+    /// The names unlocked by each guess of `challenge`, in order, counting the way the panel does.
+    private func unlocked(_ challenge: Challenge, _ tries: [String: Int], among others: [Challenge] = [], _ streak: Streak? = nil) async -> [[String]] {
+        let game = game(challenge, streak)
+        func now() -> Trophies { Trophies(others + [challenge], record: streak?.record ?? 0, defaults: defaults) }
+        var all: [[String]] = []
+        for player in game.players {
+            for attempt in 1...6 where attempt <= tries[player.id] ?? 0 {
+                let before = now()
+                game.edit(player, to: attempt == tries[player.id] ? game.answer(player) : String(repeating: "Q", count: game.answer(player).count))
+                await game.submit(player, animated: false)
+                all.append(now().new(since: before).map(\.name))
+            }
+        }
+        return all
     }
 
-    @Test func concludingEarlyShowsThemToo() async {
-        let today = challenge("2026-12-22")
-        let state = await play(today, ["p1": 1])
-        #expect(!state.justConcluded)
-        state.concludeEarly()
-        #expect(Trophies.concluded(state, among: [today], record: 0, defaults: defaults).new == ["Al primo colpo, bronzo", "Saracinesca"])
+    @Test func eachTrophyIsUnlockedByItsOwnGuess() async {
+        let names = await unlocked(challenge("2026-12-22"), all(1))
+        #expect(names == [
+            ["Al primo colpo, bronzo", "Saracinesca"], [], [], [], ["Manita"], [], [], [], [],
+            ["Al primo colpo, argento", "Juventus, bronzo"], ["Titolari indovinati, bronzo", "11 su 11, bronzo", "Occhio di falco"],
+        ])
+    }
+
+    @Test func aWrongGuessUnlocksNothingAndTheSixthTryDoes() async {
+        #expect(await unlocked(challenge("2026-12-22"), ["p2": 6]) == [[], [], [], [], [], ["Zona Cesarini"]])
+    }
+
+    /// Those won before the update are already on the wall.
+    @Test func theOldTrophiesAreNotAnnouncedAgain() async {
+        let old = challenge("2026-12-01")
+        await play(old, ["p1": 1])
+        #expect(await unlocked(challenge("2026-12-22"), ["p1": 1], among: [old]) == [[]])
     }
 
     @Test func aRecordRaisedIsNewAndARecordEqualledIsNot() async {
-        var day = "2026-12-01"
+        var day = ""
         let streak = Streak(defaults: defaults, today: { day }, dates: { [] }, notify: { _ in })
         func win(_ date: String) async -> [String] {
             day = date
-            let played = challenge(date), state = await play(played, all(4), streak)
-            return Trophies.concluded(state, among: [played], record: streak.record, defaults: defaults).new.filter { $0.hasPrefix("Record") }
+            return await unlocked(challenge(date), all(4), streak).flatMap { $0 }.filter { $0.hasPrefix("Record") }
         }
         #expect(await win("2026-12-01") == [])
         #expect(await win("2026-12-02") == [])

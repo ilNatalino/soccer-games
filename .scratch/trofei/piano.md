@@ -58,6 +58,16 @@
 
 **File:** `public/supporto.html`, `CONTEXT.md`; `public/privacy.html` solo da rileggere
 
+## Task 5 — Pop-up in tempo reale
+
+Richiesto dopo la prima prova: sostituisce le righe «Nuovo gagliardetto» del Task 3 e toglie `Trophies.concluded`, `justConcluded` e `recordBefore` del Task 1.
+
+**File:** `MissingXI/TrophyPopup.swift` (nuovo), `MissingXI/GuessView.swift`, `MissingXI/Trophies.swift`, `MissingXI/FrontPageView.swift`
+
+- [x] Test nome per nome: cosa sblocca ogni tentativo, niente per i trofei vecchi e per il record eguagliato.
+- [x] `GuessView` conta i trofei prima e dopo un nome giusto; `TrophyPopup` li mostra in una finestra sopra il pannello.
+- [x] Simulatore: due trofei in fila, pannello aperto, tocchi sotto il pop-up, «Riduci movimento», testo grande.
+
 ## Chiusura
 
 - [x] Tutti i test dell'app, build del sito, confronto della bacheca con l'immagine 8A.

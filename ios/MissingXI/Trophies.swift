@@ -25,6 +25,19 @@ struct Trophies {
         let won: Bool
     }
 
+    /// A trophy just unlocked: «Portieri, argento» or «Saracinesca».
+    enum Won: Identifiable {
+        case level(Levelled), feat(Feat)
+
+        var name: String {
+            switch self {
+            case .level(let trophy): "\(trophy.name), \(Trophies.levels[trophy.level])"
+            case .feat(let feat): feat.name
+            }
+        }
+        var id: String { name }
+    }
+
     static let levels = ["da sbloccare", "bronzo", "argento", "oro", "tricolore"]
     private static let streakID = "streak"
 
@@ -99,6 +112,9 @@ struct Trophies {
     // shortcut: reads every file each time, about 0.2 s for a thousand challenges; keep the counts of the old ones if that grows.
     static func saved() -> [Challenge] { ChallengeFiles.savedDates().compactMap { ChallengeFiles.saved($0) } }
 
+    /// As they stand on this phone now.
+    static var current: Trophies { Trophies(saved(), record: Streak.shared.record) }
+
     /// «Ci sei quasi»: never the streak, whose missing days would have to come in a row from zero.
     var nearest: Levelled? { Self.nearest(of: (goals + clubs).filter { $0.id != Self.streakID }) }
 
@@ -109,18 +125,10 @@ struct Trophies {
             .max { ($0.share, $1.missing) < ($1.share, $0.missing) }?.trophy
     }
 
-    /// The levels and feats that `before` did not have: «Portieri, argento», «Saracinesca».
-    func new(since before: Trophies) -> [String] {
+    /// The levels and feats that `before` did not have.
+    func new(since before: Trophies) -> [Won] {
         let old = Dictionary(uniqueKeysWithValues: (before.goals + before.clubs).map { ($0.id, $0.level) })
-        return (goals + clubs).filter { $0.level > old[$0.id] ?? 0 }.map { "\($0.name), \(Self.levels[$0.level])" }
-            + zip(feats, before.feats).filter { $0.won && !$1.won }.map(\.0.name)
-    }
-
-    /// What the front page says: the trophies owed to the challenge just concluded, none when it is reopened, and the nearest one.
-    static func concluded(_ state: GameState, among challenges: [Challenge] = saved(), record: Int = Streak.shared.record, defaults: UserDefaults = .standard) -> (new: [String], nearest: Levelled?) {
-        let trophies = Trophies(challenges, record: record, defaults: defaults)
-        guard state.justConcluded else { return ([], trophies.nearest) }
-        let before = Trophies(challenges.filter { $0.date != state.challenge.date }, record: state.recordBefore, defaults: defaults)
-        return (trophies.new(since: before), trophies.nearest)
+        return (goals + clubs).filter { $0.level > old[$0.id] ?? 0 }.map(Won.level)
+            + zip(feats, before.feats).filter { $0.won && !$1.won }.map { .feat($0.0) }
     }
 }

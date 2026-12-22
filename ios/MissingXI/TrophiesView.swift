@@ -11,16 +11,6 @@ struct TrophiesView: View {
 
     private static let muted = Color(hex: "#bfe0da")
     private static let nextFringe = ["e arriva la frangia di bronzo", "e la frangia diventa d’argento", "e la frangia diventa d’oro", "e la frangia diventa tricolore"]
-    private static let goalLooks: [String: (mark: PennantView.Mark, colour: String)] = [
-        "starters": (.symbol("tshirt.fill"), "#8c1d2c"), "first": (.symbol("smallcircle.filled.circle"), "#1b3f8f"),
-        "perfect": (.text("XI"), "#1d6b46"), "streak": (.symbol("flame.fill"), "#a34a12"),
-        "goalkeepers": (.symbol("rectangle.split.3x3"), "#5a2a7a"), "defenders": (.symbol("shield.fill"), "#1b3f8f"),
-        "midfielders": (.symbol("circle.and.line.horizontal"), "#1d6b46"), "forwards": (.symbol("soccerball"), "#8c1d2c"),
-    ]
-    private static let featMarks: [String: PennantView.Mark] = [
-        "giramondo": .symbol("globe"), "saracinesca": .symbol("door.garage.closed"), "cesarini": .symbol("stopwatch"),
-        "manita": .text("5"), "fedelissimo": .symbol("heart.fill"), "falco": .symbol("eye"),
-    ]
 
     var body: some View {
         ScrollView {
@@ -52,7 +42,7 @@ struct TrophiesView: View {
                         grid(wide) {
                             ForEach(trophies.feats) { feat in
                                 caption(feat.name, feat.won ? "Vinto" : feat.how) {
-                                    PennantView(field: .feat, level: feat.won ? 1 : 0, mark: Self.featMarks[feat.id]).frame(width: 112)
+                                    PennantView(feat).frame(width: 112)
                                 }
                                 .accessibilityLabel(feat.won ? "\(feat.name), vinto" : "\(feat.name), da sbloccare, \(feat.how)")
                             }
@@ -65,7 +55,7 @@ struct TrophiesView: View {
         }
         .foregroundStyle(.white)
         .background(Color(hex: "#10403d"))
-        .onAppear { trophies = Trophies(Trophies.saved(), record: Streak.shared.record) }
+        .onAppear { trophies = Trophies.current }
         .navigationTitle("Trofei")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -84,7 +74,7 @@ struct TrophiesView: View {
     private func almost(_ trophy: Trophies.Levelled) -> some View {
         let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(spacing: 14))
         return layout {
-            pennant(trophy).frame(width: 96)
+            PennantView(trophy).frame(width: 96)
             VStack(alignment: .leading, spacing: 5) {
                 Text("\(trophy.name): \(trophy.missing ?? "")").font(.title3.weight(.heavy))
                 Text(Self.nextFringe[trophy.level]).font(.callout).foregroundStyle(Color(hex: "#ffe08a"))
@@ -105,13 +95,8 @@ struct TrophiesView: View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: min(minimum, 300)), spacing: 4, alignment: .top)], spacing: 20, content: content)
     }
 
-    private func pennant(_ trophy: Trophies.Levelled) -> PennantView {
-        let look = Self.goalLooks[trophy.id]
-        return PennantView(field: look.map { .plain($0.colour) } ?? .club(trophy.shirt), level: trophy.level, stars: trophy.thresholds.count, mark: look?.mark, number: trophy.count)
-    }
-
     private func cell(_ trophy: Trophies.Levelled, width: Double) -> some View {
-        caption(trophy.name, trophy.progress) { pennant(trophy).frame(width: width) }
+        caption(trophy.name, trophy.progress) { PennantView(trophy).frame(width: width) }
             .accessibilityLabel("\(trophy.name), \(trophy.level == 0 ? "" : "livello ")\(Trophies.levels[trophy.level]), \(trophy.progress)")
     }
 
@@ -254,6 +239,33 @@ struct PennantView: View {
         case 3: return shine([("#ffe59a", 0), ("#e0ae35", 0.45), ("#ffe59a", 0.7), ("#a5740f", 1)])
         default:
             return shine([("#1c9a58", 0), ("#1c9a58", 0.35), ("#ffffff", 0.35), ("#ffffff", 0.65), ("#d92f3b", 0.65), ("#d92f3b", 1)], CGPoint(x: -6, y: 0), CGPoint(x: 106, y: 0))
+        }
+    }
+}
+
+extension PennantView {
+    private static let goalLooks: [String: (mark: Mark, colour: String)] = [
+        "starters": (.symbol("tshirt.fill"), "#8c1d2c"), "first": (.symbol("smallcircle.filled.circle"), "#1b3f8f"),
+        "perfect": (.text("XI"), "#1d6b46"), "streak": (.symbol("flame.fill"), "#a34a12"),
+        "goalkeepers": (.symbol("rectangle.split.3x3"), "#5a2a7a"), "defenders": (.symbol("shield.fill"), "#1b3f8f"),
+        "midfielders": (.symbol("circle.and.line.horizontal"), "#1d6b46"), "forwards": (.symbol("soccerball"), "#8c1d2c"),
+    ]
+    private static let featMarks: [String: Mark] = [
+        "giramondo": .symbol("globe"), "saracinesca": .symbol("door.garage.closed"), "cesarini": .symbol("stopwatch"),
+        "manita": .text("5"), "fedelissimo": .symbol("heart.fill"), "falco": .symbol("eye"),
+    ]
+
+    init(_ trophy: Trophies.Levelled) {
+        let look = Self.goalLooks[trophy.id]
+        self.init(field: look.map { .plain($0.colour) } ?? .club(trophy.shirt), level: trophy.level, stars: trophy.thresholds.count, mark: look?.mark, number: trophy.count)
+    }
+
+    init(_ feat: Trophies.Feat) { self.init(field: .feat, level: feat.won ? 1 : 0, mark: Self.featMarks[feat.id]) }
+
+    init(_ won: Trophies.Won) {
+        switch won {
+        case .level(let trophy): self.init(trophy)
+        case .feat(let feat): self.init(feat)
         }
     }
 }

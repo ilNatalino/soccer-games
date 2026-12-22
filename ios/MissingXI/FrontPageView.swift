@@ -4,8 +4,8 @@ import SwiftUI
 struct FrontPageView: View {
     let state: GameState
     @State private var landed: Bool
-    /// The trophies just won and the nearest one.
-    @State private var news: [String] = []
+    /// «Ci sei quasi»: the trophy nearest to its next level.
+    @State private var nearest: Trophies.Levelled?
 
     private static let ink = Color(hex: "#1a1a1a")
     private static let rule = Color(hex: "#e5b3c0")
@@ -62,13 +62,10 @@ struct FrontPageView: View {
                     .textCase(.uppercase)
                     .padding(.top, 4)
             }
-            if !news.isEmpty {
+            if let nearest, let missing = nearest.missing {
                 NavigationLink { TrophiesView() } label: {
                     HStack(spacing: 8) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            ForEach(news, id: \.self) { Text($0) }
-                        }
-                        .multilineTextAlignment(.leading)
+                        Text("Ci sei quasi: \(nearest.name), \(missing)").multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right").font(.caption.bold()).accessibilityHidden(true)
                     }
@@ -120,9 +117,7 @@ struct FrontPageView: View {
         .rotationEffect(.degrees(landed ? 0 : -2.5))
         .offset(y: landed ? 0 : 18)
         .onAppear {
-            let trophies = Trophies.concluded(state)
-            news = trophies.new.map { "Nuovo gagliardetto: \($0)" }
-            if let nearest = trophies.nearest, let missing = nearest.missing { news.append("Ci sei quasi: \(nearest.name), \(missing)") }
+            nearest = Trophies.current.nearest
             guard !landed else { return }
             withAnimation(.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.65).delay(0.45)) { landed = true }
         }
