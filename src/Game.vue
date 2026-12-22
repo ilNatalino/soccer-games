@@ -100,6 +100,13 @@ const canSubmit = computed(() => {
 const feedbackLabels = { correct: 'posizione corretta', present: 'presente altrove', absent: 'assente' }
 const feedbackSymbols = { correct: '✓', present: '↔', absent: '×' }
 
+// A name's width in em on the pitch, so the CSS can shrink it to its card.
+const ruler = document.createElement('canvas').getContext('2d')!
+ruler.font = `700 10px ${getComputedStyle(document.documentElement).fontFamily}`
+function nameWidth(name: string) {
+  return ruler.measureText(name).width / 10
+}
+
 function attemptLabel(count: number) {
   return `${count} ${count === 1 ? 'tentativo' : 'tentativi'}`
 }
@@ -337,7 +344,7 @@ function finishEarly() {
               <span v-if="shirt.player.goals > 0" class="scorer-icon" role="img" aria-label="Marcatore" :aria-hidden="!finished">⚽</span>
             </span>
             <span class="player-caption">
-              <span>{{ shirt.visibleOutcome ? shirt.name : '· · ·' }}</span>
+              <span class="player-name" :style="{ '--name-width': nameWidth(shirt.name) }">{{ shirt.visibleOutcome ? shirt.name : '· · ·' }}</span>
               <span v-if="shirt.visibleOutcome" class="player-attempts" :title="attemptLabel(shirt.attempts.length)" aria-hidden="true">{{ shirt.attempts.length }}</span>
               <span v-if="finished" class="visually-hidden">{{ attemptLabel(shirt.attempts.length) }}</span>
             </span>

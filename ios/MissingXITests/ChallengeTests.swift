@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 import Testing
 @testable import MissingXI
 
@@ -445,5 +445,18 @@ struct WordleTests {
         #expect(Sounds.clip("fischio").count > Int(0.5 * Sounds.rate))
         // A ding (0.25 s) on the second tile, 75 ms in, outlasts every flip.
         #expect(Sounds.flips([.absent, .correct, .absent], stagger: 75).count == Int(0.075 * Sounds.rate) + Int(0.25 * Sounds.rate))
+    }
+}
+
+@MainActor struct PitchTests {
+    @Test func aLongNameDoesNotGrowTheShirtsCard() {
+        func size(_ outcome: String?) -> CGSize {
+            let player = Challenge.Player(playerId: "1", jersey: "77", name: "Kvaratskhelia", grid: "KVARATSKHELIA", goals: 0)
+            let card = PlayerView(player: player, role: "attaccante", shirt: nil, outcome: outcome, guessed: outcome != nil, attempts: 1)
+            return UIHostingController(rootView: card).sizeThatFits(in: CGSize(width: 370, height: 600))
+        }
+        #expect(size(nil).width == 68)
+        #expect(size("Rui") == size(nil))
+        #expect(size("Kvaratskhelia") == size(nil))
     }
 }

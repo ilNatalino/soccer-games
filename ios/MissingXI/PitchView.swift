@@ -114,14 +114,21 @@ struct PlayerView: View {
                             .alignmentGuide(.trailing) { $0[.leading] + 8 }
                     }
                 }
-            Text(outcome ?? "· · ·")
-                .font(.subheadline.weight(outcome == nil ? .regular : .bold))
-            if outcome != nil { Text("\(attempts)").font(.caption).monospacedDigit().foregroundStyle(.white.opacity(0.8)) }
+            // The blanks hold the height of both lines: a shrunk name or a shirt still to guess leaves the card the same size.
+            ZStack {
+                Text(" ")
+                Text(outcome ?? "· · ·")
+                    .fontWeight(outcome == nil ? .regular : .bold)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.1)
+            }
+            .font(.subheadline)
+            Text(outcome == nil ? " " : "\(attempts)").font(.caption).monospacedDigit().foregroundStyle(.white.opacity(0.8))
         }
         .foregroundStyle(.white)
         .padding(.vertical, 4)
         .padding(.horizontal, 2)
-        .frame(minHeight: 92)
+        .frame(maxWidth: 68)
         .background(selected ? Color(hex: "#10233c").opacity(0.33) : .clear, in: .rect(cornerRadius: 6))
         .overlay { RoundedRectangle(cornerRadius: 6).stroke(selected ? Color(hex: "#c9e1ff") : .clear, lineWidth: 2) }
         // The site's 200 ms accent: the guessed shirt hops 3 pt.

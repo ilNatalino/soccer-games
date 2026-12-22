@@ -321,6 +321,27 @@ async function playShirt(page: Page, number: number, guesses: string[]) {
   }
 }
 
+test('un nome lungo non ingrandisce la maglia: si rimpicciolisce il testo', async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 640 })
+  await openDemo(page)
+  const shirt = page.getByRole('button', { name: /^Maglia 8,/ })
+  const size = async () => {
+    const { width, height } = (await shirt.boundingBox())!
+    return [width, height].map(Math.round)
+  }
+  const before = await size()
+  await playShirt(page, 8, ['THIAGOMOTTA'])
+  await expect(shirt).toHaveAccessibleName('Maglia 8, Thiago Motta, Indovinato')
+  expect(await size()).toEqual(before)
+
+  const card = (await shirt.boundingBox())!
+  const name = (await shirt.getByText('Thiago Motta', { exact: true }).boundingBox())!
+  const attempts = (await shirt.locator('.player-attempts').boundingBox())!
+  expect(name.x).toBeGreaterThanOrEqual(card.x)
+  expect(attempts.x + attempts.width).toBeLessThanOrEqual(card.x + card.width)
+  expect(name.height).toBeLessThan(20)
+})
+
 test('ricaricare ripristina la maglia in corso, gli indizi e gli esiti delle altre maglie', async ({ page }) => {
   await openDemo(page)
   await playShirt(page, 13, ['MAICON'])
