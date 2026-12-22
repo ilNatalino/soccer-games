@@ -15,7 +15,7 @@ Raccogliere quello che serve, dopo la [prima versione](../app-ios/spec.md), per 
   - pulsante 🔊/🔇 che ricorda la scelta.
 
   Su iPhone l'audio rispetta il silenzioso e lascia continuare la musica di altre app. Si riusano i file CC0 di `public/sounds/`. Tac, flip e ding oggi sono sintetizzati in `src/sound.ts`: chi li realizza decide se sintetizzarli anche in Swift o registrarli in file brevi.
-- **Prima pagina e ola** della vittoria, trascritte da `frontPage` e `waving` in `src/Game.vue` (commit `9e633de`):
+- **Prima pagina e ola** della vittoria, trascritte da `frontPage` e `waving` in `src/Game.vue` (commit `9e633de`). Dal 22 dicembre 2026 nell'app al posto della prima pagina c'è il [riepilogo della sfida](../riepilogo/spec.md): titoli, frasi e ola restano questi.
   - A sfida conclusa, al posto dei tentativi compare la prima pagina di un giornale, «Il Corriere dell'XI»:
     - prezzo «€ 1,50» in alto a destra;
     - data della partita storica per esteso, per esempio «sabato 29 agosto 2009». Sugli schermi larghi si aggiunge «Edizione straordinaria»;

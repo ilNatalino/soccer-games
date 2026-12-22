@@ -27,7 +27,7 @@ struct RootView: View {
                 CalendarView(days: ChallengeFiles.days().reversed(), today: today, selected: date) { selected = $0 == today ? nil : $0 }
                 Group {
                     if let challenge {
-                        ChallengeView(challenge: challenge).id(challenge.date)
+                        ChallengeView(challenge: challenge, days: ChallengeFiles.days()).id(challenge.date)
                     } else if !synced {
                         ProgressView()
                     } else {
@@ -58,8 +58,10 @@ struct RootView: View {
                 }
                 // Only the icon: iOS 26 puts a glass capsule behind bar buttons.
                 if #available(iOS 26, *) {
+                    ToolbarItem(placement: .topBarLeading) { trophiesLink }.sharedBackgroundVisibility(.hidden)
                     ToolbarItem(placement: .topBarTrailing) { soundButton }.sharedBackgroundVisibility(.hidden)
                 } else {
+                    ToolbarItem(placement: .topBarLeading) { trophiesLink }
                     ToolbarItem(placement: .topBarTrailing) { soundButton }
                 }
             }
@@ -79,6 +81,8 @@ struct RootView: View {
             index = await ChallengeFiles.sync()
             synced = true
             challenge = ChallengeFiles.saved(date)
+            // The files of the days away may have just arrived.
+            Streak.shared.refresh()
         }
         .onChange(of: selected) { challenge = ChallengeFiles.saved(date) }
         // While the app stays open, «Oggi» moves on at Rome's midnight.
@@ -86,6 +90,11 @@ struct RootView: View {
             try? await Task.sleep(for: .seconds(ChallengeFiles.nextMidnight().timeIntervalSinceNow))
             refreshToday()
         }
+    }
+
+    private var trophiesLink: some View {
+        NavigationLink { TrophiesView() } label: { StreakBadge() }
+            .accessibilityHint("Apre i trofei")
     }
 
     private var soundButton: some View {
@@ -101,6 +110,7 @@ struct RootView: View {
 
     private func refreshToday() {
         today = ChallengeFiles.today()
+        Streak.shared.refresh()
         if let selected, !ChallengeFiles.days().contains(selected) { self.selected = nil }
         challenge = ChallengeFiles.saved(date)
     }
@@ -110,6 +120,27 @@ struct RootView: View {
         if let index, index.schemaVersion > ChallengeFiles.supportedSchema { return "Aggiorna l'app per giocare le nuove sfide" }
         if index == nil || index?.dates.contains(date) == true { return "Serve la connessione a Internet per scaricarla." }
         return nil
+    }
+}
+
+/// The days won in a row; the flame fills once today's challenge is won.
+struct StreakBadge: View {
+    private let streak = Streak.shared
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: streak.wonToday ? "flame.fill" : "flame")
+                .foregroundStyle(streak.wonToday ? Color(hex: "#ffb02e") : .white)
+            Text("\(streak.current)")
+                .font(.headline)
+                .monospacedDigit()
+                .foregroundStyle(.white)
+        }
+        .fixedSize()
+        .frame(minWidth: 44, minHeight: 44)
+        .contentShape(.rect)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(streak.spokenLabel)
     }
 }
 

@@ -188,36 +188,43 @@ struct ShirtView: View {
 
     private var fill: some View {
         Canvas { context, size in
-            func paint(_ hex: String, _ x: Double, _ y: Double, _ width: Double, _ height: Double) {
-                let rect = CGRect(x: x * size.width, y: y * size.height, width: width * size.width, height: height * size.height)
-                context.fill(Path(rect), with: .color(Color(hex: hex)))
-            }
-            if goalkeeper { return paint("#d4a83a", 0, 0, 1, 1) }
-            guard let palette else { return paint("#536176", 0, 0, 1, 1) }
-            paint(palette.color, 0, 0, 1, 1)
-            // Like the site, a pattern needs the accent colour (and bands their two colours) or the shirt stays plain.
-            guard let accent = palette.accentColor else { return }
-            switch palette.pattern {
-            case "stripes":
-                for x in stride(from: 0.0, to: 1, by: 20 / 52) { paint(accent, x, 0, 10 / 52, 1) }
-            case "halves":
-                paint(accent, 0.5, 0, 0.5, 1)
-            case "trim", "sleeves":
-                let width = palette.pattern == "sleeves" ? 0.25 : 0.14
-                paint(accent, 0, 0, width, 1)
-                paint(accent, 1 - width, 0, width, 1)
-            case "cross":
-                paint(accent, 0.42, 0, 0.16, 1)
-                paint(accent, 0, 0.35, 1, 0.16)
-            case "bands":
-                guard let bands = palette.bandColors, bands.count >= 2 else { return }
-                paint(accent, 0, 0.24, 1, 0.07)
-                paint(bands[0], 0, 0.31, 1, 0.07)
-                paint(bands[1], 0, 0.38, 1, 0.07)
-                paint(accent, 0, 0.45, 1, 0.07)
-            default:
-                break
-            }
+            let rect = CGRect(origin: .zero, size: size)
+            if goalkeeper { context.fill(Path(rect), with: .color(Color(hex: "#d4a83a"))) } else { context.paint(palette, in: rect) }
+        }
+    }
+}
+
+extension GraphicsContext {
+    /// The colours and pattern of a club's shirt over `rect`; without a palette, the neutral shirt.
+    func paint(_ shirt: Challenge.Shirt?, in rect: CGRect) {
+        func paint(_ hex: String, _ x: Double, _ y: Double, _ width: Double, _ height: Double) {
+            let part = CGRect(x: rect.minX + x * rect.width, y: rect.minY + y * rect.height, width: width * rect.width, height: height * rect.height)
+            fill(Path(part), with: .color(Color(hex: hex)))
+        }
+        guard let shirt else { return paint("#536176", 0, 0, 1, 1) }
+        paint(shirt.color, 0, 0, 1, 1)
+        // Like the site, a pattern needs the accent colour (and bands their two colours) or the shirt stays plain.
+        guard let accent = shirt.accentColor else { return }
+        switch shirt.pattern {
+        case "stripes":
+            for x in stride(from: 0.0, to: 1, by: 20 / 52) { paint(accent, x, 0, 10 / 52, 1) }
+        case "halves":
+            paint(accent, 0.5, 0, 0.5, 1)
+        case "trim", "sleeves":
+            let width = shirt.pattern == "sleeves" ? 0.25 : 0.14
+            paint(accent, 0, 0, width, 1)
+            paint(accent, 1 - width, 0, width, 1)
+        case "cross":
+            paint(accent, 0.42, 0, 0.16, 1)
+            paint(accent, 0, 0.35, 1, 0.16)
+        case "bands":
+            guard let bands = shirt.bandColors, bands.count >= 2 else { return }
+            paint(accent, 0, 0.24, 1, 0.07)
+            paint(bands[0], 0, 0.31, 1, 0.07)
+            paint(bands[1], 0, 0.38, 1, 0.07)
+            paint(accent, 0, 0.45, 1, 0.07)
+        default:
+            break
         }
     }
 }

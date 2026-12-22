@@ -33,3 +33,22 @@ Un titolare identificato con un tentativo corretto sulla sua maglia.
 
 **Titolare rivelato**:
 Un titolare di cui il gioco mostra il nome al sesto errore o alla conclusione anticipata della sfida.
+
+**Streak**:
+Il numero di sfide del giorno vinte di fila con undici titolari indovinati su undici, ciascuna entro la mezzanotte italiana del suo giorno. Esiste solo nell'app.
+_Avoid_: Serie, che si confonde con la Serie A.
+
+**Trofeo**:
+Un obiettivo raggiunto giocando, mostrato come gagliardetto. È a livelli (bronzo, argento, oro e per alcuni tricolore) oppure unico, e allora si chiama impresa. Conta i titolari indovinati di tutte le sfide giocate sul telefono. Esiste solo nell'app.
+_Avoid_: Achievement, medaglia, coppa.
+
+**Bacheca**:
+La schermata dell'app che raccoglie i trofei.
+
+**Riepilogo**:
+Quello che l'app mostra sotto il campo a sfida conclusa: il gagliardetto della sfida, i numeri e le ultime sette sfide. Sul sito al suo posto c'è la prima pagina di un giornale.
+_Avoid_: Prima pagina, giornale, quando si parla dell'app.
+
+**Gagliardetto della sfida**:
+Il risultato di una sfida conclusa: i colori della maglia, il numero di titolari indovinati e un bordo semplice, di bronzo da 4, d'argento da 8, tricolore con 11. Non è un trofeo e non finisce in bacheca. Esiste solo nell'app.
+_Avoid_: Trofeo.

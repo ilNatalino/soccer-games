@@ -74,7 +74,7 @@ enum ChallengeFiles {
     /// The newest index `schema_version` this app can read; with a higher one the new files are left alone.
     static let supportedSchema = 1
 
-    private static let rome = TimeZone(identifier: "Europe/Rome")!
+    static let rome = TimeZone(identifier: "Europe/Rome")!
     private static let dayStyle = Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day()
 
     /// Where the downloaded files live: Application Support, which iOS does not empty like Caches.
@@ -96,6 +96,15 @@ enum ChallengeFiles {
     /// The saved challenge of `date`, readable with no network.
     static func saved(_ date: String, in folder: URL = folder) -> Challenge? {
         (try? Data(contentsOf: folder.appending(path: "\(date).json"))).flatMap { try? decode($0) }
+    }
+
+    /// The dates of every saved challenge, future ones included.
+    static func savedDates(in folder: URL = folder) -> [String] {
+        ((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []).filter { $0.hasSuffix(".json") }.map { String($0.dropLast(5)) }
+    }
+
+    static func day(after date: String) -> String {
+        (try? Date(date, strategy: dayStyle)).map { dayStyle.format($0.addingTimeInterval(86_400)) } ?? date
     }
 
     /// Downloads the index and the files of the calendar days and later (future ones included) into `folder`.

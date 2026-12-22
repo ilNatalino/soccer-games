@@ -2,6 +2,8 @@ import SwiftUI
 
 struct ChallengeView: View {
     let challenge: Challenge
+    /// The calendar's days, today first.
+    let days: [String]
     @State private var state: GameState
     @State private var confirming = false
     @State private var concluding = false
@@ -10,8 +12,9 @@ struct ChallengeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let reminder = Reminder()
 
-    init(challenge: Challenge) {
+    init(challenge: Challenge, days: [String]) {
         self.challenge = challenge
+        self.days = days
         _state = State(initialValue: GameState(challenge: challenge))
     }
 
@@ -58,7 +61,7 @@ struct ChallengeView: View {
                     }
                     PitchView(state: state) { editing = $0 }
                     if state.finished {
-                        FrontPageView(state: state, arriving: state.justWon && !reduceMotion).id("frontPage")
+                        RecapView(state: state, days: days, arriving: state.justWon && !reduceMotion).id("recap")
                     } else {
                         // The site's red for «Termina»: it ends the challenge.
                         Button { confirming = true } label: {
@@ -91,12 +94,13 @@ struct ChallengeView: View {
         // Once the last shirt's panel is down: an alert over the panel would be dropped.
         .onChange(of: state.finished && editing == nil) { _, concluded in
             guard concluded else { return }
-            withAnimation { proxy.scrollTo("frontPage", anchor: .bottom) }
+            // From its top: with very large text the recap is taller than the screen.
+            withAnimation { proxy.scrollTo("recap", anchor: .top) }
             if reminder.shouldAsk() { offering = true }
         }
         .alert("Vuoi un promemoria per la sfida di domani?", isPresented: $offering) {
             Button("No", role: .cancel) {}
-            Button("Sì") { Task { await reminder.accept() } }
+            Button("Sì") { Task { await reminder.accept(); Streak.shared.remind() } }
         }
         }
     }

@@ -7,6 +7,7 @@ import Observation
 
     private(set) var challenge: Challenge
     private let defaults: UserDefaults
+    private let streak: Streak
     private(set) var endedEarly = false
     private(set) var attempts: [String: [String]] = [:]
     var drafts: [String: String] = [:]
@@ -28,9 +29,10 @@ import Observation
         var names: [String: String]
     }
 
-    init(challenge: Challenge, defaults: UserDefaults = .standard, play: @escaping (Cue) -> Void = { Sounds.shared.play($0) }) {
+    init(challenge: Challenge, defaults: UserDefaults = .standard, streak: Streak = .shared, play: @escaping (Cue) -> Void = { Sounds.shared.play($0) }) {
         self.challenge = challenge
         self.defaults = defaults
+        self.streak = streak
         self.play = play
         restore()
     }
@@ -73,16 +75,29 @@ import Observation
 
     var totalAttempts: Int { attempts.values.reduce(0) { $0 + $1.count } }
 
+    /// The starters guessed at the first try.
+    var firstTries: Int { players.filter { outcome(of: $0) == .guessed && attempts(of: $0).count == 1 }.count }
+
     /// Every shirt is closed and the last row has finished flipping.
     var finished: Bool { remaining == 0 && revealing == nil }
 
-    /// The front page's headline and quote by band of guessed starters: 11, 8–10, at least 4, fewer. Like the site's `frontPage`.
-    var frontPage: (headline: String, quote: String) {
+    /// The recap's headline and quote by band of guessed starters: 11, 8–10, at least 4, fewer. Like the site's `frontPage`.
+    /// `level` is the edge of the challenge's pennant: tricolour, silver, bronze, plain.
+    var recap: (headline: String, quote: String, level: Int) {
         let missed = players.count - guessedCount
-        if missed == 0 { return ("Una memoria da scudetto", "\(Self.attemptsLabel(totalAttempts)), nessun rimpianto") }
-        if missed <= 3 { return ("Quasi un en plein", missed == 1 ? "Ne è sfuggito solo uno" : "Ne sono sfuggiti solo \(missed)") }
-        if Double(guessedCount) >= Double(players.count) / 3 { return ("Una partita a metà", "Qualcuno è rimasto negli spogliatoi") }
-        return ("Una serata da dimenticare", "Si riparte dalla prossima giornata")
+        if missed == 0 { return ("Una memoria da scudetto", "\(Self.attemptsLabel(totalAttempts)), nessun rimpianto", 4) }
+        if missed <= 3 { return ("Quasi un en plein", missed == 1 ? "Ne è sfuggito solo uno" : "Ne sono sfuggiti solo \(missed)", 2) }
+        if Double(guessedCount) >= Double(players.count) / 3 { return ("Una partita a metà", "Qualcuno è rimasto negli spogliatoi", 1) }
+        return ("Una serata da dimenticare", "Si riparte dalla prossima giornata", 0)
+    }
+
+    /// The saved games of `days` by date, only those concluded.
+    static func concluded(on days: [String], in folder: URL = ChallengeFiles.folder, defaults: UserDefaults = .standard) -> [String: GameState] {
+        days.reduce(into: [:]) { games, day in
+            guard let challenge = ChallengeFiles.saved(day, in: folder) else { return }
+            let game = GameState(challenge: challenge, defaults: defaults)
+            if game.finished { games[day] = game }
+        }
     }
 
     static func attemptsLabel(_ count: Int) -> String { count == 1 ? "1 tentativo" : "\(count) tentativi" }
@@ -93,7 +108,18 @@ import Observation
         revealing = nil
         endedEarly = true
         save()
+        settleStreak()
+        streak.refresh()
         play(.whistle(perfect: false))
+    }
+
+    /// Saved with the send, so a win sent before midnight counts; `streak.refresh` shows it after the flips.
+    private func settleStreak() {
+        if guessedCount == players.count {
+            streak.won(challenge.date)
+        } else if players.contains(where: { outcome(of: $0) == .revealed }) {
+            streak.lost(challenge.date)
+        }
     }
 
     func player(_ id: String) -> Challenge.Player? {
@@ -143,6 +169,7 @@ import Observation
         attempts[player.id, default: []].append(draft(of: player))
         drafts[player.id] = ""
         save()
+        settleStreak()
         guard animated else { return endReveal(for: player) }
 
         play(.flips(evaluateGuess(answer: answer(player), guess: attempts(of: player).last!), stagger: Self.stagger(letters: answer(player).count)))
@@ -161,6 +188,7 @@ import Observation
 
     private func endReveal(for player: Challenge.Player) {
         revealing = nil
+        streak.refresh()
         let outcome = outcome(of: player)
         if outcome == .guessed { celebrations[player.id, default: 0] += 1 }
         // On the last shirt the whistle, and the roar with 11 out of 11, replace the shirt's own chant.
