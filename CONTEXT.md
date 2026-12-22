@@ -44,3 +44,11 @@ _Avoid_: Achievement, medaglia, coppa.
 
 **Bacheca**:
 La schermata dell'app che raccoglie i trofei.
+
+**Riepilogo**:
+Quello che l'app mostra sotto il campo a sfida conclusa: il gagliardetto della sfida, i numeri e le ultime sette sfide. Sul sito al suo posto c'è la prima pagina di un giornale.
+_Avoid_: Prima pagina, giornale, quando si parla dell'app.
+
+**Gagliardetto della sfida**:
+Il risultato di una sfida conclusa: i colori della maglia, il numero di titolari indovinati e un bordo semplice, di bronzo da 4, d'argento da 8, tricolore con 11. Non è un trofeo e non finisce in bacheca. Esiste solo nell'app.
+_Avoid_: Trofeo.
