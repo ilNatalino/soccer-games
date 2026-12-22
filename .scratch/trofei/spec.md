@@ -86,9 +86,9 @@ Appena un nome giusto sblocca un trofeo, il gagliardetto esce dall'alto dello sc
 - i trofei già vinti prima dell'aggiornamento non vengono annunciati;
 - con «Riduci movimento» sfuma soltanto; VoiceOver legge «Nuovo gagliardetto: Portieri, argento».
 
-### La prima pagina
+### A sfida conclusa
 
-I trofei vinti non compaiono nel giornale. A sfida conclusa, sotto la riga del risultato, resta solo «Ci sei quasi: AS Roma, ne mancano 3», che apre la bacheca.
+Nel [riepilogo della sfida](../riepilogo/spec.md) non compaiono né i trofei vinti né «Ci sei quasi»: stanno nel pop-up e nella bacheca. Il gagliardetto del riepilogo usa gli stessi bordi ma non è un trofeo.
 
 ### Come si sceglie «Ci sei quasi»
 
@@ -109,7 +109,7 @@ I trofei vinti non compaiono nel giornale. A sfida conclusa, sotto la riga del r
 
 ## Cosa si tocca
 
-- App: un calcolo nuovo che legge i file delle sfide e i tentativi salvati, la schermata della bacheca, il pop-up, `GuessView`, `StreakBadge` in `RootView`, `FrontPageView`.
+- App: un calcolo nuovo che legge i file delle sfide e i tentativi salvati, la schermata della bacheca, il pop-up, `GuessView`, `StreakBadge` in `RootView`.
 - `public/supporto.html`: come funzionano i trofei.
 - `public/privacy.html`: nessun dato nuovo viene salvato; va solo riletta.
 - `CONTEXT.md`: le voci «Trofeo» e «Bacheca».
@@ -133,4 +133,4 @@ Con test automatici:
 - «Ci sei quasi» sceglie il trofeo più vicino e mai il record di streak;
 - ogni nome sblocca solo i suoi trofei, un nome sbagliato nessuno, e un record di streak eguagliato non si annuncia.
 
-Nel simulatore: la bacheca vuota, a metà e piena, l'apertura dalla fiamma, il pop-up sopra il pannello e i tocchi sotto, la riga nella prima pagina, il testo grande e VoiceOver.
+Nel simulatore: la bacheca vuota, a metà e piena, l'apertura dalla fiamma, il pop-up sopra il pannello e i tocchi sotto, il testo grande e VoiceOver.

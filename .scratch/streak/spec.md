@@ -32,7 +32,7 @@ In alto a sinistra, di fronte al pulsante dei suoni, su ogni giorno del calendar
 - Il numero cambia quando le lettere dell'ultima maglia hanno finito di girare, non prima.
 - VoiceOver legge «Streak: 5 giorni, sfida di oggi da vincere» oppure «Streak: 5 giorni, sfida di oggi vinta». Con streak zero legge solo «Streak: 0 giorni», perché oggi potrebbe essere già persa.
 
-Nella prima pagina, sotto la riga del risultato e solo per la sfida di oggi:
+Nella prima pagina, sotto la riga del risultato e solo per la sfida di oggi. Dal 22 dicembre 2026 al posto della prima pagina c'è il [riepilogo della sfida](../riepilogo/spec.md), che mostra streak e record anche per le sfide passate.
 
 ```
  UNA MEMORIA DA SCUDETTO

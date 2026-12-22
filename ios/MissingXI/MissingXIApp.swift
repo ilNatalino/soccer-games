@@ -27,7 +27,7 @@ struct RootView: View {
                 CalendarView(days: ChallengeFiles.days().reversed(), today: today, selected: date) { selected = $0 == today ? nil : $0 }
                 Group {
                     if let challenge {
-                        ChallengeView(challenge: challenge).id(challenge.date)
+                        ChallengeView(challenge: challenge, days: ChallengeFiles.days()).id(challenge.date)
                     } else if !synced {
                         ProgressView()
                     } else {

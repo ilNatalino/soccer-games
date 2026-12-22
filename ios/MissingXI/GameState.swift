@@ -75,16 +75,29 @@ import Observation
 
     var totalAttempts: Int { attempts.values.reduce(0) { $0 + $1.count } }
 
+    /// The starters guessed at the first try.
+    var firstTries: Int { players.filter { outcome(of: $0) == .guessed && attempts(of: $0).count == 1 }.count }
+
     /// Every shirt is closed and the last row has finished flipping.
     var finished: Bool { remaining == 0 && revealing == nil }
 
-    /// The front page's headline and quote by band of guessed starters: 11, 8–10, at least 4, fewer. Like the site's `frontPage`.
-    var frontPage: (headline: String, quote: String) {
+    /// The recap's headline and quote by band of guessed starters: 11, 8–10, at least 4, fewer. Like the site's `frontPage`.
+    /// `level` is the edge of the challenge's pennant: tricolour, silver, bronze, plain.
+    var recap: (headline: String, quote: String, level: Int) {
         let missed = players.count - guessedCount
-        if missed == 0 { return ("Una memoria da scudetto", "\(Self.attemptsLabel(totalAttempts)), nessun rimpianto") }
-        if missed <= 3 { return ("Quasi un en plein", missed == 1 ? "Ne è sfuggito solo uno" : "Ne sono sfuggiti solo \(missed)") }
-        if Double(guessedCount) >= Double(players.count) / 3 { return ("Una partita a metà", "Qualcuno è rimasto negli spogliatoi") }
-        return ("Una serata da dimenticare", "Si riparte dalla prossima giornata")
+        if missed == 0 { return ("Una memoria da scudetto", "\(Self.attemptsLabel(totalAttempts)), nessun rimpianto", 4) }
+        if missed <= 3 { return ("Quasi un en plein", missed == 1 ? "Ne è sfuggito solo uno" : "Ne sono sfuggiti solo \(missed)", 2) }
+        if Double(guessedCount) >= Double(players.count) / 3 { return ("Una partita a metà", "Qualcuno è rimasto negli spogliatoi", 1) }
+        return ("Una serata da dimenticare", "Si riparte dalla prossima giornata", 0)
+    }
+
+    /// The saved games of `days` by date, only those concluded.
+    static func concluded(on days: [String], in folder: URL = ChallengeFiles.folder, defaults: UserDefaults = .standard) -> [String: GameState] {
+        days.reduce(into: [:]) { games, day in
+            guard let challenge = ChallengeFiles.saved(day, in: folder) else { return }
+            let game = GameState(challenge: challenge, defaults: defaults)
+            if game.finished { games[day] = game }
+        }
     }
 
     static func attemptsLabel(_ count: Int) -> String { count == 1 ? "1 tentativo" : "\(count) tentativi" }

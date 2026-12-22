@@ -296,6 +296,27 @@ struct WordleTests {
         #expect(second.attempts(of: etoo) == ["OOOO"])
     }
 
+    /// The recap's row: a challenge never opened, left halfway, not downloaded or broken has no result to show.
+    @Test func onlyAConcludedChallengeHasAResult() async throws {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = try String(contentsOf: #require(Bundle(for: Fixtures.self).url(forResource: "2026-11-22", withExtension: "json")), encoding: .utf8)
+        for day in ["concluded", "halfway", "untouched"] {
+            try file.replacing(#""game_id":"278524""#, with: #""game_id":"\#(day)""#).write(to: folder.appending(path: "\(day).json"), atomically: true, encoding: .utf8)
+        }
+        try Data("<html>".utf8).write(to: folder.appending(path: "broken.json"))
+
+        for day in ["concluded", "halfway"] {
+            let state = GameState(challenge: try #require(ChallengeFiles.saved(day, in: folder)), defaults: defaults, play: silent)
+            state.edit(state.players[0], to: state.answer(state.players[0]))
+            await state.submit(state.players[0], animated: false)
+            if day == "concluded" { state.concludeEarly() }
+        }
+        let games = GameState.concluded(on: ["concluded", "halfway", "untouched", "missing", "broken"], in: folder, defaults: defaults)
+        #expect(games.mapValues(\.guessedCount) == ["concluded": 1])
+    }
+
     @Test func anUnfittingSaveIsIgnored() throws {
         let challenge = try challenge()
         let key = "missing-xi:\(challenge.gameId):\(challenge.quizTeam.teamId):v1"
@@ -334,7 +355,7 @@ struct WordleTests {
     }
 }
 
-@MainActor struct SoundAndFrontPageTests {
+@MainActor struct SoundAndRecapTests {
     private final class Cues { var played: [Cue] = [] }
     private let defaults = UserDefaults(suiteName: UUID().uuidString)!
 
@@ -411,17 +432,37 @@ struct WordleTests {
     }
 
     @Test(arguments: [
-        (11, "Una memoria da scudetto", "11 tentativi, nessun rimpianto"),
-        (10, "Quasi un en plein", "Ne è sfuggito solo uno"),
-        (8, "Quasi un en plein", "Ne sono sfuggiti solo 3"),
-        (4, "Una partita a metà", "Qualcuno è rimasto negli spogliatoi"),
-        (3, "Una serata da dimenticare", "Si riparte dalla prossima giornata"),
+        (11, 4, "Una memoria da scudetto", "11 tentativi, nessun rimpianto"),
+        (10, 2, "Quasi un en plein", "Ne è sfuggito solo uno"),
+        (8, 2, "Quasi un en plein", "Ne sono sfuggiti solo 3"),
+        (7, 1, "Una partita a metà", "Qualcuno è rimasto negli spogliatoi"),
+        (4, 1, "Una partita a metà", "Qualcuno è rimasto negli spogliatoi"),
+        (3, 0, "Una serata da dimenticare", "Si riparte dalla prossima giornata"),
     ])
-    func theFrontPageFollowsTheSitesBands(guessed: Int, headline: String, quote: String) async throws {
+    func theRecapFollowsTheSitesBands(guessed: Int, level: Int, headline: String, quote: String) async throws {
         let state = try state(Cues())
         await finish(state, guessing: guessed)
         #expect(state.finished && state.guessedCount == guessed)
-        #expect(state.frontPage.headline == headline && state.frontPage.quote == quote)
+        #expect(state.recap.headline == headline && state.recap.quote == quote && state.recap.level == level)
+    }
+
+    @Test func theRowIsTheLastSevenDaysOfTheCalendar() throws {
+        let days = ChallengeFiles.days(now: try Date("2026-12-22T12:00:00Z", strategy: .iso8601))
+        let recap = RecapView(state: try state(Cues()), days: days, arriving: false)
+        #expect(recap.week == ["2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21", "2026-12-22"])
+        #expect(recap.week.map { recap.name($0, .abbreviated) } == ["mer", "gio", "ven", "sab", "dom", "lun", "oggi"])
+        #expect(recap.name("2026-12-16", .wide) == "mercoledì" && recap.name("2026-12-22", .wide) == "oggi")
+    }
+
+    @Test func aNameRevealedAfterOneWrongTryIsNotAFirstTry() async throws {
+        let state = try state(Cues())
+        func miss(_ player: Challenge.Player) async { await play(state, player, String(repeating: "Q", count: state.answer(player).count)) }
+        await play(state, state.players[0], state.answer(state.players[0]))
+        await miss(state.players[1])
+        await play(state, state.players[1], state.answer(state.players[1]))
+        await miss(state.players[2])
+        state.concludeEarly()
+        #expect(state.firstTries == 1 && state.totalAttempts == 4)
     }
 
     @Test func theOlaRisesAtTenPercentAndRestsAfterTwentyTwo() {

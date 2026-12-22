@@ -116,15 +116,18 @@ struct TrophiesView: View {
 
 /// A pennant drawn on the 124 × 156 grid of the chosen mockup (variant 8A).
 struct PennantView: View {
-    enum Field { case club(Challenge.Shirt?), plain(String), feat }
+    /// A result is the pennant of a challenge in the recap (see .scratch/riepilogo/spec.md), not a trophy.
+    enum Field { case club(Challenge.Shirt?), plain(String), feat, result(Challenge.Shirt?, of: Int) }
     enum Mark { case symbol(String), text(String) }
 
     let field: Field
-    /// Zero is locked: a dashed outline with no fringe. A feat is either locked or won.
+    /// Zero is locked: a dashed outline with no fringe. A feat is either locked or won. For a result, zero is a plain edge.
     let level: Int
     var stars = 0
     var mark: Mark?
     var number: Int?
+    /// The small results in a row: no cord, rod or tassels.
+    var bare = false
 
     private static let outline = Path { path in
         path.addLines([CGPoint(x: 6, y: 14), CGPoint(x: 94, y: 14), CGPoint(x: 94, y: 94), CGPoint(x: 50, y: 134), CGPoint(x: 6, y: 94)])
@@ -133,13 +136,17 @@ struct PennantView: View {
     private static let star: [(Double, Double)] = [
         (12, 1.5), (15.2, 8.5), (22.8, 9.3), (17.1, 14.4), (18.7, 21.9), (12, 18.1), (5.3, 21.9), (6.9, 14.4), (1.2, 9.3), (8.8, 8.5),
     ]
+    private static let cloth = CGRect(x: 6, y: 14, width: 88, height: 122)
     private var isFeat: Bool { if case .feat = field { true } else { false } }
+    /// A result without its number is a challenge not concluded.
+    private var isLocked: Bool { if case .result = field { number == nil } else { level == 0 } }
 
     var body: some View {
         Canvas { context, size in
             context.scaleBy(x: size.width / 124, y: size.width / 124)
             context.translateBy(x: 12, y: 2)
-            if level == 0 { drawLocked(in: context) } else { drawWon(in: context) }
+            if isLocked { drawLocked(in: context) } else { drawWon(in: context) }
+            guard !bare else { return }
             // The cord and the wooden rod.
             context.stroke(Path { $0.addLines([CGPoint(x: 6, y: 12), CGPoint(x: 50, y: 0), CGPoint(x: 94, y: 12)]) }, with: .color(Color(hex: "#e9dcc0")), lineWidth: 1.5)
             context.fill(Path(roundedRect: CGRect(x: -3, y: 9, width: 106, height: 6.5), cornerRadius: 3.2), with: .color(Color(hex: "#c9974f")))
@@ -151,21 +158,24 @@ struct PennantView: View {
     private func drawLocked(in context: GraphicsContext) {
         let line = Color(hex: "#8fc0b8"), ink = Color(hex: "#d6efea")
         context.fill(Self.outline, with: .color(line.opacity(0.08)))
-        context.stroke(Self.outline, with: .color(line), style: StrokeStyle(lineWidth: 2, dash: [6, 5]))
+        // Thicker on the small one, or it fades.
+        context.stroke(Self.outline, with: .color(line), style: bare ? StrokeStyle(lineWidth: 3, dash: [8, 7]) : StrokeStyle(lineWidth: 2, dash: [6, 5]))
         if let number { draw("\(number)", size: 34, weight: .heavy, at: 66, ink, in: context) } else { draw(mark, size: 36, at: 64, ink, in: context) }
     }
 
     private func drawWon(in context: GraphicsContext) {
-        let fringe: Double = isFeat ? 7 : [5, 8, 12, 12][level - 1]
-        let tip = Path { $0.addLines([CGPoint(x: 6, y: 94), CGPoint(x: 50, y: 134), CGPoint(x: 94, y: 94)]) }
-        context.stroke(tip, with: metal, style: StrokeStyle(lineWidth: 2 * fringe + 3, dash: [2.6, 1.4]))
+        if level > 0 {
+            let fringe: Double = isFeat ? 7 : [5, 8, 12, 12][level - 1]
+            let tip = Path { $0.addLines([CGPoint(x: 6, y: 94), CGPoint(x: 50, y: 134), CGPoint(x: 94, y: 94)]) }
+            context.stroke(tip, with: metal, style: StrokeStyle(lineWidth: 2 * fringe + 3, dash: [2.6, 1.4]))
+        }
         context.drawLayer { layer in
             layer.clip(to: Self.outline)
             drawField(in: layer)
         }
         context.stroke(Self.outline, with: metal, lineWidth: 4)
         drawStars(in: context)
-        if level >= 3 {
+        if level >= 3, !bare {
             for x in [-3.0, 103] {
                 context.fill(Path(CGRect(x: x - 1, y: 14, width: 2, height: 12)), with: metal)
                 context.fill(Path(ellipseIn: CGRect(x: x - 3.6, y: 24.4, width: 7.2, height: 7.2)), with: metal)
@@ -178,15 +188,16 @@ struct PennantView: View {
         let whole = Path(CGRect(x: 0, y: 0, width: 100, height: 150))
         switch field {
         case .club(let shirt):
-            context.paint(shirt, in: CGRect(x: 6, y: 14, width: 88, height: 122))
-            // The outline keeps the number readable on any pattern.
+            context.paint(shirt, in: Self.cloth)
             guard let number else { return }
-            for angle in stride(from: 0.0, to: 2 * .pi, by: .pi / 6) {
-                var context = context
-                context.translateBy(x: 2.4 * cos(angle), y: 2.4 * sin(angle))
-                draw("\(number)", size: 38, weight: .black, at: 73, Color(hex: "#0d1a28"), in: context)
-            }
-            draw("\(number)", size: 38, weight: .black, at: 73, .white, in: context)
+            drawOutlined(Text("\(number)").font(.system(size: 38, weight: .black)), at: 73, by: 2.4, in: context)
+        case .result(let shirt, let total):
+            context.paint(shirt, in: Self.cloth)
+            guard let number else { return }
+            let digits = Text("\(number)").font(.system(size: bare ? 54 : 50, weight: .black)).tracking(-2)
+            if bare { return drawOutlined(digits, at: 61, by: 3, in: context) }
+            drawOutlined(digits, at: 56, by: 3, copies: 40, in: context)
+            drawOutlined(Text("su \(total)").font(.system(size: 17, weight: .heavy)), at: 90, by: 2.2, copies: 40, in: context)
         case .plain(let colour):
             context.fill(whole, with: .color(Color(hex: colour)))
             guard let number else { return }
@@ -223,6 +234,16 @@ struct PennantView: View {
         }
     }
 
+    /// White over dark copies of itself all around, which keep it readable on any pattern. A large text needs more of them for a round outline.
+    private func drawOutlined(_ text: Text, at y: Double, by outline: Double, copies: Int = 12, in context: GraphicsContext) {
+        let ink = context.resolve(text.foregroundStyle(Color(hex: "#0d1a28")))
+        for copy in 0..<copies {
+            let angle = 2 * .pi * Double(copy) / Double(copies)
+            context.draw(ink, at: CGPoint(x: 50 + outline * cos(angle), y: y + outline * sin(angle)))
+        }
+        context.draw(text.foregroundStyle(.white), at: CGPoint(x: 50, y: y))
+    }
+
     private func draw(_ text: String, size: Double, weight: Font.Weight, at y: Double, _ colour: Color, in context: GraphicsContext) {
         context.draw(Text(text).font(.system(size: size, weight: weight)).foregroundStyle(colour), at: CGPoint(x: 50, y: y))
     }
@@ -234,6 +255,7 @@ struct PennantView: View {
         }
         if isFeat { return shine([("#cfe0ff", 0), ("#5b8fe8", 1)]) }
         switch level {
+        case 0: return .color(Color(hex: "#a9c4bf"))
         case 1: return shine([("#e3ab7d", 0), ("#b87340", 0.45), ("#e3ab7d", 0.7), ("#8a4f26", 1)])
         case 2: return shine([("#f2f5f8", 0), ("#b4bfcb", 0.45), ("#f2f5f8", 0.7), ("#75818f", 1)])
         case 3: return shine([("#ffe59a", 0), ("#e0ae35", 0.45), ("#ffe59a", 0.7), ("#a5740f", 1)])
@@ -258,6 +280,11 @@ extension PennantView {
     init(_ trophy: Trophies.Levelled) {
         let look = Self.goalLooks[trophy.id]
         self.init(field: look.map { .plain($0.colour) } ?? .club(trophy.shirt), level: trophy.level, stars: trophy.thresholds.count, mark: look?.mark, number: trophy.count)
+    }
+
+    /// How a challenge went; nil when it was not concluded.
+    init(_ game: GameState?, bare: Bool = false) {
+        self.init(field: .result(game?.challenge.shirt, of: game?.players.count ?? 0), level: game?.recap.level ?? 0, number: game?.guessedCount, bare: bare)
     }
 
     init(_ feat: Trophies.Feat) { self.init(field: .feat, level: feat.won ? 1 : 0, mark: Self.featMarks[feat.id]) }

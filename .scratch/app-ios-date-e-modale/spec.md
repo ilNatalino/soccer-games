@@ -27,7 +27,7 @@
   - tutto sta in basso, con il campo attaccato alla tastiera: lo spazio vuoto resta sopra la maglia.
 - Si chiude trascinandolo giù o con la X.
 - Si chiude da solo quando la maglia è chiusa (indovinata o rivelata) e le lettere hanno finito di girare. Così il nome compare sul campo, con il saltello e il coro.
-- Sotto il campo resta «Concludi», largo quanto lo schermo e senza testo d'aiuto sopra. A sfida conclusa al suo posto compare la prima pagina.
+- Sotto il campo resta «Concludi», largo quanto lo schermo e senza testo d'aiuto sopra. A sfida conclusa al suo posto compare il [riepilogo](../riepilogo/spec.md).
 - Una maglia già chiusa apre il pannello con i suoi tentativi, senza poter scrivere, come oggi sotto il campo.
 - Riaprendo l'app il pannello resta chiuso, anche se una maglia era selezionata.
 - Spariscono gli scorrimenti automatici verso le righe.
