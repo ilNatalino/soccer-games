@@ -101,6 +101,7 @@ private struct PopupCard: View {
         if reduceMotion { open = true }
         withAnimation(reduceMotion ? .easeOut(duration: 0.3) : .spring(duration: 0.5, bounce: 0.35)) { shown = true }
         await pause(0.45)
+        Sounds.shared.play(.trophy)
         if !reduceMotion { withAnimation(.spring(duration: 0.45, bounce: 0.2)) { open = true } }
         await pause(hold)
         if !reduceMotion {

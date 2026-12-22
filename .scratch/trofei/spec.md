@@ -80,7 +80,8 @@ Appena un nome giusto sblocca un trofeo, il gagliardetto esce dall'alto dello sc
 
 - arriva quando le lettere hanno finito di girare, così non anticipa l'esito, e sta sopra anche al pannello del tentativo;
 - un cerchio con il gagliardetto che oscilla si allarga in «Nuovo gagliardetto» e «Portieri, argento», resta circa tre secondi e si richiude;
-- più trofei insieme escono uno dopo l'altro;
+- quando si allarga suonano tre note brevi in salita, anche con «Riduci movimento»; seguono il pulsante 🔊/🔇 e il silenzioso;
+- più trofei insieme escono uno dopo l'altro, ognuno con il suo suono;
 - non ferma il gioco: i tocchi passano sotto;
 - i trofei già vinti prima dell'aggiornamento non vengono annunciati;
 - con «Riduci movimento» sfuma soltanto; VoiceOver legge «Nuovo gagliardetto: Portieri, argento».

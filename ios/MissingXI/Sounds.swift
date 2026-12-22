@@ -10,6 +10,8 @@ enum Cue: Equatable {
     case groan
     /// Two short blasts and a long one; a full 11/11 adds the roar.
     case whistle(perfect: Bool)
+    /// A trophy's pop-up opens; the site has no trophies.
+    case trophy
 }
 
 /// The tac, flips and dings synthesised like the site's Web Audio ones, and the CC0 files of `public/sounds/`.
@@ -44,6 +46,7 @@ enum Cue: Equatable {
         case let .whistle(perfect):
             let whistle = Self.clip("fischio"), blast = Array(whistle.prefix(Int(0.22 * Self.rate)))
             play(Self.mix([(blast, 0, 0.6), (blast, 0.32, 0.6), (whistle, 0.64, 0.6)] + (perfect ? [(Self.clip("boato"), 1.1, 0.45)] : [])))
+        case .trophy: play(Self.trophy)
         }
     }
 
@@ -92,6 +95,13 @@ enum Cue: Equatable {
     static let sine: (Double) -> Double = { sin(2 * .pi * $0) }
 
     static let tac = tone(square, frequency: 1700, volume: 0.03, length: 0.03)
+
+    /// Three quick rising notes (C, E, G), the last left ringing; high enough to come through the cheer and the roar.
+    static let trophy = mix([
+        (tone(sine, frequency: 1047, volume: 0.14, length: 0.3), 0, 1),
+        (tone(sine, frequency: 1319, volume: 0.14, length: 0.3), 0.09, 1),
+        (tone(sine, frequency: 1568, volume: 0.16, length: 0.8), 0.18, 1),
+    ])
 
     static func flips(_ feedback: [Feedback], stagger: Double) -> [Float] {
         let flip = tone(triangle, frequency: 220, volume: 0.06, length: 0.05)
