@@ -1,7 +1,7 @@
 # 01 — Suoni della sfida su iPhone
 
 **Blocked by:** [App iPhone 03 — Formazione, risultato e ripresa](../../app-ios/issues/03-formazione-risultato-e-ripresa.md)  
-**Status:** manca la prova su iPhone reale
+**Status:** done
 
 Chi gioca sente gli stessi suoni del sito, negli stessi momenti, come descritto nei [suoni della sfida](../../suoni-sfida/spec.md) e nella [spec della versione finale](../spec.md).
 
@@ -14,4 +14,4 @@ Chi gioca sente gli stessi suoni del sito, negli stessi momenti, come descritto 
 - [x] Riprendere una sfida non fa suonare niente. Con «Riduci movimento» suonano solo cori, fischio e boato.
 - [x] Il pulsante 🔊/🔇 in alto accende e spegne i suoni e ricorda la scelta. Quando li riattivi si sente un tac.
 - [x] L'audio rispetta il silenzioso dell'iPhone e lascia continuare la musica di altre app. I file vengono da `public/sounds/`.
-- [ ] Provato su un iPhone reale, in cuffia, con il silenzioso attivo e con musica in riproduzione.
+- [x] Provato su un iPhone reale, in cuffia, con il silenzioso attivo e con musica in riproduzione.

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<!-- App Store screenshots, 1206×2622 (iPhone 6.3"). Render with render.mjs. -->
+<style>
+  :root {
+    --notte: #112238;      /* the app icon's background */
+    --gesso: rgba(255, 255, 255, .08);
+  }
+  * { margin: 0; box-sizing: border-box; }
+  body { background: #000; font-family: -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+
+  .slide {
+    position: relative; overflow: hidden;
+    width: 1206px; height: 2622px;
+    background: var(--notte); color: #fff;
+  }
+
+  /* Chalk pitch: touchline with corner arcs at the edges, halfway line and centre circle behind the phone. Never crosses the text. */
+  .gesso { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .gesso * { fill: none; stroke: var(--gesso); stroke-width: 6; }
+
+  .testo { position: absolute; left: 90px; right: 90px; top: 130px; text-align: center; }
+  h1 {
+    font-size: 104px; line-height: 1.02; font-weight: 800; letter-spacing: -2.5px;
+    text-wrap: balance;
+  }
+
+  /* Tiles cropped from the app icon, sized in em: at 6.4em wide the tiles span 2.11em–4.06em down the icon, so the box keeps them whole. */
+  .tessere { font-size: 60px; width: 6.4em; height: 2.16em; margin: 0 auto 30px; background: url(catture/icona.png) center -2em / 6.4em auto no-repeat; }
+  .hero .tessere { font-size: 100px; margin-bottom: 34px; }
+  .hero .testo { top: 150px; }
+  .hero h1 { font-size: 96px; }
+
+  .telefono {
+    position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%);
+    width: 904px; padding: 22px;
+    border-radius: 140px;
+    background: #060C18;
+    box-shadow: 0 0 0 4px #2B3D5E, 0 50px 120px rgba(0, 0, 0, .45);
+  }
+  .schermo { position: relative; overflow: hidden; border-radius: 118px; }
+  .schermo img { display: block; width: 100%; }
+  /* 01-campo was captured with a charging battery: its status bar is covered with the one from 05-ieri, identical otherwise. */
+  .barra { position: absolute; left: 0; top: 0; width: 100%; height: 114px; background: url(catture/05-ieri.png) top / 100% auto no-repeat; }
+</style>
+</head>
+<body>
+
+<template id="campo">
+  <svg class="gesso" viewBox="0 0 1206 2622">
+    <rect x="44" y="44" width="1118" height="2534"/>
+    <path d="M 44 104 A 60 60 0 0 0 104 44 M 1102 44 A 60 60 0 0 0 1162 104 M 1162 2518 A 60 60 0 0 0 1102 2578 M 104 2578 A 60 60 0 0 0 44 2518"/>
+    <line x1="44" y1="1560" x2="1162" y2="1560"/>
+    <circle cx="603" cy="1560" r="520"/>
+  </svg>
+</template>
+
+<section class="slide hero" id="s1">
+  <div class="testo">
+    <div class="tessere" role="img" aria-label="Gol Games"></div>
+    <h1>Chi c’era in campo?</h1>
+  </div>
+  <div class="telefono"><div class="schermo"><img src="catture/01-campo.png" alt=""><div class="barra"></div></div></div>
+</section>
+
+<section class="slide" id="s2">
+  <div class="testo"><div class="tessere" role="img" aria-label="Gol Games"></div><h1>Sei tentativi a giocatore</h1></div>
+  <div class="telefono"><div class="schermo"><img src="catture/02-tentativi.png" alt=""></div></div>
+</section>
+
+<section class="slide" id="s3">
+  <div class="testo"><div class="tessere" role="img" aria-label="Gol Games"></div><h1>Rimettili in&nbsp;campo, uno a uno</h1></div>
+  <div class="telefono"><div class="schermo"><img src="catture/03-formazione.png" alt=""></div></div>
+</section>
+
+<section class="slide" id="s4">
+  <div class="testo"><div class="tessere" role="img" aria-label="Gol Games"></div><h1>Undici su undici: memoria da campione</h1></div>
+  <div class="telefono"><div class="schermo"><img src="catture/04-completa.png" alt=""></div></div>
+</section>
+
+<section class="slide" id="s5">
+  <div class="testo"><div class="tessere" role="img" aria-label="Gol Games"></div><h1>Una sfida nuova ogni giorno</h1></div>
+  <div class="telefono"><div class="schermo"><img src="catture/05-ieri.png" alt=""></div></div>
+</section>
+
+<script>
+  // Same chalk pitch behind every screenshot.
+  const pitch = document.getElementById('campo').content;
+  for (const slide of document.querySelectorAll('.slide')) slide.prepend(pitch.cloneNode(true));
+</script>
+</body>
+</html>
