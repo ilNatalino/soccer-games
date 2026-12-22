@@ -33,26 +33,26 @@
 
 **Passi:**
 
-- [ ] Test, uno per regola della spec: soglie esatte dei nove trofei a livelli; rivelati esclusi; sfida passata e non conclusa inclusa; trequartista tra i centrocampisti; stesso giocatore in due sfide = 1 per il club e 2 per il totale; Giramondo, Fedelissimo, Saracinesca, Zona Cesarini, Manita; Occhio di falco sì con 30 e no con 31; «Internazionale» e «Inter» un club solo con il nome nuovo; «Ci sei quasi» e la parità; streak mai in «Ci sei quasi»; trofei nuovi solo della sfida conclusa; record eguagliato non annunciato; nome corretto nel file.
-- [ ] Vederli fallire, scrivere il calcolo, vederli passare.
-- [ ] Misurare il calcolo con tre anni di sfide giocate.
+- [x] Test, uno per regola della spec: soglie esatte dei nove trofei a livelli; rivelati esclusi; sfida passata e non conclusa inclusa; trequartista tra i centrocampisti; stesso giocatore in due sfide = 1 per il club e 2 per il totale; Giramondo, Fedelissimo, Saracinesca, Zona Cesarini, Manita; Occhio di falco sì con 30 e no con 31; «Internazionale» e «Inter» un club solo con il nome nuovo; «Ci sei quasi» e la parità; streak mai in «Ci sei quasi»; trofei nuovi solo della sfida conclusa; record eguagliato non annunciato; nome corretto nel file.
+- [x] Vederli fallire, scrivere il calcolo, vederli passare.
+- [x] Misurare il calcolo con tre anni di sfide giocate: 0,23 secondi nel simulatore, file compresi.
 
 ## Task 2 — Bacheca
 
 **File:** `MissingXI/TrophiesView.swift` (nuovo), `MissingXI/PitchView.swift`, `MissingXI/MissingXIApp.swift`
 
-- [ ] Il disegno del motivo esce da `ShirtView` e diventa `GraphicsContext.paint(_ shirt:in:)`, usato da maglia e gagliardetto.
-- [ ] `PennantView`: bordo, frangia, nappe, stelle e contenuto in un `Canvas`, con le misure di 8A.
-- [ ] `TrophiesView`: le cinque sezioni della spec. Colonne adattive: 4 e 3 per riga con il testo normale, meno con il testo grande.
-- [ ] `StreakBadge` diventa il collegamento alla bacheca e resta visibile in alto a destra dentro la bacheca.
-- [ ] Simulatore: bacheca vuota, a metà e piena, testo grande, etichette di VoiceOver.
+- [x] Il disegno del motivo esce da `ShirtView` e diventa `GraphicsContext.paint(_ shirt:in:)`, usato da maglia e gagliardetto.
+- [x] `PennantView`: bordo, frangia, nappe, stelle e contenuto in un `Canvas`, con le misure di 8A.
+- [x] `TrophiesView`: le cinque sezioni della spec. Colonne adattive: 4 e 3 per riga con il testo normale, meno con il testo grande.
+- [x] `StreakBadge` diventa il collegamento alla bacheca e resta visibile in alto a destra dentro la bacheca.
+- [x] Simulatore: bacheca vuota, a metà e piena, testo grande, etichette di VoiceOver.
 
 ## Task 3 — Prima pagina
 
 **File:** `MissingXI/FrontPageView.swift`
 
-- [ ] Righe «Nuovo gagliardetto: …» e «Ci sei quasi: …», ognuna apre la bacheca.
-- [ ] Simulatore: sfida conclusa, sfida riaperta, tocco sulla riga.
+- [x] Righe «Nuovo gagliardetto: …» e «Ci sei quasi: …», ognuna apre la bacheca.
+- [x] Simulatore: sfida conclusa, sfida riaperta, tocco sulla riga.
 
 ## Task 4 — Pagine e glossario
 
@@ -60,5 +60,5 @@
 
 ## Chiusura
 
-- [ ] Tutti i test dell'app, build del sito, confronto della bacheca con l'immagine 8A.
+- [x] Tutti i test dell'app, build del sito, confronto della bacheca con l'immagine 8A.
 - [ ] Soglie provate su salvataggi veri, su un iPhone reale.

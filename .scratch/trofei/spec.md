@@ -1,6 +1,6 @@
 # Missing XI — Trofei
 
-**Da approvare** · 22 dicembre 2026 · tutto deciso, manca solo l'approvazione
+**Approvata** · 22 dicembre 2026 · realizzata sul branch `feature/trofei`, soglie da provare su un iPhone reale
 
 ## Obiettivo
 

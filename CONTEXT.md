@@ -37,3 +37,10 @@ Un titolare di cui il gioco mostra il nome al sesto errore o alla conclusione an
 **Streak**:
 Il numero di sfide del giorno vinte di fila con undici titolari indovinati su undici, ciascuna entro la mezzanotte italiana del suo giorno. Esiste solo nell'app.
 _Avoid_: Serie, che si confonde con la Serie A.
+
+**Trofeo**:
+Un obiettivo raggiunto giocando, mostrato come gagliardetto. È a livelli (bronzo, argento, oro e per alcuni tricolore) oppure unico, e allora si chiama impresa. Conta i titolari indovinati di tutte le sfide giocate sul telefono. Esiste solo nell'app.
+_Avoid_: Achievement, medaglia, coppa.
+
+**Bacheca**:
+La schermata dell'app che raccoglie i trofei.
