@@ -7,6 +7,7 @@ import Observation
 
     private(set) var challenge: Challenge
     private let defaults: UserDefaults
+    private let streak: Streak
     private(set) var endedEarly = false
     private(set) var attempts: [String: [String]] = [:]
     var drafts: [String: String] = [:]
@@ -28,9 +29,10 @@ import Observation
         var names: [String: String]
     }
 
-    init(challenge: Challenge, defaults: UserDefaults = .standard, play: @escaping (Cue) -> Void = { Sounds.shared.play($0) }) {
+    init(challenge: Challenge, defaults: UserDefaults = .standard, streak: Streak = .shared, play: @escaping (Cue) -> Void = { Sounds.shared.play($0) }) {
         self.challenge = challenge
         self.defaults = defaults
+        self.streak = streak
         self.play = play
         restore()
     }
@@ -93,7 +95,18 @@ import Observation
         revealing = nil
         endedEarly = true
         save()
+        settleStreak()
+        streak.refresh()
         play(.whistle(perfect: false))
+    }
+
+    /// Saved with the send, so a win sent before midnight counts; `streak.refresh` shows it after the flips.
+    private func settleStreak() {
+        if guessedCount == players.count {
+            streak.won(challenge.date)
+        } else if players.contains(where: { outcome(of: $0) == .revealed }) {
+            streak.lost(challenge.date)
+        }
     }
 
     func player(_ id: String) -> Challenge.Player? {
@@ -143,6 +156,7 @@ import Observation
         attempts[player.id, default: []].append(draft(of: player))
         drafts[player.id] = ""
         save()
+        settleStreak()
         guard animated else { return endReveal(for: player) }
 
         play(.flips(evaluateGuess(answer: answer(player), guess: attempts(of: player).last!), stagger: Self.stagger(letters: answer(player).count)))
@@ -161,6 +175,7 @@ import Observation
 
     private func endReveal(for player: Challenge.Player) {
         revealing = nil
+        streak.refresh()
         let outcome = outcome(of: player)
         if outcome == .guessed { celebrations[player.id, default: 0] += 1 }
         // On the last shirt the whistle, and the roar with 11 out of 11, replace the shirt's own chant.
