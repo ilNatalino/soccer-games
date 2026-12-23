@@ -100,6 +100,12 @@ import Observation
         }
     }
 
+    /// The day of the update from version 1.1, which told the streak only of the perfect challenges: one already concluded is not counted, but nothing is left to remind of.
+    static func settle(_ today: String, streak: Streak = .shared, in folder: URL = ChallengeFiles.folder, defaults: UserDefaults = .standard) {
+        guard let game = concluded(on: [today], in: folder, defaults: defaults)[today] else { return }
+        streak.concluded(today, guessed: 0, of: game.players.count)
+    }
+
     static func attemptsLabel(_ count: Int) -> String { count == 1 ? "1 tentativo" : "\(count) tentativi" }
 
     /// «Rivela e concludi» plays only the whistle: the chant of a shirt still flipping is skipped.
@@ -113,13 +119,9 @@ import Observation
         play(.whistle(perfect: false))
     }
 
-    /// Saved with the send, so a win sent before midnight counts; `streak.refresh` shows it after the flips.
+    /// Saved with the send, so a challenge concluded before midnight counts; `streak.refresh` shows it after the flips.
     private func settleStreak() {
-        if guessedCount == players.count {
-            streak.won(challenge.date)
-        } else if players.contains(where: { outcome(of: $0) == .revealed }) {
-            streak.lost(challenge.date)
-        }
+        if remaining == 0 { streak.concluded(challenge.date, guessed: guessedCount, of: players.count) }
     }
 
     func player(_ id: String) -> Challenge.Player? {

@@ -113,10 +113,11 @@ struct GuessView: View {
 
     private func send(_ player: Challenge.Player) {
         guard state.canSubmit(player) else { return }
-        let right = state.draft(of: player) == state.answer(player)
+        // Only a right name unlocks trophies, or the last shirt, which can raise the streak's record even when wrong.
+        let unlocks = state.draft(of: player) == state.answer(player) || state.remaining == 1
         Task {
-            // Only a right name unlocks trophies; they show once its letters have turned.
-            let before = right ? Trophies.current : nil
+            // They show once its letters have turned.
+            let before = unlocks ? Trophies.current : nil
             await state.submit(player, animated: !reduceMotion)
             if let before { TrophyPopup.shared.show(Trophies.current.new(since: before)) }
         }

@@ -22,6 +22,14 @@ struct ChallengeView: View {
         ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: 24) {
+                if challenge.date == days.first, let notice = Streak.shared.jokerNotice {
+                    Text(notice)
+                        .font(.subheadline.weight(.semibold))
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .padding(12)
+                        .background(.white, in: .rect(cornerRadius: 8))
+                }
                 VStack(spacing: 8) {
                     Text("SERIE A")
                         .font(.caption.bold())
@@ -86,7 +94,12 @@ struct ChallengeView: View {
         }
         // Reveal once the panel is down, so the shirts turn in view and the reminder's alert is not dropped.
         .sheet(isPresented: $confirming, onDismiss: {
-            if concluding { concluding = false; state.concludeEarly() }
+            guard concluding else { return }
+            concluding = false
+            // The day counts, so the streak's record can grow.
+            let before = Trophies.current
+            state.concludeEarly()
+            TrophyPopup.shared.show(Trophies.current.new(since: before))
         }) {
             ConcludeSheet(remaining: state.remaining) { concluding = true }
         }
@@ -100,7 +113,7 @@ struct ChallengeView: View {
         }
         .alert("Vuoi un promemoria per la sfida di domani?", isPresented: $offering) {
             Button("No", role: .cancel) {}
-            Button("Sì") { Task { await reminder.accept(); Streak.shared.remind() } }
+            Button("Sì") { Task { await reminder.accept() } }
         }
         }
     }

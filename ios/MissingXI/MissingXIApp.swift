@@ -1,7 +1,11 @@
 import SwiftUI
+import UserNotifications
 
 @main
 struct MissingXIApp: App {
+    // Set any later, iOS would not tell of the tap that opens the app.
+    init() { UNUserNotificationCenter.current().delegate = NoticeTap.shared }
+
     var body: some Scene {
         WindowGroup {
             RootView()
@@ -81,10 +85,15 @@ struct RootView: View {
             index = await ChallengeFiles.sync()
             synced = true
             challenge = ChallengeFiles.saved(date)
-            // The files of the days away may have just arrived.
+            // The files of the days away, and those the reminder names, may have just arrived.
             Streak.shared.refresh()
+            Reminder.reschedule()
         }
+        // Also on the way out: iOS may refuse the notices written in the instant after the permission.
+        .onChange(of: scenePhase) { if scenePhase == .background { Reminder.reschedule() } }
         .onChange(of: selected) { challenge = ChallengeFiles.saved(date) }
+        // The notice names today's match, and the app may have been left on another day.
+        .onChange(of: NoticeTap.shared.count) { selected = nil }
         // While the app stays open, «Oggi» moves on at Rome's midnight.
         .task(id: today) {
             try? await Task.sleep(for: .seconds(ChallengeFiles.nextMidnight().timeIntervalSinceNow))
@@ -94,7 +103,7 @@ struct RootView: View {
 
     private var trophiesLink: some View {
         NavigationLink { TrophiesView() } label: { StreakBadge() }
-            .accessibilityHint("Apre i trofei")
+            .accessibilityHint("Apre streak e trofei")
     }
 
     private var soundButton: some View {
@@ -110,6 +119,7 @@ struct RootView: View {
 
     private func refreshToday() {
         today = ChallengeFiles.today()
+        GameState.settle(today)
         Streak.shared.refresh()
         if let selected, !ChallengeFiles.days().contains(selected) { self.selected = nil }
         challenge = ChallengeFiles.saved(date)
@@ -123,14 +133,22 @@ struct RootView: View {
     }
 }
 
-/// The days won in a row; the flame fills once today's challenge is won.
+/// The days in a row; the flame fills once today's challenge counts, and turns blue with eleven out of eleven.
 struct StreakBadge: View {
     private let streak = Streak.shared
 
+    // Not the tricolour of the pennants: a tricolour flame is a political symbol.
+    var flame: (symbol: String, color: Color) {
+        switch streak.day {
+        case .open, .empty: ("flame", .white)
+        case .done: ("flame.fill", Color(hex: "#ffb02e"))
+        case .perfect: ("flame.fill", Color(hex: "#8fb7ff"))
+        }
+    }
+
     var body: some View {
         HStack(spacing: 4) {
-            Image(systemName: streak.wonToday ? "flame.fill" : "flame")
-                .foregroundStyle(streak.wonToday ? Color(hex: "#ffb02e") : .white)
+            Image(systemName: flame.symbol).foregroundStyle(flame.color)
             Text("\(streak.current)")
                 .font(.headline)
                 .monospacedDigit()

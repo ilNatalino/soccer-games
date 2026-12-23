@@ -68,7 +68,6 @@ Per la fila:
 ## Fuori
 
 - Il sito, che tiene il giornale.
-- «Ci sei quasi», che resta solo nella bacheca.
 - Aprire una sfida toccando il suo gagliardetto nella fila.
 - Condividere il risultato.
 

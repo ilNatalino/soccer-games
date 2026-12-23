@@ -1,36 +1,54 @@
 import Foundation
 import Observation
 
-/// The challenges of the day won in a row with eleven out of eleven, saved on the phone.
+/// The challenges of the day concluded in a row, and the jokers that cover the skipped days (see .scratch/streak/spec.md), saved on the phone.
 @Observable final class Streak {
-    static let shared = Streak()
+    static let shared = Streak(changed: Reminder.reschedule)
+    static let maxJokers = 2
 
+    /// Today's challenge: `empty` is concluded with no name guessed, so it does not count.
+    enum Day { case open, done, perfect, empty }
+
+    /// The optionals are missing from a save of version 1.1: as required values they would throw the whole streak away.
     private struct Saved: Codable {
         var current = 0
         var record = 0
+        /// The last day that counted.
         var lastWin = ""
+        var jokers: Int?
+        /// Eleven out of eleven on `lastWin`, the only way to count in version 1.1.
+        var perfect: Bool?
+        /// `lastWin` brought a joker.
+        var earned: Bool?
+        /// The last day concluded, whether it counted or not.
+        var lastConcluded: String?
     }
 
     /// What is on screen: it catches up with the save only at `refresh`, once the flips are over.
     private(set) var current = 0
     private(set) var record = 0
-    private(set) var wonToday = false
+    private(set) var jokers = 0
+    /// The jokers covering the days skipped since the last one that counted.
+    private(set) var usedJokers = 0
+    private(set) var day = Day.open
+    /// Today's challenge brought a joker.
+    private(set) var earnedJoker = false
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let today: () -> String
     @ObservationIgnored private let dates: () -> [String]
-    /// Sets the evening notice, or removes it with nil.
-    @ObservationIgnored private let notify: ((days: Int, date: String)?) -> Void
+    /// Told after every challenge of the day concluded.
+    @ObservationIgnored private let changed: () -> Void
     private static let key = "missing-xi:streak:v1"
 
     init(defaults: UserDefaults = .standard,
          today: @escaping () -> String = { ChallengeFiles.today() },
          dates: @escaping () -> [String] = { ChallengeFiles.savedDates() },
-         notify: @escaping ((days: Int, date: String)?) -> Void = Reminder.scheduleStreak) {
+         changed: @escaping () -> Void = {}) {
         self.defaults = defaults
         self.today = today
         self.dates = dates
-        self.notify = notify
+        self.changed = changed
         refresh()
     }
 
@@ -39,47 +57,69 @@ import Observation
         set { defaults.set(try? JSONEncoder().encode(newValue), forKey: Self.key) }
     }
 
-    /// The streak still standing on `day`: no challenge between the last win and then was skipped.
+    /// The streak on `day` if nothing more is played: each skipped day takes a joker, and with too few of them it ends and the jokers stay.
     // shortcut: a day published late counts as skipped, record each file's publication if the calendar ever runs dry.
-    private func standing(_ saved: Saved, on day: String) -> Int {
-        dates().contains { $0 > saved.lastWin && $0 < day } ? 0 : saved.current
+    private func standing(_ saved: Saved, on day: String, expecting unknown: [String] = []) -> (days: Int, jokers: Int, used: Int) {
+        let skipped = Set((dates() + unknown).filter { $0 > saved.lastWin && $0 < day }).count
+        let jokers = saved.jokers ?? 0
+        guard saved.current > 0, skipped <= jokers else { return (0, jokers, 0) }
+        return (saved.current, jokers - skipped, skipped)
     }
 
-    /// Eleven out of eleven on `date`; only today's challenge counts, and only once.
-    func won(_ date: String) {
+    /// The challenge of `date` has no shirt left to play. It counts with at least one name guessed, only on its day and only once.
+    func concluded(_ date: String, guessed: Int, of total: Int) {
+        guard date == today(), !isConcluded(date) else { return }
         var saved = saved
-        guard date == today(), date != saved.lastWin else { return }
-        saved.current = standing(saved, on: date) + 1
-        saved.record = max(saved.record, saved.current)
-        saved.lastWin = date
+        if guessed > 0 {
+            let before = standing(saved, on: date)
+            saved.current = before.days + 1
+            saved.record = max(saved.record, saved.current)
+            saved.lastWin = date
+            saved.perfect = guessed == total
+            let earned = saved.current % 7 == 0 && before.jokers < Self.maxJokers
+            saved.earned = earned
+            saved.jokers = before.jokers + (earned ? 1 : 0)
+        }
+        saved.lastConcluded = date
         self.saved = saved
-        remind()
-    }
-
-    /// A name of the challenge of `date` was revealed: eleven out of eleven is out of reach.
-    func lost(_ date: String) {
-        guard date == today() else { return }
-        saved.current = 0
-        remind()
+        changed()
     }
 
     func refresh() {
         let saved = saved, today = today()
-        current = standing(saved, on: today)
+        (current, jokers, usedJokers) = standing(saved, on: today)
         record = saved.record
-        wonToday = saved.lastWin == today
+        let counted = saved.lastWin == today
+        day = counted ? (saved.perfect ?? true ? .perfect : .done) : isConcluded(today) ? .empty : .open
+        earnedJoker = counted && saved.earned == true
     }
 
-    /// Also called when the notifications are allowed: iOS drops a notice set before.
-    func remind() {
-        let saved = saved
-        guard saved.current > 0 else { return notify(nil) }
-        notify((saved.current, dates().filter { $0 > saved.lastWin }.min() ?? ChallengeFiles.day(after: saved.lastWin)))
+    // Read from the save, not from the screen: the reminder is set again before the flips are over.
+
+    /// The days still in a row on `day` if nothing more is played.
+    func days(on day: String) -> Int {
+        // The days not downloaded yet have a challenge too: those ahead and, with no network, those just gone by.
+        let unknown = min(today(), ChallengeFiles.day(after: dates().max() ?? today()))
+        return standing(saved, on: day, expecting: sequence(first: unknown, next: ChallengeFiles.day(after:)).prefix { $0 < day }).days
     }
 
-    /// At zero today's challenge may be already lost, so nothing is said of it.
+    func isConcluded(_ date: String) -> Bool { [saved.lastConcluded, saved.lastWin].contains(date) }
+
+    /// Until today's challenge is concluded.
+    var jokerNotice: String? {
+        guard day == .open, usedJokers > 0 else { return nil }
+        return (usedJokers == 1 ? "Un jolly ha salvato la tua streak." : "\(usedJokers) jolly hanno salvato la tua streak.")
+            + (jokers == 0 ? " Non te ne restano." : " Te ne resta \(jokers).")
+    }
+
     var spokenLabel: String {
-        "Streak: \(Self.daysLabel(current))" + (wonToday ? ", sfida di oggi vinta" : current > 0 ? ", sfida di oggi da vincere" : "")
+        let today = switch day {
+        case .open: ", sfida di oggi da concludere"
+        case .done: ", sfida di oggi fatta"
+        case .perfect: ", sfida di oggi fatta con 11 su 11"
+        case .empty: ""
+        }
+        return "Streak: \(Self.daysLabel(current))\(today)"
     }
 
     static func daysLabel(_ count: Int) -> String { count == 1 ? "1 giorno" : "\(count) giorni" }

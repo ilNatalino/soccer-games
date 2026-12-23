@@ -4,32 +4,21 @@ import SwiftUI
 struct TrophiesView: View {
     /// Counted when the wall opens: the links that lead here build it long before.
     @State private var trophies: Trophies?
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var textSize
     // Four and three pennants a row, fewer as the text grows.
     @ScaledMetric(relativeTo: .footnote) private var narrow = 80.0
     @ScaledMetric(relativeTo: .footnote) private var wide = 110.0
+    /// The star on the joker's card, growing with the card.
+    @ScaledMetric(relativeTo: .largeTitle) private var star = 13.0
 
     private static let muted = Color(hex: "#bfe0da")
-    private static let nextFringe = ["e arriva la frangia di bronzo", "e la frangia diventa d’argento", "e la frangia diventa d’oro", "e la frangia diventa tricolore"]
 
     var body: some View {
         ScrollView {
             if let trophies {
                 VStack(alignment: .leading, spacing: 32) {
-                    if let nearest = trophies.nearest { almost(nearest) }
-                    section("Livelli") {
-                        grid(narrow) {
-                            ForEach(1..<5) { level in
-                                VStack(spacing: 4) {
-                                    PennantView(field: .plain("#234e9d"), level: level).frame(width: 52)
-                                    Text(Trophies.levels[level].capitalized).font(.footnote.weight(.semibold))
-                                }
-                            }
-                        }
-                        // The pictures explain nothing to VoiceOver: the names in order do.
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("Dal primo all’ultimo: bronzo, argento, oro, tricolore")
-                    }
+                    streak
                     section("Club") {
                         if trophies.clubs.isEmpty {
                             Text("Qui arrivano i club dei giocatori che indovini.").font(.callout).foregroundStyle(Self.muted)
@@ -56,12 +45,18 @@ struct TrophiesView: View {
         .foregroundStyle(.white)
         .background(Color(hex: "#10403d"))
         .onAppear { trophies = Trophies.current }
+        .onChange(of: NoticeTap.shared.count) { dismiss() }
         .navigationTitle("Trofei")
         .navigationBarTitleDisplayMode(.inline)
+        // The system's back button cannot lose its glass capsule on iOS 26, and hiding it turns the swipe back off.
+        .navigationBarBackButtonHidden()
+        .background { SwipeBack() }
         .toolbar {
             if #available(iOS 26, *) {
+                ToolbarItem(placement: .topBarLeading) { backButton }.sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) { StreakBadge() }.sharedBackgroundVisibility(.hidden)
             } else {
+                ToolbarItem(placement: .topBarLeading) { backButton }
                 ToolbarItem(placement: .topBarTrailing) { StreakBadge() }
             }
         }
@@ -70,18 +65,53 @@ struct TrophiesView: View {
         .toolbarColorScheme(.dark, for: .navigationBar)
     }
 
-    /// «Ci sei quasi».
-    private func almost(_ trophy: Trophies.Levelled) -> some View {
-        let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(spacing: 14))
-        return layout {
-            PennantView(trophy).frame(width: 96)
-            VStack(alignment: .leading, spacing: 5) {
-                Text("\(trophy.name): \(trophy.missing ?? "")").font(.title3.weight(.heavy))
-                Text(Self.nextFringe[trophy.level]).font(.callout).foregroundStyle(Color(hex: "#ffe08a"))
-            }
+    private var backButton: some View {
+        Button { dismiss() } label: {
+            Image(systemName: "chevron.left")
+                .font(.headline)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(.rect)
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Ci sei quasi. \(trophy.name): \(trophy.missing ?? "") \(Self.nextFringe[trophy.level])")
+        .tint(.white)
+        .accessibilityLabel("Indietro")
+    }
+
+    private var streak: some View {
+        let streak = Streak.shared
+        // From the bottom: the icons are not all as tall, the numbers are.
+        let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 14)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: 0))
+        return section("Streak") {
+            layout {
+                icon("flame") { BigNumber("\(streak.current)", streak.current == 1 ? "giorno" : "giorni") }
+                icon("trophy") { BigNumber("\(streak.record)", "record") }
+                icon("rectangle.portrait.on.rectangle.portrait.angled", starred: true) { BigNumber("\(streak.jokers)/\(Streak.maxJokers)", "jolly") }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Streak: \(Streak.daysLabel(streak.current)). Record: \(Streak.daysLabel(streak.record)). Jolly: \(streak.jokers) di \(Streak.maxJokers).")
+        }
+    }
+
+    /// Every icon looks like the bar's flame: an outline until today's challenge counts, then filled with its colour.
+    private func icon(_ symbol: String, starred: Bool = false, @ViewBuilder number: () -> some View) -> some View {
+        let flame = StreakBadge().flame, filled = flame.symbol != "flame"
+        return VStack(spacing: 4) {
+            // Filled or not, it takes the room of its outline: the filled card alone would sit higher than the others.
+            Image(systemName: symbol).hidden()
+                .overlay(alignment: .centerLastTextBaseline) { Image(systemName: filled ? symbol + ".fill" : symbol) }
+                .overlay(alignment: .centerLastTextBaseline) {
+                    // In the middle of the front card, and cut out of it once filled.
+                    if starred {
+                        Image(systemName: "star.fill")
+                            .font(.system(size: star))
+                            .offset(x: star * 0.37, y: star * -0.23)
+                            .blendMode(filled ? .destinationOut : .normal)
+                    }
+                }
+                .font(.largeTitle)
+                .compositingGroup()
+                .foregroundStyle(flame.color)
+            number()
+        }
     }
 
     private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
@@ -111,6 +141,32 @@ struct TrophiesView: View {
             .multilineTextAlignment(.center)
         }
         .accessibilityElement(children: .ignore)
+    }
+}
+
+/// Keeps the swipe back alive on a screen without the system's back button, by lifting the check that refuses it.
+private struct SwipeBack: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> UIViewController { Controller() }
+    func updateUIViewController(_ controller: UIViewController, context: Context) {}
+
+    private final class Controller: UIViewController {
+        private var lifted: [(gesture: UIGestureRecognizer, check: UIGestureRecognizerDelegate?)] = []
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard lifted.isEmpty, let navigation = navigationController else { return }
+            var gestures = [navigation.interactivePopGestureRecognizer]
+            if #available(iOS 26, *) { gestures.append(navigation.interactiveContentPopGestureRecognizer) }
+            lifted = gestures.compactMap { $0 }.map { ($0, $0.delegate) }
+            for (gesture, _) in lifted { gesture.delegate = nil }
+        }
+
+        // Without its check a swipe on the first screen would freeze the app.
+        override func viewWillDisappear(_ animated: Bool) {
+            super.viewWillDisappear(animated)
+            for (gesture, check) in lifted { gesture.delegate = check }
+            lifted = []
+        }
     }
 }
 
