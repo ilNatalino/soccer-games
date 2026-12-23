@@ -113,13 +113,9 @@ import Observation
         play(.whistle(perfect: false))
     }
 
-    /// Saved with the send, so a win sent before midnight counts; `streak.refresh` shows it after the flips.
+    /// Saved with the send, so a challenge concluded before midnight counts; `streak.refresh` shows it after the flips.
     private func settleStreak() {
-        if guessedCount == players.count {
-            streak.won(challenge.date)
-        } else if players.contains(where: { outcome(of: $0) == .revealed }) {
-            streak.lost(challenge.date)
-        }
+        if remaining == 0 { streak.concluded(challenge.date, guessed: guessedCount, of: players.count) }
     }
 
     func player(_ id: String) -> Challenge.Player? {

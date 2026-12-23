@@ -100,7 +100,7 @@ struct ChallengeView: View {
         }
         .alert("Vuoi un promemoria per la sfida di domani?", isPresented: $offering) {
             Button("No", role: .cancel) {}
-            Button("Sì") { Task { await reminder.accept(); Streak.shared.remind() } }
+            Button("Sì") { Task { await reminder.accept() } }
         }
         }
     }

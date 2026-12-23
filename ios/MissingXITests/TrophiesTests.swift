@@ -22,7 +22,7 @@ import Testing
     }
 
     private func game(_ challenge: Challenge, _ streak: Streak? = nil) -> GameState {
-        let quiet = Streak(defaults: defaults, today: { "2026-12-22" }, dates: { [] }, notify: { _ in })
+        let quiet = Streak(defaults: defaults, today: { "2026-12-22" }, dates: { [] }, changed: {})
         return GameState(challenge: challenge, defaults: defaults, streak: streak ?? quiet, play: { _ in })
     }
 
@@ -209,7 +209,8 @@ import Testing
 
     @Test func aRecordRaisedIsNewAndARecordEqualledIsNot() async {
         var day = ""
-        let streak = Streak(defaults: defaults, today: { day }, dates: { [] }, notify: { _ in })
+        // The only other day published is the 4th, and it is skipped.
+        let streak = Streak(defaults: defaults, today: { day }, dates: { ["2026-12-04"] }, changed: {})
         func win(_ date: String) async -> [String] {
             day = date
             return await unlocked(challenge(date), all(4), streak).flatMap { $0 }.filter { $0.hasPrefix("Record") }
@@ -218,9 +219,6 @@ import Testing
         #expect(await win("2026-12-02") == [])
         #expect(await win("2026-12-03") == ["Record di streak, bronzo"])
 
-        day = "2026-12-04"
-        streak.lost(day)
-        streak.refresh()
         for date in ["2026-12-05", "2026-12-06", "2026-12-07"] { #expect(await win(date) == [], "\(date)") }
         #expect(streak.current == 3 && streak.record == 3)
     }

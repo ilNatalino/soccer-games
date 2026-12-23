@@ -123,14 +123,22 @@ struct RootView: View {
     }
 }
 
-/// The days won in a row; the flame fills once today's challenge is won.
+/// The days in a row; the flame fills once today's challenge counts, and turns blue with eleven out of eleven.
 struct StreakBadge: View {
     private let streak = Streak.shared
 
+    // Not the tricolour of the pennants: a tricolour flame is a political symbol.
+    private var flame: (symbol: String, color: Color) {
+        switch streak.day {
+        case .open, .empty: ("flame", .white)
+        case .done: ("flame.fill", Color(hex: "#ffb02e"))
+        case .perfect: ("flame.fill", Color(hex: "#8fb7ff"))
+        }
+    }
+
     var body: some View {
         HStack(spacing: 4) {
-            Image(systemName: streak.wonToday ? "flame.fill" : "flame")
-                .foregroundStyle(streak.wonToday ? Color(hex: "#ffb02e") : .white)
+            Image(systemName: flame.symbol).foregroundStyle(flame.color)
             Text("\(streak.current)")
                 .font(.headline)
                 .monospacedDigit()
