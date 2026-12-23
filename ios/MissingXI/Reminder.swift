@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import UserNotifications
 
 /// The one reminder a day (see .scratch/streak/spec.md), at 19:00 in Rome, offered once after the first concluded challenge.
@@ -63,10 +64,10 @@ struct Reminder {
     /// Tonight and the 14 days after, so the notices stop by themselves when the app is left alone.
     private static func window(from today: String) -> [String] { Array(sequence(first: today, next: ChallengeFiles.day(after:)).prefix(15)) }
 
-    /// 19:00 in Rome, wherever the phone is: the challenge changes at midnight there.
+    /// 19:00 in Rome, wherever the phone is: the challenge changes at midnight there. The years are ours even if the phone counts others, like the Buddhist ones in Thailand.
     private static func evening(of date: String) -> DateComponents {
         let day = date.split(separator: "-").compactMap { Int($0) }
-        return DateComponents(timeZone: ChallengeFiles.rome, year: day[0], month: day[1], day: day[2], hour: 19, minute: 0)
+        return DateComponents(calendar: Calendar(identifier: .gregorian), timeZone: ChallengeFiles.rome, year: day[0], month: day[1], day: day[2], hour: 19, minute: 0)
     }
 
     /// Another question each day, in turn, or a spare one when the challenge has no answer. The scorers and the 10, often missing, are never one after the other.
@@ -86,7 +87,7 @@ struct Reminder {
     static func notices(now: Date, on: Bool, concluded: Bool, challenge: (String) -> Challenge?, days: (String) -> Int) -> [Notice] {
         guard on else { return [] }
         let dates = window(from: ChallengeFiles.today(now: now))
-        let evening = Calendar(identifier: .gregorian).date(from: evening(of: dates[0]))!
+        let evening = evening(of: dates[0]).date!
         return dates.dropFirst(concluded || now >= evening ? 1 : 0).map { date in
             let streak = days(date)
             // Only the challenges already downloaded can be named.
@@ -117,5 +118,16 @@ struct Reminder {
         center.removePendingNotificationRequests(withIdentifiers: unused(today: today, notices: notices))
         if concluded { center.removeAllDeliveredNotifications() }
         for notice in notices { center.add(request(notice)) }
+    }
+}
+
+/// The taps on the notice, which brings to the match it names wherever the app was left.
+@Observable final class NoticeTap: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = NoticeTap()
+    private(set) var count = 0
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler done: @escaping () -> Void) {
+        count += 1
+        done()
     }
 }

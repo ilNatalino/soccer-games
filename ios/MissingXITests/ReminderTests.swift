@@ -146,7 +146,22 @@ private final class Fixtures {}
         #expect(try trigger("2090-01-15").nextTriggerDate() == Date("2090-01-15T18:00:00Z", strategy: .iso8601))
         #expect(try trigger("2090-07-15").nextTriggerDate() == Date("2090-07-15T17:00:00Z", strategy: .iso8601))
         #expect(try !trigger("2090-01-15").repeats)
+        // Left out, iOS would read the date with the phone's own calendar and time zone: in the Buddhist year 2090 it is long gone.
+        let when = try trigger("2090-01-15").dateComponents
+        #expect(when.calendar?.identifier == .gregorian)
+        #expect(when.timeZone == ChallengeFiles.rome)
         let request = Reminder.request(.init(date: "2090-01-15", body: "La sfida di oggi ti aspetta."))
         #expect(request.identifier == "sfida-2090-01-15" && request.content.title == "Missing XI" && request.content.body == "La sfida di oggi ti aspetta.")
+    }
+
+    /// The tests run inside the app, so this is the delegate it set at launch.
+    @Test @MainActor func aTapOnTheNoticeIsHeard() throws {
+        let app = try #require(UNUserNotificationCenter.current().delegate)
+        let empty = try NSKeyedArchiver.archivedData(withRootObject: "", requiringSecureCoding: true)
+        let response = try #require(UNNotificationResponse(coder: NSKeyedUnarchiver(forReadingFrom: empty)))
+        let taps = NoticeTap.shared.count
+        var done = false
+        app.userNotificationCenter?(.current(), didReceive: response) { done = true }
+        #expect(NoticeTap.shared.count == taps + 1 && done)
     }
 }

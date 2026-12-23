@@ -150,10 +150,22 @@ private final class Fixtures {}
 
     /// The days not downloaded yet will have a challenge too, or the reminder would call a lost streak alive.
     @Test func theDaysAheadCountAsToPlay() {
-        world.dates = (1...15).map(Self.day)
+        // The 16th failed to download, the 17th did not.
+        world.dates = ((1...15) + [17]).map(Self.day)
         let streak = streak()
         play(streak, 1...14)
         #expect([15, 16, 17, 18].map { streak.days(on: Self.day($0)) } == [14, 14, 14, 0])
+    }
+
+    /// Opened with no network after more days than were downloaded: the reminder had better not name the streak than call a lost one alive.
+    @Test func thePastDaysNotDownloadedCountForTheReminder() {
+        world.dates = (1...8).map(Self.day)
+        play(streak(), 1...7)
+        let streak = reopen(on: 10)
+        // The joker covers the 8th, nothing covers the 9th.
+        #expect([10, 11].map { streak.days(on: Self.day($0)) } == [0, 0])
+        // The screen waits for the download.
+        #expect(streak.current == 7)
     }
 
     /// The reminder is set again with the send, before the flips let the screen catch up.
@@ -218,6 +230,22 @@ private final class Fixtures {}
         world.today = Self.day(23)
         await sending.value
         #expect(streak.current == 1 && streak.day == .open)
+    }
+
+    /// Version 1.1 told the streak only of the perfect days: on the day of the update the reminder would ask for a challenge already concluded.
+    @Test func aChallengeConcludedWithVersion11HasNothingLeftToConclude() async throws {
+        play(streak(), 21...21)
+        let streak = reopen(on: 22), files = try #require(Bundle(for: Fixtures.self).resourceURL)
+        // Played with a streak of its own: the one above knows nothing of it.
+        let game = try game(Streak(defaults: UserDefaults(suiteName: UUID().uuidString)!))
+        await guess(game, game.players.prefix(5))
+        GameState.settle(Self.day(22), streak: streak, in: files, defaults: defaults)
+        #expect(!streak.isConcluded(Self.day(22)))
+
+        game.concludeEarly()
+        GameState.settle(Self.day(22), streak: streak, in: files, defaults: defaults)
+        streak.refresh()
+        #expect(streak.isConcluded(Self.day(22)) && streak.day == .empty && streak.current == 1)
     }
 
     @Test func aRevealedNameResetsNothing() async throws {

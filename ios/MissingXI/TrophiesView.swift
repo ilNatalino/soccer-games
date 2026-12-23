@@ -44,6 +44,7 @@ struct TrophiesView: View {
         .foregroundStyle(.white)
         .background(Color(hex: "#10403d"))
         .onAppear { trophies = Trophies.current }
+        .onChange(of: NoticeTap.shared.count) { dismiss() }
         .navigationTitle("Trofei")
         .navigationBarTitleDisplayMode(.inline)
         // The system's back button cannot lose its glass capsule on iOS 26, and hiding it turns the swipe back off.

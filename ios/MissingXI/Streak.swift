@@ -59,17 +59,11 @@ import Observation
 
     /// The streak on `day` if nothing more is played: each skipped day takes a joker, and with too few of them it ends and the jokers stay.
     // shortcut: a day published late counts as skipped, record each file's publication if the calendar ever runs dry.
-    private func standing(_ saved: Saved, on day: String) -> (days: Int, jokers: Int, used: Int) {
-        var skipped = Set(dates().filter { $0 > saved.lastWin && $0 < day })
-        // From today on every day counts: those not downloaded yet will have a challenge too.
-        var ahead = today()
-        while ahead < day {
-            if ahead > saved.lastWin { skipped.insert(ahead) }
-            ahead = ChallengeFiles.day(after: ahead)
-        }
+    private func standing(_ saved: Saved, on day: String, expecting unknown: [String] = []) -> (days: Int, jokers: Int, used: Int) {
+        let skipped = Set((dates() + unknown).filter { $0 > saved.lastWin && $0 < day }).count
         let jokers = saved.jokers ?? 0
-        guard saved.current > 0, skipped.count <= jokers else { return (0, jokers, 0) }
-        return (saved.current, jokers - skipped.count, skipped.count)
+        guard saved.current > 0, skipped <= jokers else { return (0, jokers, 0) }
+        return (saved.current, jokers - skipped, skipped)
     }
 
     /// The challenge of `date` has no shirt left to play. It counts with at least one name guessed, only on its day and only once.
@@ -103,7 +97,11 @@ import Observation
     // Read from the save, not from the screen: the reminder is set again before the flips are over.
 
     /// The days still in a row on `day` if nothing more is played.
-    func days(on day: String) -> Int { standing(saved, on: day).days }
+    func days(on day: String) -> Int {
+        // The days not downloaded yet have a challenge too: those ahead and, with no network, those just gone by.
+        let unknown = min(today(), ChallengeFiles.day(after: dates().max() ?? today()))
+        return standing(saved, on: day, expecting: sequence(first: unknown, next: ChallengeFiles.day(after:)).prefix { $0 < day }).days
+    }
 
     func isConcluded(_ date: String) -> Bool { [saved.lastConcluded, saved.lastWin].contains(date) }
 

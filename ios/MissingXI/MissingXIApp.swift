@@ -1,7 +1,11 @@
 import SwiftUI
+import UserNotifications
 
 @main
 struct MissingXIApp: App {
+    // Set any later, iOS would not tell of the tap that opens the app.
+    init() { UNUserNotificationCenter.current().delegate = NoticeTap.shared }
+
     var body: some Scene {
         WindowGroup {
             RootView()
@@ -88,6 +92,8 @@ struct RootView: View {
         // Also on the way out: iOS may refuse the notices written in the instant after the permission.
         .onChange(of: scenePhase) { if scenePhase == .background { Reminder.reschedule() } }
         .onChange(of: selected) { challenge = ChallengeFiles.saved(date) }
+        // The notice names today's match, and the app may have been left on another day.
+        .onChange(of: NoticeTap.shared.count) { selected = nil }
         // While the app stays open, «Oggi» moves on at Rome's midnight.
         .task(id: today) {
             try? await Task.sleep(for: .seconds(ChallengeFiles.nextMidnight().timeIntervalSinceNow))
@@ -113,6 +119,7 @@ struct RootView: View {
 
     private func refreshToday() {
         today = ChallengeFiles.today()
+        GameState.settle(today)
         Streak.shared.refresh()
         if let selected, !ChallengeFiles.days().contains(selected) { self.selected = nil }
         challenge = ChallengeFiles.saved(date)
