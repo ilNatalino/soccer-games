@@ -14,8 +14,6 @@ struct Trophies {
         var level: Int { thresholds.filter { $0 <= count }.count }
         var next: Int? { thresholds.first { $0 > count } }
         var progress: String { next.map { "\(count) di \($0)" } ?? "\(count), completo" }
-        /// What is left to the next level: «ne mancano 3».
-        var missing: String? { next.map { $0 - count == 1 ? "ne manca 1" : "ne mancano \($0 - count)" } }
     }
 
     struct Feat: Identifiable {
@@ -39,7 +37,6 @@ struct Trophies {
     }
 
     static let levels = ["da sbloccare", "bronzo", "argento", "oro", "tricolore"]
-    private static let streakID = "streak"
 
     /// Only the clubs with a guessed player, the most guessed first.
     let clubs: [Levelled]
@@ -92,7 +89,7 @@ struct Trophies {
             Levelled(id: "starters", name: "Titolari indovinati", count: starters, thresholds: [11, 100, 500, 1000]),
             Levelled(id: "first", name: "Al primo colpo", count: firstTries, thresholds: [1, 10, 50, 200]),
             Levelled(id: "perfect", name: "11 su 11", count: perfect, thresholds: [1, 5, 25, 100]),
-            Levelled(id: Self.streakID, name: "Record di streak", count: record, thresholds: [3, 7, 30, 100]),
+            Levelled(id: "streak", name: "Record di streak", count: record, thresholds: [3, 7, 30, 100]),
             Levelled(id: "goalkeepers", name: "Portieri", count: roles["portiere"] ?? 0, thresholds: [5, 25, 100]),
             Levelled(id: "defenders", name: "Difensori", count: roles["difensore"] ?? 0, thresholds: [10, 50, 200]),
             Levelled(id: "midfielders", name: "Centrocampisti", count: (roles["centrocampista"] ?? 0) + (roles["trequartista"] ?? 0), thresholds: [10, 50, 200]),
@@ -114,16 +111,6 @@ struct Trophies {
 
     /// As they stand on this phone now.
     static var current: Trophies { Trophies(saved(), record: Streak.shared.record) }
-
-    /// «Ci sei quasi»: never the streak, whose missing days would have to come in a row from zero.
-    var nearest: Levelled? { Self.nearest(of: (goals + clubs).filter { $0.id != Self.streakID }) }
-
-    /// The trophy with the largest share of its next level done; on ties, the one missing less.
-    static func nearest(of trophies: [Levelled]) -> Levelled? {
-        trophies.filter { $0.count > 0 }
-            .compactMap { trophy in trophy.next.map { (trophy: trophy, share: Double(trophy.count) / Double($0), missing: $0 - trophy.count) } }
-            .max { ($0.share, $1.missing) < ($1.share, $0.missing) }?.trophy
-    }
 
     /// The levels and feats that `before` did not have.
     func new(since before: Trophies) -> [Won] {

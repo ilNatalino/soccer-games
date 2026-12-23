@@ -4,13 +4,13 @@ import SwiftUI
 struct TrophiesView: View {
     /// Counted when the wall opens: the links that lead here build it long before.
     @State private var trophies: Trophies?
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var textSize
     // Four and three pennants a row, fewer as the text grows.
     @ScaledMetric(relativeTo: .footnote) private var narrow = 80.0
     @ScaledMetric(relativeTo: .footnote) private var wide = 110.0
 
     private static let muted = Color(hex: "#bfe0da")
-    private static let nextFringe = ["e arriva la frangia di bronzo", "e la frangia diventa d’argento", "e la frangia diventa d’oro", "e la frangia diventa tricolore"]
 
     var body: some View {
         ScrollView {
@@ -18,20 +18,6 @@ struct TrophiesView: View {
                 VStack(alignment: .leading, spacing: 32) {
                     streak
                     section("Notifiche") { ReminderToggle() }
-                    if let nearest = trophies.nearest { almost(nearest) }
-                    section("Livelli") {
-                        grid(narrow) {
-                            ForEach(1..<5) { level in
-                                VStack(spacing: 4) {
-                                    PennantView(field: .plain("#234e9d"), level: level).frame(width: 52)
-                                    Text(Trophies.levels[level].capitalized).font(.footnote.weight(.semibold))
-                                }
-                            }
-                        }
-                        // The pictures explain nothing to VoiceOver: the names in order do.
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("Dal primo all’ultimo: bronzo, argento, oro, tricolore")
-                    }
                     section("Club") {
                         if trophies.clubs.isEmpty {
                             Text("Qui arrivano i club dei giocatori che indovini.").font(.callout).foregroundStyle(Self.muted)
@@ -60,16 +46,32 @@ struct TrophiesView: View {
         .onAppear { trophies = Trophies.current }
         .navigationTitle("Trofei")
         .navigationBarTitleDisplayMode(.inline)
+        // The system's back button cannot lose its glass capsule on iOS 26, and hiding it turns the swipe back off.
+        .navigationBarBackButtonHidden()
+        .background { SwipeBack() }
         .toolbar {
             if #available(iOS 26, *) {
+                ToolbarItem(placement: .topBarLeading) { backButton }.sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) { StreakBadge() }.sharedBackgroundVisibility(.hidden)
             } else {
+                ToolbarItem(placement: .topBarLeading) { backButton }
                 ToolbarItem(placement: .topBarTrailing) { StreakBadge() }
             }
         }
         .toolbarBackground(Color.navy, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
+    }
+
+    private var backButton: some View {
+        Button { dismiss() } label: {
+            Image(systemName: "chevron.left")
+                .font(.headline)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(.rect)
+        }
+        .tint(.white)
+        .accessibilityLabel("Indietro")
     }
 
     private var streak: some View {
@@ -85,20 +87,6 @@ struct TrophiesView: View {
             .accessibilityLabel("Streak: \(Streak.daysLabel(streak.current)). Record: \(Streak.daysLabel(streak.record)). Jolly: \(streak.jokers) di \(Streak.maxJokers).")
             Text("Un jolly ogni 7 giorni di fila. Salva la streak se salti un giorno.").font(.callout).foregroundStyle(Self.muted)
         }
-    }
-
-    /// «Ci sei quasi».
-    private func almost(_ trophy: Trophies.Levelled) -> some View {
-        let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(spacing: 14))
-        return layout {
-            PennantView(trophy).frame(width: 96)
-            VStack(alignment: .leading, spacing: 5) {
-                Text("\(trophy.name): \(trophy.missing ?? "")").font(.title3.weight(.heavy))
-                Text(Self.nextFringe[trophy.level]).font(.callout).foregroundStyle(Color(hex: "#ffe08a"))
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Ci sei quasi. \(trophy.name): \(trophy.missing ?? "") \(Self.nextFringe[trophy.level])")
     }
 
     private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
@@ -128,6 +116,32 @@ struct TrophiesView: View {
             .multilineTextAlignment(.center)
         }
         .accessibilityElement(children: .ignore)
+    }
+}
+
+/// Keeps the swipe back alive on a screen without the system's back button, by lifting the check that refuses it.
+private struct SwipeBack: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> UIViewController { Controller() }
+    func updateUIViewController(_ controller: UIViewController, context: Context) {}
+
+    private final class Controller: UIViewController {
+        private var lifted: [(gesture: UIGestureRecognizer, check: UIGestureRecognizerDelegate?)] = []
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard lifted.isEmpty, let navigation = navigationController else { return }
+            var gestures = [navigation.interactivePopGestureRecognizer]
+            if #available(iOS 26, *) { gestures.append(navigation.interactiveContentPopGestureRecognizer) }
+            lifted = gestures.compactMap { $0 }.map { ($0, $0.delegate) }
+            for (gesture, _) in lifted { gesture.delegate = nil }
+        }
+
+        // Without its check a swipe on the first screen would freeze the app.
+        override func viewWillDisappear(_ animated: Bool) {
+            super.viewWillDisappear(animated)
+            for (gesture, check) in lifted { gesture.delegate = check }
+            lifted = []
+        }
     }
 }
 

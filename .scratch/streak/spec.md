@@ -105,7 +105,7 @@ Se quella sera la streak è ancora viva, contando anche i jolly, si aggiunge: «
 
 ### Nella bacheca
 
-Si apre ancora toccando la fiamma. In cima, prima di «Ci sei quasi», ci sono due sezioni nuove. «Notifiche» sta in alto, così si trova senza scorrere tutti i trofei:
+Si apre ancora toccando la fiamma. In cima, prima dei club, ci sono due sezioni nuove. «Notifiche» sta in alto, così si trova senza scorrere tutti i trofei:
 
 ```
  Streak

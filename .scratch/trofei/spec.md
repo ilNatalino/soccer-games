@@ -51,11 +51,9 @@ Le soglie sono stime: l'app non raccoglie statistiche. Vanno provate su salvatag
 
 Si apre toccando la fiamma in alto a sinistra. È la variante 8A, «Frange di metallo»: [immagine](gagliardetti-8a.png), [originale](https://claude.ai/artifact/Migr4mMzkvjPBCUJqUzPHv#artboard-GagliardettiA). Fondo verde `#10403d`, sotto la barra blu dell'app. Dall'alto:
 
-1. **Ci sei quasi**, con il gagliardetto del trofeo più vicino: «AS Roma: ne mancano 3», e sotto «e la frangia diventa d'oro». Al singolare: «ne manca 1».
-2. **Livelli**: i quattro contorni con il loro nome.
-3. **Club**, quattro per riga, dal più indovinato. Finché è vuota: «Qui arrivano i club dei giocatori che indovini.»
-4. **Traguardi**, tre per riga: gli altri otto trofei a livelli.
-5. **Imprese**, tre per riga: i sei trofei unici.
+1. **Club**, quattro per riga, dal più indovinato. Finché è vuota: «Qui arrivano i club dei giocatori che indovini.»
+2. **Traguardi**, tre per riga: gli altri otto trofei a livelli.
+3. **Imprese**, tre per riga: i sei trofei unici.
 
 Il contorno dice il livello:
 
@@ -88,13 +86,7 @@ Appena un nome giusto sblocca un trofeo, il gagliardetto esce dall'alto dello sc
 
 ### A sfida conclusa
 
-Nel [riepilogo della sfida](../riepilogo/spec.md) non compaiono né i trofei vinti né «Ci sei quasi»: stanno nel pop-up e nella bacheca. Il gagliardetto del riepilogo usa gli stessi bordi ma non è un trofeo.
-
-### Come si sceglie «Ci sei quasi»
-
-- È il trofeo a livelli con la parte più grande già fatta verso il prossimo livello. A parità vince quello a cui manca meno.
-- Il record di streak è escluso: per batterlo bisogna ripartire da zero, quindi «ne mancano 9» sarebbe falso.
-- Se tutti i trofei sono completi, o non c'è ancora nessun nome indovinato, la riga non compare.
+Nel [riepilogo della sfida](../riepilogo/spec.md) non compaiono i trofei vinti: stanno nel pop-up e nella bacheca. Il gagliardetto del riepilogo usa gli stessi bordi ma non è un trofeo.
 
 ### VoiceOver
 
@@ -130,7 +122,6 @@ Con test automatici:
 - lo stesso giocatore in due sfide dello stesso club vale uno per il club e due per il totale;
 - Giramondo richiede due club diversi, Fedelissimo tre sfide;
 - due file con lo stesso `team_id` e nomi diversi danno un solo club;
-- «Ci sei quasi» sceglie il trofeo più vicino e mai il record di streak;
 - ogni nome sblocca solo i suoi trofei, un nome sbagliato nessuno, e un record di streak eguagliato non si annuncia.
 
 Nel simulatore: la bacheca vuota, a metà e piena, l'apertura dalla fiamma, il pop-up sopra il pannello e i tocchi sotto, il testo grande e VoiceOver.

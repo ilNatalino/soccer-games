@@ -60,7 +60,6 @@ import Testing
         #expect([9, 10, 19, 20, 49, 50, 52].map { club($0).level } == [0, 1, 1, 2, 2, 3, 3])
         #expect([0, 10, 20, 50].map { club($0).next } == [10, 20, 50, nil])
         #expect(club(47).progress == "47 di 50" && club(52).progress == "52, completo")
-        #expect(club(47).missing == "ne mancano 3" && club(49).missing == "ne manca 1")
     }
 
     // Counting
@@ -147,27 +146,6 @@ import Testing
         await play(thirtyOne, all(3).merging(["p1": 2, "p2": 2]) { $1 })
         #expect(won(trophies(thirty)) == ["Occhio di falco"])
         #expect(won(trophies(thirtyOne)) == [])
-    }
-
-    // «Ci sei quasi»
-
-    @Test func theNearestIsTheFullestAndOnTiesTheOneMissingLess() async {
-        #expect(trophies(challenge("2026-12-01")).nearest == nil)
-        // Nine of ten for the club beats nine of eleven starters.
-        let played = challenge("2026-12-01")
-        await play(played, ["p1": 2, "p2": 2, "p3": 2, "p6": 2, "p7": 2, "p8": 2, "p9": 2, "p10": 2, "p11": 2])
-        #expect(trophies(played).nearest?.name == "Juventus")
-
-        func trophy(_ id: String, _ count: Int, _ thresholds: [Int]) -> Trophies.Levelled { .init(id: id, name: id, count: count, thresholds: thresholds) }
-        #expect(Trophies.nearest(of: [trophy("a", 45, [50]), trophy("b", 9, [10]), trophy("c", 90, [100])])?.id == "b")
-        #expect(Trophies.nearest(of: [trophy("a", 50, [50]), trophy("b", 0, [10])]) == nil)
-    }
-
-    /// The missing days would have to come in a row, from zero.
-    @Test func theStreakIsNeverTheNearest() async {
-        let played = challenge("2026-12-01")
-        await play(played, ["p1": 2])
-        #expect(trophies(played, record: 99).nearest?.name == "Portieri")
     }
 
     // The pop-up
