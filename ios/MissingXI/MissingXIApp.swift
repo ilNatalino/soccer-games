@@ -81,9 +81,12 @@ struct RootView: View {
             index = await ChallengeFiles.sync()
             synced = true
             challenge = ChallengeFiles.saved(date)
-            // The files of the days away may have just arrived.
+            // The files of the days away, and those the reminder names, may have just arrived.
             Streak.shared.refresh()
+            Reminder.reschedule()
         }
+        // Also on the way out: iOS may refuse the notices written in the instant after the permission.
+        .onChange(of: scenePhase) { if scenePhase == .background { Reminder.reschedule() } }
         .onChange(of: selected) { challenge = ChallengeFiles.saved(date) }
         // While the app stays open, «Oggi» moves on at Rome's midnight.
         .task(id: today) {

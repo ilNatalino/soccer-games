@@ -3,7 +3,7 @@ import Observation
 
 /// The challenges of the day concluded in a row, and the jokers that cover the skipped days (see .scratch/streak/spec.md), saved on the phone.
 @Observable final class Streak {
-    static let shared = Streak()
+    static let shared = Streak(changed: Reminder.reschedule)
     static let maxJokers = 2
 
     /// Today's challenge: `empty` is concluded with no name guessed, so it does not count.

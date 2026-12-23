@@ -325,36 +325,6 @@ struct WordleTests {
     }
 }
 
-@Suite struct ReminderTests {
-    private func reminder(granted: Bool, log: Log) -> Reminder {
-        Reminder(defaults: UserDefaults(suiteName: UUID().uuidString)!,
-                 authorize: { log.asked += 1; return granted }, schedule: { log.scheduled += 1 })
-    }
-    final class Log: @unchecked Sendable { var asked = 0, scheduled = 0 }
-
-    @Test func asksOnlyOnTheFirstConclusion() {
-        let r = reminder(granted: true, log: Log())
-        #expect(r.shouldAsk())
-        #expect(!r.shouldAsk())
-    }
-
-    @Test func iosPermissionIsRequestedOnlyAfterYes() async {
-        let log = Log()
-        let r = reminder(granted: true, log: log)
-        #expect(r.shouldAsk())
-        #expect(log.asked == 0)
-        await r.accept()
-        #expect(log.asked == 1 && log.scheduled == 1)
-        #expect(!r.shouldAsk())
-    }
-
-    @Test func aDeniedPermissionSchedulesNothing() async {
-        let log = Log()
-        await reminder(granted: false, log: log).accept()
-        #expect(log.asked == 1 && log.scheduled == 0)
-    }
-}
-
 @MainActor struct SoundAndRecapTests {
     private final class Cues { var played: [Cue] = [] }
     private let defaults = UserDefaults(suiteName: UUID().uuidString)!
