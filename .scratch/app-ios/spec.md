@@ -53,7 +53,7 @@ Le regole del gioco restano quelle della [prima versione MVP](../mvp/spec.md) e 
 
 ### Promemoria
 
-Vale fino alla versione 1.1. Da quella dopo c'è una notifica alle 19:00 che nomina la partita e si spegne anche dall'app: la descrive la [spec della streak](../streak/spec.md).
+Vale fino alla versione 1.1. Da quella dopo c'è una notifica alle 19:00 che nomina la partita: la descrive la [spec della streak](../streak/spec.md).
 
 - Quando concludi la prima sfida, l'app chiede «Vuoi un promemoria per la sfida di domani?». Solo se rispondi sì compare la richiesta di permesso di iOS.
 - Il promemoria è una notifica locale che si ripete ogni giorno alle 9:00, ora del telefono, con un testo che non rivela la partita. Si spegne dalle Impostazioni di iOS.

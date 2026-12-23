@@ -47,7 +47,7 @@ Un obiettivo raggiunto giocando, mostrato come gagliardetto. È a livelli (bronz
 _Avoid_: Achievement, medaglia, coppa.
 
 **Bacheca**:
-La schermata dell'app che raccoglie i trofei. In cima ha la streak, i jolly e l'interruttore del promemoria.
+La schermata dell'app che raccoglie i trofei. In cima ha la streak, il record e i jolly.
 
 **Riepilogo**:
 Quello che l'app mostra sotto il campo a sfida conclusa: il gagliardetto della sfida, i numeri e le ultime sette sfide. Sul sito al suo posto c'è la prima pagina di un giornale.

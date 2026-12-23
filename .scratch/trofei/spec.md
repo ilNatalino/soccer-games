@@ -90,7 +90,7 @@ Nel [riepilogo della sfida](../riepilogo/spec.md) non compaiono i trofei vinti: 
 
 ### VoiceOver
 
-- La fiamma diventa un pulsante: legge la streak come oggi, poi «Apre streak, notifiche e trofei».
+- La fiamma diventa un pulsante: legge la streak come oggi, poi «Apre streak e trofei».
 - Ogni gagliardetto si legge intero: «AS Roma, livello argento, 47 di 50». Quelli chiusi: «Occhio di falco, da sbloccare, 11 su 11 in 30 tentativi al massimo».
 
 ## Approcci considerati

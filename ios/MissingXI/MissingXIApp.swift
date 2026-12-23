@@ -103,7 +103,7 @@ struct RootView: View {
 
     private var trophiesLink: some View {
         NavigationLink { TrophiesView() } label: { StreakBadge() }
-            .accessibilityHint("Apre streak, notifiche e trofei")
+            .accessibilityHint("Apre streak e trofei")
     }
 
     private var soundButton: some View {
@@ -138,7 +138,7 @@ struct StreakBadge: View {
     private let streak = Streak.shared
 
     // Not the tricolour of the pennants: a tricolour flame is a political symbol.
-    private var flame: (symbol: String, color: Color) {
+    var flame: (symbol: String, color: Color) {
         switch streak.day {
         case .open, .empty: ("flame", .white)
         case .done: ("flame.fill", Color(hex: "#ffb02e"))

@@ -9,6 +9,8 @@ struct TrophiesView: View {
     // Four and three pennants a row, fewer as the text grows.
     @ScaledMetric(relativeTo: .footnote) private var narrow = 80.0
     @ScaledMetric(relativeTo: .footnote) private var wide = 110.0
+    /// The star on the joker's card, growing with the card.
+    @ScaledMetric(relativeTo: .largeTitle) private var star = 13.0
 
     private static let muted = Color(hex: "#bfe0da")
 
@@ -17,7 +19,6 @@ struct TrophiesView: View {
             if let trophies {
                 VStack(alignment: .leading, spacing: 32) {
                     streak
-                    section("Notifiche") { ReminderToggle() }
                     section("Club") {
                         if trophies.clubs.isEmpty {
                             Text("Qui arrivano i club dei giocatori che indovini.").font(.callout).foregroundStyle(Self.muted)
@@ -77,16 +78,39 @@ struct TrophiesView: View {
 
     private var streak: some View {
         let streak = Streak.shared
-        let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 14)) : AnyLayout(HStackLayout(spacing: 0))
+        // From the bottom: the icons are not all as tall, the numbers are.
+        let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 14)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: 0))
         return section("Streak") {
             layout {
-                BigNumber("\(streak.current)", streak.current == 1 ? "giorno" : "giorni")
-                BigNumber("\(streak.record)", "record")
-                BigNumber("\(streak.jokers) di \(Streak.maxJokers)", "jolly")
+                icon("flame") { BigNumber("\(streak.current)", streak.current == 1 ? "giorno" : "giorni") }
+                icon("trophy") { BigNumber("\(streak.record)", "record") }
+                icon("rectangle.portrait.on.rectangle.portrait.angled", starred: true) { BigNumber("\(streak.jokers)/\(Streak.maxJokers)", "jolly") }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Streak: \(Streak.daysLabel(streak.current)). Record: \(Streak.daysLabel(streak.record)). Jolly: \(streak.jokers) di \(Streak.maxJokers).")
-            Text("Un jolly ogni 7 giorni di fila. Salva la streak se salti un giorno.").font(.callout).foregroundStyle(Self.muted)
+        }
+    }
+
+    /// Every icon looks like the bar's flame: an outline until today's challenge counts, then filled with its colour.
+    private func icon(_ symbol: String, starred: Bool = false, @ViewBuilder number: () -> some View) -> some View {
+        let flame = StreakBadge().flame, filled = flame.symbol != "flame"
+        return VStack(spacing: 4) {
+            // Filled or not, it takes the room of its outline: the filled card alone would sit higher than the others.
+            Image(systemName: symbol).hidden()
+                .overlay(alignment: .centerLastTextBaseline) { Image(systemName: filled ? symbol + ".fill" : symbol) }
+                .overlay(alignment: .centerLastTextBaseline) {
+                    // In the middle of the front card, and cut out of it once filled.
+                    if starred {
+                        Image(systemName: "star.fill")
+                            .font(.system(size: star))
+                            .offset(x: star * 0.37, y: star * -0.23)
+                            .blendMode(filled ? .destinationOut : .normal)
+                    }
+                }
+                .font(.largeTitle)
+                .compositingGroup()
+                .foregroundStyle(flame.color)
+            number()
         }
     }
 

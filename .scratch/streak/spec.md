@@ -75,16 +75,10 @@ Se quella sera la streak è ancora viva, contando anche i jolly, si aggiunge: «
 - La partita si conosce solo per le sfide già scaricate: da 2 a 8 giorni avanti, secondo quanto manca all'aggiornamento del sabato. Per gli altri giorni il testo è «La sfida di oggi ti aspetta.»
 - Dopo 14 giorni senza aprire l'app le notifiche smettono. Riprendono alla prima apertura.
 
-### Permesso e sezione «Notifiche»
+### Permesso
 
 - Dopo la prima sfida conclusa resta la domanda di oggi: «Vuoi un promemoria per la sfida di domani?»
-- Nella bacheca c'è la sezione «Notifiche», con l'interruttore «Promemoria alle 19:00». Serve a chi cambia idea, in un senso o nell'altro:
-
-| Permesso di iOS | L'interruttore | Se lo tocchi |
-|---|---|---|
-| Mai chiesto | Spento | Compare la richiesta di iOS; resta acceso solo con un sì |
-| Dato | Come l'hai lasciato, acceso la prima volta | Si accende o si spegne |
-| Negato | Spento | Si aprono le impostazioni delle notifiche dell'app |
+- Si spegne e si riaccende da Impostazioni → Notifiche → Gol Games. Chi risponde no alla domanda non ha un altro modo di accenderlo.
 
 ## Cosa si vede
 
@@ -106,21 +100,15 @@ Se quella sera la streak è ancora viva, contando anche i jolly, si aggiunge: «
 
 ### Nella bacheca
 
-Si apre ancora toccando la fiamma. In cima, prima dei club, ci sono due sezioni nuove. «Notifiche» sta in alto, così si trova senza scorrere tutti i trofei:
+Si apre ancora toccando la fiamma. In cima, prima dei club, c'è una sezione nuova:
 
 ```
  Streak
-    5            12           1 di 2
+    5            12            1/2
   giorni       record         jolly
- Un jolly ogni 7 giorni di fila. Salva la
- streak se salti un giorno.
-
- Notifiche
- Promemoria alle 19:00              ( ●)
- Solo se non hai ancora concluso la sfida.
 ```
 
-Con il permesso negato, sotto l'interruttore si legge invece: «Le notifiche sono bloccate nelle impostazioni di iOS.»
+Sopra ogni numero c'è la sua icona: una fiamma per i giorni, una coppa per il record, due carte con una stella per i jolly. Tutte e tre seguono la fiamma della barra: solo contorno finché la sfida di oggi è da concludere, poi piene e del suo colore.
 
 ### Quando un jolly si guadagna o si usa
 
@@ -156,9 +144,9 @@ Con il permesso negato, sotto l'interruttore si legge invece: «Le notifiche son
 
 ## Cosa si tocca
 
-- App: `Streak` (regola, jolly, salvataggio), `GameState` (quando una sfida è fatta), `Reminder` (le notifiche dei 14 giorni, le vecchie da togliere), `ChallengeView` (avviso del jolly usato), `RecapView` (jolly guadagnato), `StreakBadge` e `RootView`, `TrophiesView` (sezioni «Streak» e «Notifiche»).
-- `public/privacy.html`: i jolly e la scelta del promemoria tra i dati sul dispositivo, e una sola notifica alle 19:00. Va pubblicata insieme all'aggiornamento, perché la 1.1 usa ancora le vecchie regole.
-- `public/supporto.html`: come funzionano streak e jolly, e come si spegne il promemoria dall'app.
+- App: `Streak` (regola, jolly, salvataggio), `GameState` (quando una sfida è fatta), `Reminder` (le notifiche dei 14 giorni, le vecchie da togliere), `ChallengeView` (avviso del jolly usato), `RecapView` (jolly guadagnato), `StreakBadge` e `RootView`, `TrophiesView` (sezione «Streak»).
+- `public/privacy.html`: i jolly tra i dati sul dispositivo, e una sola notifica alle 19:00. Va pubblicata insieme all'aggiornamento, perché la 1.1 usa ancora le vecchie regole.
+- `public/supporto.html`: come funzionano streak e jolly, e come si spegne il promemoria.
 - `CONTEXT.md`: la voce «Streak» e una nuova voce «Jolly».
 - Le altre spec: l'obiettivo dei [trofei](../trofei/spec.md), che dice «la streak premia solo la sfida perfetta», e il promemoria nella [prima spec dell'app](../app-ios/spec.md), che era alle 9:00 e non rivelava la partita.
 
@@ -171,7 +159,7 @@ Il salvataggio resta di Missing XI, non di tutta Gol Games: un secondo gioco avr
 - Streak e jolly sul sito.
 - Sincronizzazione iCloud: streak e jolly si perdono eliminando l'app.
 - Una streak separata per gli 11 su 11 di fila.
-- Una schermata di impostazioni: per un solo interruttore basta una sezione.
+- Un interruttore del promemoria nell'app: si spegne dalle Impostazioni di iOS.
 - Scelta dell'ora del promemoria.
 - Download delle sfide ad app chiusa, per conoscere più partite in anticipo.
 - Difese contro chi sposta la data del telefono, finché non c'è una classifica.
@@ -193,8 +181,8 @@ Con test automatici:
 - la sera di una sfida conclusa non c'è notifica, e non ce n'è mai più di una al giorno;
 - la domanda non si ripete per due giorni di fila e, senza marcatori o senza il 10, usa quella di riserva;
 - la frase sulla streak compare solo nei giorni in cui la streak è ancora viva;
-- le notifiche della 1.1 vengono tolte, e con l'interruttore spento non se ne programma nessuna.
+- le notifiche della 1.1 vengono tolte.
 
-Nel simulatore: le quattro fiamme, la bacheca con 0, 1 e 2 jolly, i messaggi del jolly guadagnato e usato, la sezione «Notifiche» nei tre stati del permesso, il testo grande e VoiceOver.
+Nel simulatore: le quattro fiamme, la bacheca con 0, 1 e 2 jolly, i messaggi del jolly guadagnato e usato, il testo grande e VoiceOver.
 
 Su un iPhone reale: l'arrivo alle 19:00, l'aggiornamento sopra la 1.1 con il promemoria già accettato, e la mezzanotte con l'app aperta.
