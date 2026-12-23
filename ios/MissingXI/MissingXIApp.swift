@@ -22,6 +22,7 @@ struct RootView: View {
     @State private var index: ChallengeIndex?
     @State private var synced = false
     @State private var splash = true
+    @State private var explaining = false
 
     private var date: String { selected ?? today }
 
@@ -31,7 +32,7 @@ struct RootView: View {
                 CalendarView(days: ChallengeFiles.days().reversed(), today: today, selected: date) { selected = $0 == today ? nil : $0 }
                 Group {
                     if let challenge {
-                        ChallengeView(challenge: challenge, days: ChallengeFiles.days()).id(challenge.date)
+                        ChallengeView(challenge: challenge, days: ChallengeFiles.days()) { explaining = true }.id(challenge.date)
                     } else if !synced {
                         ProgressView()
                     } else {
@@ -75,9 +76,13 @@ struct RootView: View {
         }
         .overlay {
             if splash {
-                SplashView { withAnimation(.easeOut(duration: 0.25).delay(0.4)) { splash = false } }
+                SplashView {
+                    withAnimation(.easeOut(duration: 0.25).delay(0.4)) { splash = false } completion: { explaining = HowToPlayView.isNeeded() }
+                }
             }
         }
+        // Seen once closed, also by dragging it down.
+        .sheet(isPresented: $explaining, onDismiss: { HowToPlayView.markSeen() }) { HowToPlayView() }
         // On every opening and return to the foreground: a new day, then the saved file at once, then the download.
         .task(id: scenePhase) {
             guard scenePhase == .active else { return }
@@ -93,7 +98,10 @@ struct RootView: View {
         .onChange(of: scenePhase) { if scenePhase == .background { Reminder.reschedule() } }
         .onChange(of: selected) { challenge = ChallengeFiles.saved(date) }
         // The notice names today's match, and the app may have been left on another day.
-        .onChange(of: NoticeTap.shared.count) { selected = nil }
+        .onChange(of: NoticeTap.shared.count) {
+            selected = nil
+            explaining = false
+        }
         // While the app stays open, «Oggi» moves on at Rome's midnight.
         .task(id: today) {
             try? await Task.sleep(for: .seconds(ChallengeFiles.nextMidnight().timeIntervalSinceNow))

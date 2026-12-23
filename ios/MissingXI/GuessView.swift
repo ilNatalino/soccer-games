@@ -211,7 +211,7 @@ private struct GuessRow: View {
 }
 
 /// One cell; while its row reveals it stays blank until its turn, then takes the colour and lifts 2 pt.
-private struct LetterTile: View {
+struct LetterTile: View {
     let letter: String?
     let feedback: Feedback?
     let delay: Double
@@ -249,7 +249,7 @@ private struct LetterTile: View {
     }
 }
 
-private extension Feedback {
+extension Feedback {
     var color: Color {
         switch self {
         case .correct: Color(hex: "#28644d")

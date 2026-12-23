@@ -4,6 +4,7 @@ struct ChallengeView: View {
     let challenge: Challenge
     /// The calendar's days, today first.
     let days: [String]
+    let howToPlay: () -> Void
     @State private var state: GameState
     @State private var confirming = false
     @State private var concluding = false
@@ -12,9 +13,10 @@ struct ChallengeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let reminder = Reminder()
 
-    init(challenge: Challenge, days: [String]) {
+    init(challenge: Challenge, days: [String], howToPlay: @escaping () -> Void) {
         self.challenge = challenge
         self.days = days
+        self.howToPlay = howToPlay
         _state = State(initialValue: GameState(challenge: challenge))
     }
 
@@ -82,10 +84,10 @@ struct ChallengeView: View {
                         }
                     }
                 }
-                // App Review wants the privacy policy reachable from inside the app.
-                HStack(spacing: 20) {
-                    Link("Supporto", destination: ChallengeFiles.baseURL.appending(path: "supporto.html"))
-                    Link("Privacy", destination: ChallengeFiles.baseURL.appending(path: "privacy.html"))
+                // In a column when large text leaves no room for the row.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 20) { links }
+                    VStack(spacing: 12) { links }
                 }
                 .font(.footnote)
                 .tint(Color.muted)
@@ -116,6 +118,13 @@ struct ChallengeView: View {
             Button("Sì") { Task { await reminder.accept() } }
         }
         }
+    }
+
+    // App Review wants the privacy policy reachable from inside the app.
+    @ViewBuilder private var links: some View {
+        Button("Come si gioca", action: howToPlay)
+        Link("Supporto", destination: ChallengeFiles.baseURL.appending(path: "supporto.html"))
+        Link("Privacy", destination: ChallengeFiles.baseURL.appending(path: "privacy.html"))
     }
 }
 
