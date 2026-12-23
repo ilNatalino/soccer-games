@@ -8,8 +8,7 @@ struct RecapView: View {
     @State private var landed: Bool
     /// The results in the row, by date.
     @State private var games: [String: GameState] = [:]
-    // The sizes of the chosen mockup (variant 6D), growing with the text.
-    @ScaledMetric(relativeTo: .title) private var numberSize = 30.0
+    // The size of the chosen mockup (variant 6D), growing with the text.
     @ScaledMetric(relativeTo: .title) private var headlineSize = 26.0
     /// Holds «primo colpo» on either side, so the pennant stays in the middle and narrows as the text grows.
     @ScaledMetric(relativeTo: .footnote) private var side = 72.0
@@ -36,6 +35,12 @@ struct RecapView: View {
         let recap = state.recap
         VStack(spacing: 0) {
             result
+            if state.challenge.date == days.first, Streak.shared.earnedJoker {
+                Text("Hai un jolly in più: salva la streak se salti un giorno.")
+                    .font(.subheadline.weight(.semibold))
+                    .multilineTextAlignment(.center)
+                    .padding(.vertical, 8)
+            }
             Group {
                 Text(recap.headline)
                     .font(.system(size: headlineSize, weight: .heavy))
@@ -84,10 +89,10 @@ struct RecapView: View {
     private var result: some View {
         let streak = Streak.shared
         let pennant = PennantView(state).frame(minWidth: 88, idealWidth: 88, maxWidth: 164)
-        let tries = number(state.totalAttempts, state.totalAttempts == 1 ? "tentativo" : "tentativi")
-        let first = number(state.firstTries, "primo colpo")
-        let current = number(streak.current, "streak")
-        let record = number(streak.record, "record")
+        let tries = BigNumber("\(state.totalAttempts)", state.totalAttempts == 1 ? "tentativo" : "tentativi")
+        let first = BigNumber("\(state.firstTries)", "primo colpo")
+        let current = BigNumber("\(streak.current)", "streak")
+        let record = BigNumber("\(streak.record)", "record")
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 0) {
                 VStack(spacing: 24) { tries; first }.padding(.top, 6).frame(minWidth: side)
@@ -107,16 +112,6 @@ struct RecapView: View {
         .accessibilityLabel("\(state.guessedCount) su \(state.players.count) indovinati, \(GameState.attemptsLabel(state.totalAttempts)), \(state.firstTries) al primo colpo. Streak: \(Streak.daysLabel(streak.current)). Record: \(Streak.daysLabel(streak.record)).")
     }
 
-    private func number(_ value: Int, _ label: String) -> some View {
-        VStack(spacing: 0) {
-            Text("\(value)").font(.system(size: numberSize, weight: .heavy)).tracking(-0.8)
-            Text(label).font(.footnote).foregroundStyle(Self.muted)
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(0.5)
-        .frame(maxWidth: .infinity)
-    }
-
     private func day(_ date: String) -> some View {
         let game = games[date], shown = date == state.challenge.date
         return VStack(spacing: 0) {
@@ -130,5 +125,28 @@ struct RecapView: View {
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(name(date, .wide)): \(game.map { "\($0.guessedCount) su \($0.players.count)" } ?? "non conclusa")")
+    }
+}
+
+/// A large number over its name, in the recap and on the trophy wall.
+struct BigNumber: View {
+    let value: String
+    let label: String
+    // The size of the recap's mockup, growing with the text.
+    @ScaledMetric(relativeTo: .title) private var size = 30.0
+
+    init(_ value: String, _ label: String) {
+        self.value = value
+        self.label = label
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(value).font(.system(size: size, weight: .heavy)).tracking(-0.8)
+            Text(label).font(.footnote).foregroundStyle(Color(hex: "#bfe0da"))
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.5)
+        .frame(maxWidth: .infinity)
     }
 }

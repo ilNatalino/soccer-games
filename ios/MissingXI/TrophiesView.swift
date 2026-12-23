@@ -16,6 +16,7 @@ struct TrophiesView: View {
         ScrollView {
             if let trophies {
                 VStack(alignment: .leading, spacing: 32) {
+                    streak
                     if let nearest = trophies.nearest { almost(nearest) }
                     section("Livelli") {
                         grid(narrow) {
@@ -68,6 +69,21 @@ struct TrophiesView: View {
         .toolbarBackground(Color.navy, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
+    }
+
+    private var streak: some View {
+        let streak = Streak.shared
+        let layout = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 14)) : AnyLayout(HStackLayout(spacing: 0))
+        return section("Streak") {
+            layout {
+                BigNumber("\(streak.current)", streak.current == 1 ? "giorno" : "giorni")
+                BigNumber("\(streak.record)", "record")
+                BigNumber("\(streak.jokers) di \(Streak.maxJokers)", "jolly")
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Streak: \(Streak.daysLabel(streak.current)). Record: \(Streak.daysLabel(streak.record)). Jolly: \(streak.jokers) di \(Streak.maxJokers).")
+            Text("Un jolly ogni 7 giorni di fila. Salva la streak se salti un giorno.").font(.callout).foregroundStyle(Self.muted)
+        }
     }
 
     /// «Ci sei quasi».

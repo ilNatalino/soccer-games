@@ -97,7 +97,7 @@ struct RootView: View {
 
     private var trophiesLink: some View {
         NavigationLink { TrophiesView() } label: { StreakBadge() }
-            .accessibilityHint("Apre i trofei")
+            .accessibilityHint("Apre streak, notifiche e trofei")
     }
 
     private var soundButton: some View {

@@ -207,6 +207,18 @@ import Testing
         #expect(await unlocked(challenge("2026-12-22"), ["p1": 1], among: [old]) == [[]])
     }
 
+    /// Ten names are enough for the day to count, so the pop-up must look after the last shirt even when it is revealed.
+    @Test func aLastWrongNameCanRaiseTheRecord() async {
+        var day = ""
+        let streak = Streak(defaults: defaults, today: { day }, dates: { [] }, changed: {})
+        for date in ["2026-12-01", "2026-12-02"] {
+            day = date
+            await play(challenge(date), all(4), streak)
+        }
+        day = "2026-12-03"
+        #expect(await unlocked(challenge(day), all(4).merging(["p11": 7]) { $1 }, streak).last == ["Record di streak, bronzo"])
+    }
+
     @Test func aRecordRaisedIsNewAndARecordEqualledIsNot() async {
         var day = ""
         // The only other day published is the 4th, and it is skipped.
