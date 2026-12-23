@@ -74,7 +74,7 @@ Il contorno dice il livello:
 
 ### Il pop-up
 
-Appena un nome giusto sblocca un trofeo, il gagliardetto esce dall'alto dello schermo come i trofei delle console:
+Appena un tentativo o «Concludi» sblocca un trofeo, il gagliardetto esce dall'alto dello schermo come i trofei delle console:
 
 - arriva quando le lettere hanno finito di girare, così non anticipa l'esito, e sta sopra anche al pannello del tentativo;
 - un cerchio con il gagliardetto che oscilla si allarga in «Nuovo gagliardetto» e «Portieri, argento», resta circa tre secondi e si richiude;
@@ -122,6 +122,6 @@ Con test automatici:
 - lo stesso giocatore in due sfide dello stesso club vale uno per il club e due per il totale;
 - Giramondo richiede due club diversi, Fedelissimo tre sfide;
 - due file con lo stesso `team_id` e nomi diversi danno un solo club;
-- ogni nome sblocca solo i suoi trofei, un nome sbagliato nessuno, e un record di streak eguagliato non si annuncia.
+- ogni nome sblocca solo i suoi trofei; un nome sbagliato nessuno, a meno che chiuda la sfida di oggi e alzi il record di streak; un record eguagliato non si annuncia.
 
 Nel simulatore: la bacheca vuota, a metà e piena, l'apertura dalla fiamma, il pop-up sopra il pannello e i tocchi sotto, il testo grande e VoiceOver.

@@ -48,6 +48,7 @@ Una sola notifica al giorno, alle **19:00 ora italiana**. Sostituisce quella del
 - Arriva solo se la sfida di oggi non è ancora conclusa. Se è già arrivata, sparisce dal Centro Notifiche quando la concludi.
 - L'ora è italiana anche all'estero, perché la sfida cambia alla mezzanotte italiana.
 - È programmata sul telefono, senza server.
+- Se la tocchi si apre la sfida di oggi, anche se avevi lasciato l'app su un altro giorno o nella bacheca.
 
 ### Il testo
 
@@ -66,11 +67,11 @@ La domanda ruota ogni giorno in quest'ordine, quindi non è mai la stessa per du
 
 Nelle 43 sfide pubblicate finora portiere e attaccanti ci sono sempre, un marcatore della squadra da indovinare in 34 e un titolare con il 10 in 20.
 
-Se quella sera la streak è ancora viva, contando anche i jolly, si aggiunge: «Continua la tua streak di 5 giorni.» Con 1: «di 1 giorno». Se si è persa, la notifica non ne parla.
+Se quella sera la streak è ancora viva, contando anche i jolly, si aggiunge: «Continua la tua streak di 5 giorni.» Con 1: «di 1 giorno». Se si è persa, la notifica non ne parla. Senza rete, i giorni passati non ancora scaricati valgono come saltati: nel dubbio la streak non si nomina.
 
 ### Quali giorni copre
 
-- A ogni apertura, a ogni sfida conclusa e dopo il sì al permesso, l'app riprogramma i 14 giorni successivi.
+- A ogni apertura, all'uscita, a ogni sfida conclusa e dopo il sì al permesso, l'app riprogramma i 14 giorni successivi.
 - La partita si conosce solo per le sfide già scaricate: da 2 a 8 giorni avanti, secondo quanto manca all'aggiornamento del sabato. Per gli altri giorni il testo è «La sfida di oggi ti aspetta.»
 - Dopo 14 giorni senza aprire l'app le notifiche smettono. Riprendono alla prima apertura.
 
@@ -130,7 +131,7 @@ Con il permesso negato, sotto l'interruttore si legge invece: «Le notifiche son
 ## Passaggio dalla 1.1
 
 - Streak e record restano. I jolly partono da zero.
-- Una sfida già conclusa oggi con la 1.1, senza 11 su 11, non viene ricontata.
+- Una sfida già conclusa oggi con la 1.1, senza 11 su 11, non viene ricontata. Quella sera la notifica non arriva.
 - Alla prima apertura l'app toglie la notifica ripetuta delle 9:00 e l'avviso delle 20:00, poi programma quella delle 19:00. Senza questo passo arriverebbero tutte e tre. Fino a quell'apertura restano le vecchie.
 - Chi aveva accettato il promemoria non riceve una nuova richiesta.
 
@@ -188,7 +189,7 @@ Con test automatici:
 - riaprire l'app più volte dopo un giorno saltato consuma un solo jolly;
 - i giorni saltati scoperti solo dopo il download danno lo stesso risultato;
 - un salvataggio della 1.1 si legge con zero jolly;
-- la notifica è alle 19:00 di Roma, d'inverno e d'estate;
+- la notifica è alle 19:00 di Roma, d'inverno e d'estate, anche se il telefono usa un altro calendario;
 - la sera di una sfida conclusa non c'è notifica, e non ce n'è mai più di una al giorno;
 - la domanda non si ripete per due giorni di fila e, senza marcatori o senza il 10, usa quella di riserva;
 - la frase sulla streak compare solo nei giorni in cui la streak è ancora viva;
