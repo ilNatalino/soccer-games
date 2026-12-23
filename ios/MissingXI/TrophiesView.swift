@@ -17,6 +17,7 @@ struct TrophiesView: View {
             if let trophies {
                 VStack(alignment: .leading, spacing: 32) {
                     streak
+                    section("Notifiche") { ReminderToggle() }
                     if let nearest = trophies.nearest { almost(nearest) }
                     section("Livelli") {
                         grid(narrow) {

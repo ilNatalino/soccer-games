@@ -4,6 +4,8 @@ import UserNotifications
 /// The one reminder a day (see .scratch/streak/spec.md), at 19:00 in Rome, offered once after the first concluded challenge.
 struct Reminder {
     static let askedKey = "missing-xi:reminder-asked:v1"
+    /// The switch on the trophy wall. Missing is on, so a yes given to version 1.1 still holds.
+    static let onKey = "missing-xi:reminder-on:v1"
     var defaults: UserDefaults = .standard
     /// Asks iOS for the permission and returns whether it was granted.
     var authorize: () async -> Bool = { (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false }
@@ -18,7 +20,38 @@ struct Reminder {
 
     /// The yes: the iOS permission is requested only now.
     func accept() async {
-        if await authorize() { schedule() }
+        guard await authorize() else { return }
+        defaults.set(true, forKey: Self.onKey)
+        schedule()
+    }
+
+    enum Permission { case notAsked, granted, denied }
+
+    static func permission() async -> Permission {
+        switch await UNUserNotificationCenter.current().notificationSettings().authorizationStatus {
+        case .notDetermined: .notAsked
+        case .denied: .denied
+        default: .granted
+        }
+    }
+
+    private var wanted: Bool { defaults.object(forKey: Self.onKey) as? Bool ?? true }
+
+    func isOn(_ permission: Permission) -> Bool { permission == .granted && wanted }
+
+    /// The switch was touched. True when only the iOS settings can turn the reminder on.
+    func turn(_ on: Bool, _ permission: Permission) async -> Bool {
+        // Who found the switch does not need the question after the first challenge.
+        defaults.set(true, forKey: Self.askedKey)
+        switch permission {
+        case .notAsked: await accept()
+        case .granted:
+            defaults.set(on, forKey: Self.onKey)
+            schedule()
+        // Already on when they come back with the permission.
+        case .denied: defaults.set(true, forKey: Self.onKey)
+        }
+        return permission == .denied
     }
 
     struct Notice: Equatable {
@@ -50,7 +83,8 @@ struct Reminder {
     }
 
     /// One notice a day: tonight only before 19:00 and with today's challenge still to conclude. `days` is the streak still standing on a day.
-    static func notices(now: Date, concluded: Bool, challenge: (String) -> Challenge?, days: (String) -> Int) -> [Notice] {
+    static func notices(now: Date, on: Bool, concluded: Bool, challenge: (String) -> Challenge?, days: (String) -> Int) -> [Notice] {
+        guard on else { return [] }
         let dates = window(from: ChallengeFiles.today(now: now))
         let evening = Calendar(identifier: .gregorian).date(from: evening(of: dates[0]))!
         return dates.dropFirst(concluded || now >= evening ? 1 : 0).map { date in
@@ -68,15 +102,19 @@ struct Reminder {
         return UNNotificationRequest(identifier: notice.id, content: content, trigger: UNCalendarNotificationTrigger(dateMatching: evening(of: notice.date), repeats: false))
     }
 
+    /// The notices to take away, by name: the evenings without one and, from version 1.1, «daily» and «streak».
+    static func unused(today: String, notices: [Notice]) -> [String] {
+        ["daily", "streak"] + window(from: today).map { Notice(date: $0, body: "").id }.filter { id in !notices.contains { $0.id == id } }
+    }
+
     /// Writes the notices again from what the phone knows now. Without the permission iOS drops them.
     static func reschedule() {
         let now = Date.now, today = ChallengeFiles.today(now: now), streak = Streak.shared
         let concluded = streak.isConcluded(today)
-        let notices = notices(now: now, concluded: concluded, challenge: { ChallengeFiles.saved($0) }, days: streak.days)
+        let notices = notices(now: now, on: Reminder().wanted, concluded: concluded, challenge: { ChallengeFiles.saved($0) }, days: streak.days)
         let center = UNUserNotificationCenter.current()
-        // By name and never one just added: the removal is not immediate. «daily» and «streak» are the notices of version 1.1.
-        let unused = window(from: today).filter { date in !notices.contains { $0.date == date } }.map { Notice(date: $0, body: "").id }
-        center.removePendingNotificationRequests(withIdentifiers: ["daily", "streak"] + unused)
+        // Never all of them: the removal is not immediate and could take the ones just added.
+        center.removePendingNotificationRequests(withIdentifiers: unused(today: today, notices: notices))
         if concluded { center.removeAllDeliveredNotifications() }
         for notice in notices { center.add(request(notice)) }
     }
