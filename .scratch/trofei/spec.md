@@ -4,7 +4,7 @@
 
 ## Obiettivo
 
-Dare un motivo per tornare ogni giorno anche a chi non fa 11 su 11. La streak premia solo la sfida perfetta; i trofei crescono con ogni nome indovinato.
+Dare un motivo per tornare ogni giorno anche a chi non fa 11 su 11. La [streak](../streak/spec.md) premia chi gioca ogni giorno; i trofei crescono con ogni nome indovinato.
 
 ## I trofei
 
@@ -98,7 +98,7 @@ Nel [riepilogo della sfida](../riepilogo/spec.md) non compaiono né i trofei vin
 
 ### VoiceOver
 
-- La fiamma diventa un pulsante: legge la streak come oggi, poi «Apre i trofei».
+- La fiamma diventa un pulsante: legge la streak come oggi, poi «Apre streak, notifiche e trofei».
 - Ogni gagliardetto si legge intero: «AS Roma, livello argento, 47 di 50». Quelli chiusi: «Occhio di falco, da sbloccare, 11 su 11 in 30 tentativi al massimo».
 
 ## Approcci considerati

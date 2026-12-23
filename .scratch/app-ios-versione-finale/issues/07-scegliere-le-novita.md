@@ -12,7 +12,7 @@ Novità solo iPhone:
 - [ ] Sincronizzazione iCloud dei progressi
 - [ ] Widget nella schermata Home
 - [ ] Condivisione del risultato, valida per sito e app
-- [ ] Interruttore del promemoria
+- [x] Interruttore del promemoria, nella [spec della streak](../../streak/spec.md)
 - [ ] Archivio delle sfide passate
 
 Richiedono un servizio in più:

@@ -35,15 +35,19 @@ Un titolare identificato con un tentativo corretto sulla sua maglia.
 Un titolare di cui il gioco mostra il nome al sesto errore o alla conclusione anticipata della sfida.
 
 **Streak**:
-Il numero di sfide del giorno vinte di fila con undici titolari indovinati su undici, ciascuna entro la mezzanotte italiana del suo giorno. Esiste solo nell'app.
+Il numero di sfide del giorno fatte di fila. Una sfida è fatta quando è conclusa con almeno un titolare indovinato, entro la mezzanotte italiana del suo giorno. Esiste solo nell'app.
 _Avoid_: Serie, che si confonde con la Serie A.
+
+**Jolly**:
+La protezione che salva la streak quando si salta un giorno. Se ne guadagna uno ogni sette giorni di streak, se ne tengono al massimo due e si usa da solo. Esiste solo nell'app.
+_Avoid_: Vita, congelamento.
 
 **Trofeo**:
 Un obiettivo raggiunto giocando, mostrato come gagliardetto. È a livelli (bronzo, argento, oro e per alcuni tricolore) oppure unico, e allora si chiama impresa. Conta i titolari indovinati di tutte le sfide giocate sul telefono. Esiste solo nell'app.
 _Avoid_: Achievement, medaglia, coppa.
 
 **Bacheca**:
-La schermata dell'app che raccoglie i trofei.
+La schermata dell'app che raccoglie i trofei. In cima ha la streak, i jolly e l'interruttore del promemoria.
 
 **Riepilogo**:
 Quello che l'app mostra sotto il campo a sfida conclusa: il gagliardetto della sfida, i numeri e le ultime sette sfide. Sul sito al suo posto c'è la prima pagina di un giornale.
