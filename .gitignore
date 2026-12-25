@@ -9,3 +9,4 @@ src/strikerapi/*
 __pycache__/
 xcuserdata/
 DerivedData/
+/data/transfermarkt/

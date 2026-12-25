@@ -1,15 +1,4 @@
 {
-  "114032": { "name": "Pedro", "role": "attaccante", "foot": "ambidestro" },
-  "156898": { "name": "Florian Thauvin", "role": "attaccante" },
-  "225607": { "name": "Christian Pulisic", "foot": "destro" },
-  "225607:2024-25": { "role": "centrocampista" },
-  "229645": { "name": "Ademola Lookman", "role": "attaccante" },
-  "255850": { "name": "Scott McTominay", "role": "centrocampista" },
-  "258158": { "name": "Nikola Krstovic", "role": "attaccante", "nationality": "Montenegro", "birth_year": 2000 },
-  "258917": { "name": "Rafael Leão", "role": "attaccante" },
-  "261328": { "name": "Tijjani Reijnders", "role": "centrocampista" },
-  "268703": { "name": "Mateo Retegui", "foot": "destro", "nationality": "Italia" },
-  "275842": { "name": "Dan Ndoye", "nationality": "Svizzera", "birth_year": 2000 },
-  "275842:2024-25": { "role": "attaccante" },
-  "323974": { "name": "Matías Soulé" }
+  "5980": { "foot": "ambidestro" },
+  "22328": { "nationality": "Italia" }
 }

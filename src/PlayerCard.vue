@@ -18,7 +18,7 @@ const spokenNumbers = [
   `${challenge.assists} assist`,
   count(challenge.yellow_cards, 'giallo', 'gialli'),
   count(challenge.red_cards, 'rosso', 'rossi'),
-  count(challenge.penalties_missed, 'rigore sbagliato', 'rigori sbagliati'),
+  count(challenge.starts, 'partita da titolare', 'partite da titolare'),
 ].join(', ')
 </script>
 
@@ -36,7 +36,7 @@ const spokenNumbers = [
       <p><strong>{{ challenge.assists }}</strong> assist</p>
       <p><strong>{{ challenge.yellow_cards }}</strong> gialli</p>
       <p><strong>{{ challenge.red_cards }}</strong> rossi</p>
-      <p><strong>{{ challenge.penalties_missed }}</strong> rigori sbagliati</p>
+      <p><strong>{{ challenge.starts }}</strong> da titolare</p>
     </div>
     <p class="player-bonus">Bonus e malus <span><b>{{ bonus }}</b> · {{ perGame }}</span></p>
   </div>

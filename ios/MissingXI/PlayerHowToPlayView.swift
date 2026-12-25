@@ -20,9 +20,9 @@ struct PlayerHowToPlayView: View {
             HowToPlayStep("A ogni errore scopri un indizio: piede, età, nazionalità, maglia e squadra.") {
                 CoveredClue()
             }
-            Text("Bonus e malus: gol +3, assist +1, giallo −0,5, rosso −1, rigore sbagliato −3.")
+            Text("Bonus e malus: gol +3, assist +1, giallo −0,5, rosso −1.")
                 // VoiceOver may skip the signs.
-                .accessibilityLabel("Bonus e malus: gol più 3, assist più 1, giallo meno 0,5, rosso meno 1, rigore sbagliato meno 3.")
+                .accessibilityLabel("Bonus e malus: gol più 3, assist più 1, giallo meno 0,5, rosso meno 1.")
         }
     }
 }

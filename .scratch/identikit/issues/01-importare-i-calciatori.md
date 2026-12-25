@@ -1,7 +1,7 @@
 # 01 — Importare i calciatori
 
 **Blocked by:** nessuno  
-**Status:** done
+**Status:** done, con dati di StrikerAPI. Il 25 dicembre 2026 la fonte è diventata Transfermarkt: crediti, chiave e `--seasons` non servono più. Valgono la [spec](../spec.md#i-dati) e il README.
 
 Un comando prepara le sfide di una stagione: sceglie i 20 calciatori, ne raccoglie i numeri e mette da parte quello che va confermato a mano. Le regole sono nella [spec](../spec.md#quali-calciatori), i dettagli tecnici nel [piano](../piano.md).
 

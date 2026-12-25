@@ -19,14 +19,14 @@ struct PlayerTests {
 
     @Test func decodesAPublishedPlayerFile() throws {
         let challenge: PlayerChallenge = try ChallengeFiles.decode(published())
-        #expect(challenge.date == "2026-12-31" && challenge.playerId == "268703" && challenge.name == "Mateo Retegui")
+        #expect(challenge.date == "2026-12-31" && challenge.playerId == "554903" && challenge.name == "Mateo Retegui")
         #expect(challenge.season == "2024-25" && challenge.role == "attaccante")
         #expect(challenge.appearances == 36 && challenge.goals == 25 && challenge.assists == 8)
-        #expect(challenge.penaltiesScored == 4 && challenge.penaltiesMissed == 1)
+        #expect(challenge.penaltiesScored == 4 && challenge.starts == 32)
         #expect(challenge.yellowCards == 2 && challenge.redCards == 0)
-        #expect(challenge.bonus == 79 && challenge.bonusPerGame == 2.19)
+        #expect(challenge.bonus == 82 && challenge.bonusPerGame == 2.28)
         #expect(challenge.team.name == "Atalanta" && challenge.shirt?.pattern == "stripes")
-        #expect(challenge.names.count == 151 && challenge.names.contains(challenge.name))
+        #expect(challenge.names.count == 555 && challenge.names.contains(challenge.name))
     }
 
     @Test func ignoresExtraFieldsAndMissingPalette() throws {
@@ -37,12 +37,12 @@ struct PlayerTests {
     // What is read and heard
 
     @Test(arguments: [(false, "Attaccante"), (true, "Mateo Retegui")]) func theCardIsHeardInOneSentence(revealed: Bool, title: String) throws {
-        #expect(try challenge().spokenCard(revealed: revealed) == "\(title), stagione 2024-25. 36 presenze, 25 gol di cui 4 su rigore, 8 assist, 2 gialli, 0 rossi, 1 rigore sbagliato. Bonus e malus: più 79, 2,19 a partita.")
+        #expect(try challenge().spokenCard(revealed: revealed) == "\(title), stagione 2024-25. 36 presenze, 25 gol di cui 4 su rigore, 8 assist, 2 gialli, 0 rossi, 32 partite da titolare. Bonus e malus: più 82, 2,28 a partita.")
     }
 
     @Test func oneCardOfAKindIsSingular() throws {
-        let challenge = try challenge(["yellow_cards": 1, "red_cards": 1, "penalties_scored": 0, "penalties_missed": 0, "bonus": 81.5, "bonus_per_game": 2.26])
-        #expect(challenge.spokenCard(revealed: false) == "Attaccante, stagione 2024-25. 36 presenze, 25 gol, 8 assist, 1 giallo, 1 rosso, 0 rigori sbagliati. Bonus e malus: più 81,5, 2,26 a partita.")
+        let challenge = try challenge(["yellow_cards": 1, "red_cards": 1, "penalties_scored": 0, "starts": 1, "bonus": 81.5, "bonus_per_game": 2.26])
+        #expect(challenge.spokenCard(revealed: false) == "Attaccante, stagione 2024-25. 36 presenze, 25 gol, 8 assist, 1 giallo, 1 rosso, 1 partita da titolare. Bonus e malus: più 81,5, 2,26 a partita.")
     }
 
     @Test func theCluesGoFromTheVaguestToTheMostPrecise() throws {
@@ -53,7 +53,7 @@ struct PlayerTests {
     }
 
     /// Like the site's, whatever the language of the phone.
-    @Test(arguments: [(79, 2.19, "+79", "2,19 a partita"), (32.5, 1.6, "+32,5", "1,6 a partita"), (-1.5, 0, "-1,5", "0 a partita")])
+    @Test(arguments: [(82, 2.28, "+82", "2,28 a partita"), (32.5, 1.6, "+32,5", "1,6 a partita"), (-1.5, 0, "-1,5", "0 a partita")])
     func theTotalHasItsSignAndAComma(bonus: Double, perGame: Double, total: String, average: String) throws {
         let challenge = try challenge(["bonus": bonus, "bonus_per_game": perGame])
         #expect(challenge.bonusLabel == total && challenge.bonusPerGameLabel == average)

@@ -8,7 +8,7 @@ struct PlayerGameTests {
     private final class Cues { var played: [Cue] = [] }
     private let defaults = UserDefaults(suiteName: UUID().uuidString)!
     private let cues = Cues()
-    private let key = "giocatore:268703:2024-25:v1"
+    private let key = "giocatore:554903:2024-25:v1"
     private let wrong = ["Moise Kean", "Ademola Lookman", "Marcus Thuram", "Rafael Leão", "Paulo Dybala", "Mattia Zaccagni"]
     private let flip = Cue.flips([.absent], stagger: 0)
 
@@ -125,11 +125,11 @@ struct PlayerGameTests {
     }
 
     @Test func aTriedNameNoLongerInTheListIsStillRead() throws {
-        defaults.set(Data(#"{"attempts":["Francesco Totti"],"guessed":false}"#.utf8), forKey: key)
+        defaults.set(Data(#"{"attempts":["Roberto Baggio"],"guessed":false}"#.utf8), forKey: key)
         let game = try game()
-        #expect(!game.challenge.names.contains("Francesco Totti"))
+        #expect(!game.challenge.names.contains("Roberto Baggio"))
         game.submit("Moise Kean")
-        #expect(game.wrongNames == ["Francesco Totti", "Moise Kean"] && game.discovered == 2)
+        #expect(game.wrongNames == ["Roberto Baggio", "Moise Kean"] && game.discovered == 2)
     }
 
     @Test(arguments: [

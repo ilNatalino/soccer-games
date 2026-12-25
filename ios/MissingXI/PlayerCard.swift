@@ -21,7 +21,7 @@ struct PlayerCard: View {
                 number(challenge.assists, "assist")
                 number(challenge.yellowCards, "gialli")
                 number(challenge.redCards, "rossi")
-                number(challenge.penaltiesMissed, "rigori sbagliati")
+                number(challenge.starts, "da titolare")
             }
             .padding(.vertical, 24)
             .padding(.horizontal, 20)

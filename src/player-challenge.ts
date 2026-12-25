@@ -8,9 +8,9 @@ export interface PlayerChallenge {
   season: string
   role: string
   appearances: number
+  starts: number
   goals: number
   penalties_scored: number
-  penalties_missed: number
   assists: number
   yellow_cards: number
   red_cards: number

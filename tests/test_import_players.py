@@ -1,5 +1,8 @@
+import csv
+import gzip
 import json
 import unittest
+from collections import Counter
 from contextlib import redirect_stderr, redirect_stdout
 from datetime import date, timedelta
 from io import StringIO
@@ -11,184 +14,197 @@ from scripts import import_players
 
 
 TODAY = date(2027, 1, 4)
-RETEGUI = '268703'
+RETEGUI = '554903'
 KEY = f'{RETEGUI}:2024-25'
-FIXES = {RETEGUI: {'foot': 'destro', 'nationality': 'Italia'}}
+TABLES = {
+    'games': ('game_id', 'competition_id', 'season'),
+    'appearances': ('game_id', 'player_id', 'player_club_id', 'yellow_cards', 'red_cards', 'goals', 'assists'),
+    'game_lineups': ('game_id', 'player_id', 'type', 'number'),
+    'game_events': ('game_id', 'type', 'player_id', 'description', 'player_in_id', 'player_assist_id'),
+    'players': ('player_id', 'name', 'date_of_birth', 'country_of_citizenship', 'position', 'foot'),
+}
 
 
-def row(player_id, value, games=36, name=None, team='ATA', position='Center Left Forward'):
-    return {'player_id': player_id, 'name': name or f'Nome {player_id}', 'position': position,
-            'team': team, 'games': games, 'value': value}
+def person(**changes):
+    return {'name': 'Mateo Retegui', 'date_of_birth': '1999-04-29 00:00:00', 'country_of_citizenship': 'Italy',
+            'position': 'Attack', 'foot': 'right', **changes}
 
 
-def profile(**changes):
-    return {'season': 2024, 'appearances': 36, 'goals': 25, 'assists': 8,
-            'yellow_cards': 2, 'red_cards': 0, **changes}
+def player(clubs=('800',), jerseys=('32',), **changes):
+    numbers = {'appearances': 36, 'starts': 32, 'entered': 4, 'goals': 25, 'goal_events': 25, 'penalties_scored': 4,
+               'assists': 8, 'yellow_cards': 2, 'red_cards': 0, **changes}
+    return {'numbers': Counter(numbers), 'clubs': Counter(clubs), 'jerseys': Counter(jerseys)}
 
 
-def shot(body_part, outcome='saved', penalty=False, game_id='712483'):
-    return {'game_id': game_id, 'team_id': '105', 'outcome': outcome, 'body_part': body_part, 'penalty': penalty}
+def build(season=None, who=None, overrides=None):
+    return import_players.build({2024: {RETEGUI: season or player()}}, {RETEGUI: who or person()}, overrides or {})
 
 
-def retegui_shots():
-    return [
-        *[shot('right_foot', 'goal')] * 6, *[shot('right_foot')] * 30,
-        *[shot('left_foot', 'goal')] * 10, *[shot('left_foot')] * 18,
-        *[shot('header', 'goal')] * 5,
-        *[shot('right_foot', 'goal', True)] * 4, shot('right_foot', 'saved', True),
-    ]
+class TableTests(unittest.TestCase):
+    """What is counted from the files, here with a season of two games."""
 
+    def setUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.data = Path(directory.name)
+        patcher = patch.multiple(import_players, DATA=self.data, SEASON_GAMES=2)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.write('games', ('1', 'IT1', '2024'), ('2', 'IT1', '2024'), ('3', 'GB1', '2024'), ('4', 'IT1', '2025'),
+                   ('5', 'IT1', '2012'), ('6', 'IT1', '2012'))
+        self.write('appearances')
+        self.write('game_lineups')
+        self.write('game_events')
 
-def candidate(**changes):
-    return {'id': 'Q1', 'birth_years': [1999], 'nationalities': ['Argentina', 'Italia'],
-            'roles': ['attaccante'], **changes}
+    def write(self, table, *rows, columns=None):
+        with gzip.open(self.data / f'{table}.csv.gz', 'wt', encoding='utf-8', newline='') as file:
+            csv.writer(file).writerows([columns or TABLES[table], *rows])
 
+    def read(self):
+        output = StringIO()
+        with redirect_stdout(output):
+            seasons = import_players.read_seasons()
+        return seasons, output.getvalue()
 
-def retegui_record(position='Center Left Forward', rows=None, shots=None, wikidata=None, jersey='32'):
-    leader = row(RETEGUI, 25, name='Mateo Retegui', position=position)
-    return {
-        'goals': [leader],
-        'assists': [{**leader, 'value': 8}],
-        'profiles': {RETEGUI: [profile()] if rows is None else rows},
-        'shots': {RETEGUI: retegui_shots() if shots is None else shots},
-        'lineups': {'712483': {'teams': {'105': 'Atalanta'}, 'jerseys': {RETEGUI: jersey} if jersey else {}}},
-        'wikidata': {RETEGUI: [candidate()] if wikidata is None else wikidata},
-    }
+    def test_reads_only_whole_seasons_of_serie_a(self):
+        self.write('appearances', *[(game, '9', '800', '0', '0', '1', '0') for game in '123456'])
+        seasons, output = self.read()
+        self.assertEqual(list(seasons), [2024])
+        self.assertEqual(seasons[2024]['9']['numbers']['appearances'], 2)
+        self.assertEqual(output, 'Stagione 2025: 1 partite su 2, resta fuori.\n')
 
+    def test_two_yellows_are_a_red(self):
+        self.write('appearances', ('1', '9', '800', '2', '0', '0', '0'), ('2', '9', '800', '1', '1', '0', '0'))
+        numbers = self.read()[0][2024]['9']['numbers']
+        self.assertEqual((numbers['yellow_cards'], numbers['red_cards']), (1, 2))
 
-def season_of(count):
-    """As many footballers, each with a complete challenge."""
-    ids = [str(number) for number in range(count)]
-    return {
-        'goals': [row(player_id, 25) for player_id in ids],
-        'assists': [row(player_id, 8) for player_id in ids],
-        'profiles': dict.fromkeys(ids, [profile()]),
-        'shots': dict.fromkeys(ids, [shot('right_foot', 'goal')] * 25),
-        'lineups': {'712483': {'teams': {'105': 'Atalanta'}, 'jerseys': dict.fromkeys(ids, '9')}},
-        'wikidata': dict.fromkeys(ids, [candidate(nationalities=['Italia'])]),
-    }
+    def test_counts_starts_entries_and_jerseys(self):
+        self.write('game_lineups', ('1', '9', 'starting_lineup', '32'), ('2', '9', 'substitutes', '-'),
+                   ('2', '8', 'substitutes', '7'))
+        self.write('game_events', ('2', 'Substitutions', '7', ', Tactical', '9', ''))
+        season = self.read()[0][2024]
+        self.assertEqual((season['9']['numbers']['starts'], season['9']['numbers']['entered']), (1, 1))
+        self.assertEqual(season['9']['jerseys'], {'32': 1})
+        self.assertEqual(season['8']['numbers']['starts'], 0)
 
+    def test_counts_goals_penalties_and_assists(self):
+        cases = (
+            (', Penalty, 4. Goal of the Season', '', (1, 1, 0)),
+            (', Penalty, 4. Goal of the Season Assist: , Penalty: Fouled player, 1. Assist of the Season', '8', (1, 1, 0)),
+            (', Penalty rebound, 5. Goal of the Season Assist: , Shot on goal, 1. Assist of the Season', '8', (1, 0, 0)),
+            (', Left-footed shot, 1. Goal of the Season Assist: , Pass, 2. Assist of the Season', '8', (1, 0, 1)),
+            (', 2. Goal of the Season Assist: , 3. Assist of the Season', '8', (1, 0, 1)),
+            (', Direct free kick, 1. Goal of the Season Assist: , Fouled player, 1. Assist of the Season', '8', (1, 0, 0)),
+            (', Penalty, 1. Goal of the Season Assist: , Handball by, 1. Assist of the Season', '8', (1, 1, 0)),
+            (', Own-goal Assist: , Cross, 1. Assist of the Season', '8', (0, 0, 0)),
+        )
+        for text, passer, expected in cases:
+            with self.subTest(text=text):
+                self.write('game_events', ('1', 'Goals', '9', text, '', passer))
+                season = self.read()[0][2024]
+                scorer = season['9']['numbers']
+                self.assertEqual((scorer['goal_events'], scorer['penalties_scored'], season['8']['numbers']['assists']),
+                                 expected)
 
-def build(record, overrides=FIXES):
-    return import_players.build({2024: record}, overrides)
+    def test_says_which_column_is_gone(self):
+        self.write('appearances', columns=('game_id', 'player_id'))
+        with self.assertRaisesRegex(ValueError, 'appearances.csv.gz non ha le colonne assists, goals'):
+            self.read()
 
 
 class RuleTests(unittest.TestCase):
     def test_ranks_by_bonus_per_game(self):
-        goals = [
-            row('1', 10, games=20), row('2', 30, games=38), row('3', 40, team='ATA/TOR'),
-            row('4', 18, games=19), row('5', 30, position='Goalkeeper'),
-        ]
-        assists = [row('1', 10, games=20), row('6', 9)]
-        self.assertEqual([player['player_id'] for player in import_players.select_players(goals, assists)],
-                         ['2', '1', '6'])
-        many = [row(str(number), number) for number in range(1, 31)]
-        self.assertEqual(len(import_players.select_players(many, [])), 20)
+        season = {
+            '1': player(appearances=20, goals=10, assists=10), '2': player(appearances=38, goals=30, assists=0),
+            '3': player(clubs=('800', '416'), goals=40), '4': player(appearances=19, goals=18),
+            '5': player(goals=30), '6': player(goals=0, assists=9), '7': player(goals=40),
+        }
+        people = {player_id: person() for player_id in '123456'} | {'5': person(position='Goalkeeper')}
+        self.assertEqual(import_players.select_players(season, people, 20), ['2', '1', '6'])
+        self.assertEqual(import_players.select_players(season, people, 2), ['2', '1'])
 
     def test_builds_the_example_of_the_spec(self):
-        challenges, names, review = build(retegui_record())
+        challenges, names, review = build()
         self.assertEqual(review, {})
         self.assertEqual(names, ['Mateo Retegui'])
         self.assertEqual(challenges, {KEY: {
             'player_id': RETEGUI, 'name': 'Mateo Retegui', 'season': '2024-25', 'role': 'attaccante',
-            'appearances': 36, 'goals': 25, 'penalties_scored': 4, 'penalties_missed': 1, 'assists': 8,
-            'yellow_cards': 2, 'red_cards': 0, 'bonus': 79, 'bonus_per_game': 2.19, 'foot': 'destro',
+            'appearances': 36, 'starts': 32, 'goals': 25, 'penalties_scored': 4, 'assists': 8,
+            'yellow_cards': 2, 'red_cards': 0, 'bonus': 82, 'bonus_per_game': 2.28, 'foot': 'destro',
             'age': 25, 'nationality': 'Italia', 'jersey': '32', 'team': {'team_id': '105', 'name': 'Atalanta'},
         }})
 
     def test_half_points(self):
-        record = retegui_record(rows=[profile(goals=15, assists=0, yellow_cards=3)],
-                                shots=[*[shot('right_foot', 'goal')] * 15])
-        self.assertEqual(build(record)[0][KEY]['bonus'], 43.5)
+        season = player(goals=15, goal_events=15, assists=0, yellow_cards=3, red_cards=1)
+        self.assertEqual(build(season)[0][KEY]['bonus'], 42.5)
 
     def test_rounds_the_average_like_a_person(self):
-        record = retegui_record(rows=[profile(appearances=20, goals=5, assists=0, yellow_cards=1)],
-                                shots=[shot('right_foot', 'goal')] * 5)
-        challenge = build(record)[0][KEY]
+        season = player(appearances=20, starts=16, goals=5, goal_events=5, assists=0, yellow_cards=1)
+        challenge = build(season)[0][KEY]
         self.assertEqual((challenge['bonus'], challenge['bonus_per_game']), (14.5, 0.73))
+
+    def test_takes_the_jersey_worn_most(self):
+        self.assertEqual(build(player(jerseys=('20', '24', '24')))[0][KEY]['jersey'], '24')
 
     def test_leaves_doubts_empty_and_says_why(self):
         cases = [
-            ('role', dict(position='Center Left Midfielder'), 'Center Left Midfielder'),
-            ('role', dict(wikidata=[candidate(roles=['attaccante', 'mezzala'])]), 'mezzala'),
-            ('role', dict(wikidata=[candidate(roles=[])]), 'nessun ruolo'),
-            ('foot', {}, '56% destro (36 destro, 28 sinistro)'),
-            ('nationality', {}, 'Argentina, Italia'),
-            ('nationality', dict(wikidata=[candidate(nationalities=[])]), 'nessuna'),
-            ('birth_year', dict(wikidata=[]), 'nessun calciatore'),
-            ('birth_year', dict(wikidata=[candidate(), candidate(id='Q2', birth_years=[2001])]), '2 omonimi'),
-            ('birth_year', dict(wikidata=[candidate(birth_years=[1999, 2000])]), '1999, 2000'),
-            ('jersey', dict(jersey=None), 'non trovato'),
-            ('team', dict(shots=[]), 'non trovata'),
-            ('penalties_scored', dict(rows=[profile(goals=26)]), 'tiri 25, profilo 26'),
-            ('appearances', dict(rows=[]), '0 righe'),
-            ('appearances', dict(rows=[profile(), profile()]), '2 righe'),
+            ('starts', dict(season=player(starts=31)), '31 volte titolare, ma 36 presenze e 4 ingressi'),
+            ('goals', dict(season=player(goal_events=24)), 'presenze 25, eventi 24'),
+            ('team', dict(season=player(clubs=('1',))), 'squadra 1 da aggiungere'),
+            ('jersey', dict(season=player(jerseys=())), 'non trovato'),
+            ('birth_year', dict(who=person(date_of_birth='')), 'mancante'),
+            ('role', dict(who=person(position='Missing')), 'Missing'),
+            ('foot', dict(who=person(foot='')), 'mancante'),
+            ('nationality', dict(who=person(country_of_citizenship='Atlantis')), 'Atlantis'),
         ]
         for field, changes, reason in cases:
-            with self.subTest(field=field, changes=changes):
-                challenges, names, review = build(retegui_record(**changes), {})
+            with self.subTest(field=field):
+                challenges, names, review = build(**changes)
                 self.assertEqual(challenges, {})
                 self.assertEqual(names, ['Mateo Retegui'])
-                self.assertEqual(review[KEY]['name'], 'Mateo Retegui')
+                self.assertEqual(set(review[KEY]), {'name', field})
                 self.assertIn(reason, review[KEY][field])
 
-    def test_ignores_a_namesake_of_an_impossible_age(self):
-        record = retegui_record(wikidata=[candidate(), candidate(id='Q2', birth_years=[1950])])
-        self.assertEqual(build(record)[0][KEY]['age'], 25)
-
     def test_overrides_close_a_doubt(self):
-        record = retegui_record(position='Center Left Midfielder', wikidata=[], jersey=None)
+        season = player(starts=31, jerseys=())
+        who = person(date_of_birth='', country_of_citizenship='', foot='')
         overrides = {
             RETEGUI: {'role': 'centrocampista', 'nationality': 'Italia', 'birth_year': 1999,
                       'foot': 'ambidestro', 'jersey': '9', 'name': 'M. Retegui'},
-            KEY: {'jersey': '32', 'penalties_scored': 3, 'penalties_missed': 0},
+            KEY: {'jersey': '32', 'starts': 32, 'red_cards': 1},
         }
-        challenges, names, review = build(record, overrides)
+        challenges, names, review = build(season, who, overrides)
         self.assertEqual(review, {})
         self.assertEqual(names, ['M. Retegui'])
-        challenge = challenges[KEY]
         self.assertEqual(
-            [challenge[field] for field in ('name', 'role', 'foot', 'age', 'jersey', 'penalties_scored', 'bonus')],
-            ['M. Retegui', 'centrocampista', 'ambidestro', 25, '32', 3, 82],
+            [challenges[KEY][field] for field in ('name', 'role', 'foot', 'age', 'jersey', 'starts', 'bonus')],
+            ['M. Retegui', 'centrocampista', 'ambidestro', 25, '32', 32, 81],
         )
         other_season = {f'{RETEGUI}:2023-24': {'jersey': '32'}}
-        self.assertIn('jersey', build(record, other_season)[2][KEY])
+        self.assertIn('jersey', build(season, who, other_season)[2][KEY])
+
+    def test_a_name_corrected_for_one_season_is_corrected_everywhere(self):
+        challenges, names, _ = build(overrides={f'{RETEGUI}:2023-24': {'name': 'M. Retegui'}})
+        self.assertEqual((challenges[KEY]['name'], names), ('M. Retegui', ['M. Retegui']))
 
     def test_rejects_a_wrong_override(self):
-        for field, value in (('team', 'Inter'), ('role', 'portiere'), ('foot', 'sinistro'),
-                             ('jersey', 32), ('birth_year', '1999'), ('penalties_missed', -1), ('name', ' ')):
-            with self.subTest(field=field):
-                with self.assertRaisesRegex(ValueError, f'{RETEGUI}.*{field}'):
-                    import_players.check_overrides({RETEGUI: {field: value}})
+        for overrides, reason in (
+            ({RETEGUI: {'team': 'Inter'}}, 'team'), ({RETEGUI: {'role': 'portiere'}}, 'role'),
+            ({RETEGUI: {'foot': 'sinistro'}}, 'foot'), ({RETEGUI: {'jersey': 32}}, 'jersey'),
+            ({RETEGUI: {'birth_year': '1999'}}, 'birth_year'), ({RETEGUI: {'starts': -1}}, 'starts'),
+            ({RETEGUI: {'name': ' '}}, 'name'), ({RETEGUI: 'destro'}, 'non è un oggetto'),
+            ({f'{RETEGUI}:2024': {'foot': 'destro'}}, 'la chiave'), ({f'{KEY} ': {'foot': 'destro'}}, 'la chiave'),
+        ):
+            with self.subTest(overrides=overrides):
+                with self.assertRaisesRegex(ValueError, f'{reason}.*{RETEGUI}|{RETEGUI}.*{reason}'):
+                    import_players.check_overrides(overrides)
 
     def test_plain_letters(self):
-        record = retegui_record()
-        record['goals'] += [row('2', 9, name='Rasmus Højlund'), row('3', 8, name='Rafael Leão')]
-        record['assists'] += [row('4', 7, name='Ángel Łukasz Æß'), row('5', 1, name='Zoe')]
-        names = build(record)[1]
-        self.assertEqual(names, ['Ángel Lukasz Aess', 'Mateo Retegui', 'Rafael Leão', 'Rasmus Hojlund', 'Zoe'])
-
-    def test_takes_the_name_of_the_latest_season(self):
-        older, newer = retegui_record(), retegui_record()
-        newer['goals'][0]['name'] = newer['assists'][0]['name'] = 'Mateo Retegui Due'
-        challenges, names, _ = import_players.build({2025: newer, 2024: older}, FIXES)
-        self.assertEqual(challenges[KEY]['name'], 'Mateo Retegui Due')
-        self.assertEqual(names, ['Mateo Retegui Due'])
-
-    def test_reads_wikidata(self):
-        cells = import_players.parse_tsv(
-            '?i\t?v\n'
-            '<http://www.wikidata.org/entity/Q1>\t"Jean-Pierre \\"JP\\" Né"@en\n'
-            '<http://www.wikidata.org/entity/Q1>\t"1999-04-29T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>\n'
-        )
-        self.assertEqual([value for _, value in cells], ['Jean-Pierre "JP" Né', '1999-04-29T00:00:00Z'])
-        found = import_players.match_wikidata(
-            [{'player_id': '1', 'name': 'Jean Pierre Ne'}],
-            ([('Q1', 'Jean-Pierre Né'), ('Q2', 'Altro')], [('Q1', '1999-04-29T00:00:00Z'), ('Q1', '_:b0')],
-             [('Q1', 'Italia')], [('Q1', 'punta centrale')]),
-        )
-        self.assertEqual(found, {'1': [{'id': 'Q1', 'birth_years': [1999], 'nationalities': ['Italia'],
-                                        'roles': ['punta centrale']}]})
+        spelled = ['Rasmus Højlund', 'Rafael Leão', 'Ángel Łukasz Æß', 'Zoe', 'Mateo Retegui']
+        season = {str(number): player() for number in range(len(spelled))}
+        people = {str(number): person(name=name) for number, name in enumerate(spelled)}
+        self.assertEqual(import_players.build({2024: season}, people, {})[1],
+                         ['Ángel Lukasz Aess', 'Mateo Retegui', 'Rafael Leão', 'Rasmus Hojlund', 'Zoe'])
 
     def test_fills_the_calendar(self):
         challenges = {f'{player}:{season}': {} for player in range(14) for season in ('2023-24', '2024-25')}
@@ -221,55 +237,11 @@ class CommandTests(unittest.TestCase):
     def setUp(self):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        root = Path(directory.name)
-        self.data = root / 'data'
-        self.public = root / 'public'
-        self.calls = []
-        self.credits = 2000
-        self.seasons = (2024,)
-        self.failing = None
-        self.broken_lineup = None
-        for patcher in (
-            patch.multiple(import_players, DATA=self.data, PUBLIC=self.public),
-            patch.object(import_players, 'request_data', side_effect=self.api),
-            patch.object(import_players, 'credits_remaining', side_effect=lambda key: self.credits),
-            patch.object(import_players, 'fetch_wikidata', side_effect=self.wikidata),
-            patch.object(import_players, 'read_key', return_value='test-key'),
-        ):
-            patcher.start()
-            self.addCleanup(patcher.stop)
-
-    def api(self, tool, key, **params):
-        if tool == self.failing:
-            raise RuntimeError(f'StrikerAPI: HTTP 500 per {tool}.')
-        self.calls.append(tool)
-        if tool == 'get_leaders':
-            self.assertIn(params['season'], self.seasons)
-            self.assertEqual((params['min_games'], params['limit']), (20, 100))
-            value = 25 if params['stat'] == 'goals' else 8
-            data = {'leaders': [row(RETEGUI, value, name='Mateo Retegui'), row('2', 1, name='Due')]}
-        elif tool == 'get_player':
-            data = {'seasons': [profile(), profile(season=2023)]}
-        elif tool == 'get_shot_map':
-            self.assertIn(params['season'], self.seasons)
-            game_id = 'missing' if params['player'] == '2' else '712483'
-            data = {'shots': [{**one, 'game_id': game_id} for one in retegui_shots()],
-                    'unlocated_shots': None if params['player'] == '2' else 4}
-        elif self.broken_lineup:
-            return self.broken_lineup
-        elif params['game_id'] == 'missing':
-            raise ValueError('formazione non disponibile')
-        else:
-            data = {'game': {'home': {'team_id': '105', 'name': 'Atalanta'},
-                             'away': {'team_id': '98', 'name': 'AC Milan'}},
-                    'lineups': [{'team_id': '105', 'starting_xi': [], 'unused_substitutes': [],
-                                 'substitutes_used': [{'player_id': RETEGUI, 'jersey': '32'}]}]}
-        return json.dumps({'data': data}).encode()
-
-    def wikidata(self):
-        item = 'http://www.wikidata.org/entity/Q1'
-        return ([(item, 'Mateo Retegui')], [(item, '1999-04-29T00:00:00Z')],
-                [(item, 'Italia')], [(item, 'attaccante')])
+        self.public = Path(directory.name) / 'public'
+        self.public.mkdir()
+        patcher = patch.multiple(import_players, DATA=Path(directory.name) / 'data', PUBLIC=self.public)
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def run_command(self, *arguments):
         output, errors = StringIO(), StringIO()
@@ -282,78 +254,53 @@ class CommandTests(unittest.TestCase):
                 code = stop.code
         return code, output.getvalue() + errors.getvalue()
 
-    def run_to_the_end(self, *arguments):
-        """All goes well: the only complaint is about the empty days, which one challenge or none cannot fill."""
-        code, output = self.run_command(*arguments)
-        self.assertEqual(code, 1)
-        self.assertIn('Importazione calciatori fallita: nessuna sfida per ', output)
-
     def read(self, name):
         return json.loads((self.public / name).read_bytes())
 
-    def test_a_finished_season_costs_nothing_again(self):
-        self.run_to_the_end('--seasons', '2024')
-        self.assertEqual(sorted(self.calls), sorted([
-            *['get_leaders'] * 2, *['get_player'] * 2, *['get_shot_map'] * 2, *['get_lineups'] * 2,
-        ]))
-        record = json.loads((self.data / '2024.json').read_bytes())
-        self.assertEqual(record['unlocated'], {RETEGUI: 4, '2': 0})
-        self.assertEqual(self.read('challenges.json'), {})
-        self.assertIn('jersey', self.read('review.json')['2:2024-25'])
-        self.assertEqual(self.read('names.json'), ['Due', 'Mateo Retegui'])
-        self.calls.clear()
-        self.credits = 0
-        self.run_to_the_end('--seasons', '2024')
-        self.assertEqual(self.calls, [])
+    def write(self, name, content):
+        (self.public / name).write_text(json.dumps(content))
 
-    def test_resumes_after_an_error(self):
-        self.failing = 'get_shot_map'
-        code, output = self.run_command('--seasons', '2024')
-        self.assertEqual(code, 1)
-        self.assertIn('HTTP 500', output)
-        self.assertEqual(sorted(self.calls), ['get_leaders', 'get_leaders', 'get_player'])
-        self.run_to_the_end()
+    def rebuild(self, count):
+        """As many footballers, each with a complete challenge."""
+        ids = [str(number) for number in range(count)]
+        with patch.object(import_players, 'read_seasons', return_value={2024: {one: player() for one in ids}}), \
+                patch.object(import_players, 'read_people', return_value={one: person(name=f'N {one}') for one in ids}):
+            return self.run_command('--rebuild')
+
+    def test_rebuilds_the_files_and_fills_the_calendar(self):
+        code, output = self.rebuild(16)
+        self.assertEqual(code, 0)
+        self.assertIn('16 sfide complete, 0 con dubbi', output)
+        self.assertEqual(len(self.read('names.json')), 16)
         self.assertEqual(self.read('review.json'), {})
-        self.calls.clear()
-        self.failing = None
-        self.run_to_the_end('--seasons', '2024')
-        self.assertEqual(sorted(self.calls),
-                         ['get_lineups', 'get_lineups', 'get_player', 'get_shot_map', 'get_shot_map'])
+        self.assertEqual(set(self.read('calendar.json').values()), set(self.read('challenges.json')))
 
-    def test_asks_again_for_a_lineup_that_came_broken(self):
-        for answer in (b'{"data": {"game": {"home"', b'{"data": {}}'):
-            with self.subTest(answer=answer):
-                self.broken_lineup = answer
-                code, output = self.run_command('--seasons', '2024')
-                self.assertEqual(code, 1)
-                self.assertNotIn('nessuna sfida per', output)
-                self.assertEqual(json.loads((self.data / '2024.json').read_bytes())['lineups'], {})
-        self.broken_lineup = None
-        self.calls.clear()
-        self.run_to_the_end('--seasons', '2024')
-        self.assertEqual(self.calls, ['get_lineups', 'get_lineups'])
+    def test_the_weekly_run_needs_only_the_saved_challenges(self):
+        self.rebuild(16)
+        saved = (self.public / 'challenges.json').read_bytes()
+        (self.public / 'calendar.json').unlink()
+        with patch.object(import_players, 'read_table', side_effect=AssertionError('non doveva servire')):
+            code, _ = self.run_command()
+        self.assertEqual(code, 0)
+        self.assertEqual(len(self.read('calendar.json')), 16)
+        self.assertEqual((self.public / 'challenges.json').read_bytes(), saved)
 
-    def test_pays_once_for_a_player_of_more_seasons(self):
-        self.seasons = (2024, 2023)
-        self.run_to_the_end('--seasons', '2024', '2023')
-        self.assertEqual(self.calls.count('get_player'), 2)
-        for season in self.seasons:
-            record = json.loads((self.data / f'{season}.json').read_bytes())
-            self.assertEqual(record['profiles'], dict.fromkeys((RETEGUI, '2'), [profile(season=season)]))
-
-    def test_publishes_the_finished_seasons_when_the_import_stops(self):
-        self.public.mkdir()
-        (self.public / 'overrides.json').write_text(json.dumps(FIXES))
-        with patch.object(import_players, 'credits_remaining', side_effect=[910, 860]):
-            code, output = self.run_command('--seasons', '2024', '2023')
+    def test_a_rebuild_without_the_files_changes_nothing(self):
+        self.write('challenges.json', {KEY: {}})
+        code, output = self.run_command('--rebuild')
         self.assertEqual(code, 1)
-        self.assertIn('Importazione calciatori fallita: saldo di 860 crediti', output)
-        self.assertNotIn('nessuna sfida per', output)
-        self.assertEqual(list(self.read('challenges.json')), [KEY])
+        self.assertIn('Importazione calciatori fallita: ', output)
+        self.assertEqual(self.read('challenges.json'), {KEY: {}})
+        self.assertFalse((self.public / 'calendar.json').exists())
+
+    def test_stops_on_a_wrong_override(self):
+        self.write('overrides.json', {RETEGUI: {'role': 'portiere'}})
+        code, output = self.rebuild(16)
+        self.assertEqual(code, 1)
+        self.assertIn("role = 'portiere'", output)
+        self.assertFalse((self.public / 'challenges.json').exists())
 
     def test_fails_when_a_day_from_today_on_has_no_challenge(self):
-        self.data.mkdir()
-        self.public.mkdir()
         gone = 'sparita:2023-24'
         for challenges, calendar, empty in (
             (16, {}, None),
@@ -362,58 +309,13 @@ class CommandTests(unittest.TestCase):
             (16, {'2027-01-04': gone, '2027-01-12': gone}, '2027-01-04, 2027-01-12'),
         ):
             with self.subTest(challenges=challenges, calendar=calendar):
-                (self.data / '2024.json').write_text(json.dumps(season_of(challenges)))
-                (self.public / 'calendar.json').write_text(json.dumps(calendar))
+                self.write('challenges.json', {f'{number}:2024-25': {} for number in range(challenges)})
+                self.write('calendar.json', calendar)
                 code, output = self.run_command()
                 self.assertEqual(code, 1 if empty else 0)
                 if empty:
                     self.assertIn(f'Importazione calciatori fallita: nessuna sfida per {empty}\n', output)
-                self.assertEqual(len(self.read('challenges.json')), challenges)
                 self.assertEqual(len(self.read('calendar.json')), challenges)
-
-    def test_does_not_start_below_the_reserve(self):
-        self.credits = 909
-        code, output = self.run_command('--seasons', '2024')
-        self.assertEqual(code, 1)
-        self.assertIn('500', output)
-        self.assertEqual(self.calls, [])
-        self.credits = 910
-        self.run_to_the_end('--seasons', '2024')
-
-    def test_rejects_unfinished_seasons(self):
-        for season in ('2011', '2999'):
-            self.assertEqual(self.run_command('--seasons', season)[0], 2)
-        self.assertEqual(self.calls, [])
-
-    def test_stops_on_a_wrong_override_before_spending(self):
-        self.public.mkdir()
-        for overrides, reason in (
-            ({RETEGUI: {'role': 'portiere'}}, 'role'),
-            ({RETEGUI: 'destro'}, f"per {RETEGUI}: 'destro' non è un oggetto"),
-            ({f'{RETEGUI}:2024': {'foot': 'destro'}}, f"la chiave '{RETEGUI}:2024' deve essere"),
-            ({f'{KEY} ': {'foot': 'destro'}}, f"la chiave '{KEY} ' deve essere"),
-        ):
-            with self.subTest(overrides=overrides):
-                (self.public / 'overrides.json').write_text(json.dumps(overrides))
-                code, output = self.run_command('--seasons', '2024')
-                self.assertEqual(code, 1)
-                self.assertIn(reason, output)
-                self.assertEqual(self.calls, [])
-
-    def test_without_seasons_needs_no_key_and_no_network(self):
-        self.data.mkdir()
-        (self.data / '2024.json').write_text(json.dumps(retegui_record()))
-        self.public.mkdir()
-        (self.public / 'overrides.json').write_text(json.dumps(FIXES))
-        refuse = AssertionError('non doveva servire')
-        with patch.object(import_players, 'read_key', side_effect=refuse), \
-                patch.object(import_players, 'request_data', side_effect=refuse), \
-                patch.object(import_players, 'fetch_wikidata', side_effect=refuse), \
-                patch.object(import_players, 'urlopen', side_effect=refuse):
-            self.run_to_the_end()
-        self.assertEqual(list(self.read('challenges.json')), [KEY])
-        self.assertEqual(list(self.read('calendar.json').values()), [KEY])
-        self.assertEqual(self.read('names.json'), ['Mateo Retegui'])
 
 
 if __name__ == '__main__':

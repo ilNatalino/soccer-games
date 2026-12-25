@@ -47,6 +47,8 @@ Con `CI=1` Playwright avvia sempre il proprio server, e non prova per sbaglio qu
 
 ## Task 1 — Importare i calciatori
 
+> Superato il 25 dicembre 2026: i dati vengono da Transfermarkt e non da StrikerAPI e Wikidata, e al posto di `penalties_missed` c'è `starts`. Valgono la [spec](spec.md#i-dati), il README e `scripts/import_players.py`.
+
 **File**
 
 - Crea: `scripts/import_players.py`, `tests/test_import_players.py`, `src/players/overrides.json` (con `{}`)

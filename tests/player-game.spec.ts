@@ -1,19 +1,20 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
 const retegui = {
-  player_id: '268703',
+  player_id: '554903',
   name: 'Mateo Retegui',
   season: '2024-25',
   role: 'attaccante',
   appearances: 36,
+  // Not the 32 of the jersey, which has to stay hidden.
+  starts: 34,
   goals: 25,
   penalties_scored: 4,
-  penalties_missed: 1,
   assists: 8,
   yellow_cards: 2,
   red_cards: 0,
-  bonus: 79,
-  bonus_per_game: 2.19,
+  bonus: 82,
+  bonus_per_game: 2.28,
   foot: 'destro',
   age: 25,
   nationality: 'Italia',
@@ -26,15 +27,15 @@ const oneOfEach = {
   name: 'Domen Črnigoj',
   role: 'centrocampista',
   appearances: 25,
+  starts: 1,
   goals: 1,
   penalties_scored: 0,
-  penalties_missed: 0,
   assists: 1,
   yellow_cards: 1,
   red_cards: 1,
   bonus: 2.5,
   bonus_per_game: 0.1,
-  nationality: "Stati Uniti d'America",
+  nationality: 'Bosnia ed Erzegovina',
   jersey: '33',
   team: { team_id: 'senza-colori', name: 'Venezia' },
 }
@@ -49,7 +50,7 @@ const files = {
 const wrong = ['Moise Kean', 'Ademola Lookman', 'Marcus Thuram', 'Rafael Leão', 'Matías Soulé', 'Mattia Zaccagni']
 const clues = ['Piede', 'Età', 'Nazionalità', 'Maglia', 'Squadra']
 const values = ['destro', '25 anni', 'Italia', '32', 'Atalanta']
-const saveKey = 'giocatore:268703:2024-25:v1'
+const saveKey = 'giocatore:554903:2024-25:v1'
 
 test.use({ timezoneId: 'America/New_York' })
 
@@ -134,19 +135,19 @@ test('mostra la regola, la figurina e i cinque indizi coperti', async ({ page, i
 test('la figurina ha la virgola nei mezzi punti e i rigori segnati solo se ce ne sono', async ({ page }) => {
   await open(page)
   const card = playerCard(page)
-  await expect(card).toHaveText('? Attaccante Stagione 2024-25 36 presenze 25 gol 4 su rigore 8 assist 2 gialli 0 rossi 1 rigori sbagliati Bonus e malus +79 · 2,19 a partita', { useInnerText: true })
+  await expect(card).toHaveText('? Attaccante Stagione 2024-25 36 presenze 25 gol 4 su rigore 8 assist 2 gialli 0 rossi 34 da titolare Bonus e malus +82 · 2,28 a partita', { useInnerText: true })
   await expect(card.locator('.shirt')).toHaveCSS('background-color', 'rgb(83, 97, 118)')
 
   await open(page, '/identikit/?giorno=2026-11-21')
-  await expect(card).toHaveText('? Centrocampista Stagione 2024-25 25 presenze 1 gol 1 assist 1 gialli 1 rossi 0 rigori sbagliati Bonus e malus +2,5 · 0,1 a partita', { useInnerText: true })
+  await expect(card).toHaveText('? Centrocampista Stagione 2024-25 25 presenze 1 gol 1 assist 1 gialli 1 rossi 1 da titolare Bonus e malus +2,5 · 0,1 a partita', { useInnerText: true })
 })
 
 test('un lettore di schermo sente la figurina in una frase, con i singolari giusti', async ({ page }) => {
   await open(page)
-  await expect(playerCard(page)).toHaveAccessibleName('Attaccante, stagione 2024-25. 36 presenze, 25 gol di cui 4 su rigore, 8 assist, 2 gialli, 0 rossi, 1 rigore sbagliato. Bonus e malus: più 79, 2,19 a partita.')
+  await expect(playerCard(page)).toHaveAccessibleName('Attaccante, stagione 2024-25. 36 presenze, 25 gol di cui 4 su rigore, 8 assist, 2 gialli, 0 rossi, 34 partite da titolare. Bonus e malus: più 82, 2,28 a partita.')
 
   await open(page, '/identikit/?giorno=2026-11-21')
-  await expect(playerCard(page)).toHaveAccessibleName('Centrocampista, stagione 2024-25. 25 presenze, 1 gol, 1 assist, 1 giallo, 1 rosso, 0 rigori sbagliati. Bonus e malus: più 2,5, 0,1 a partita.')
+  await expect(playerCard(page)).toHaveAccessibleName('Centrocampista, stagione 2024-25. 25 presenze, 1 gol, 1 assist, 1 giallo, 1 rosso, 1 partita da titolare. Bonus e malus: più 2,5, 0,1 a partita.')
 })
 
 test('la figurina scoperta ha il nome, il numero e i colori della squadra', async ({ page }) => {
@@ -848,7 +849,7 @@ test('con il testo molto grande i numeri della figurina vanno in colonna e nient
   expect(await cut()).toEqual([])
 
   await guess(page, oneOfEach.name)
-  await expect(clueRows(page)).toHaveText(['Piede destro', 'Età 25 anni', "Nazionalità Stati Uniti d'America", 'Maglia 33', 'Squadra Venezia'], { useInnerText: true })
+  await expect(clueRows(page)).toHaveText(['Piede destro', 'Età 25 anni', 'Nazionalità Bosnia ed Erzegovina', 'Maglia 33', 'Squadra Venezia'], { useInnerText: true })
   expect(await cut()).toEqual([])
   expect(await fitsTheScreen(page)).toBe(true)
 })

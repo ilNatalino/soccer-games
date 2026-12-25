@@ -9,9 +9,9 @@ struct PlayerChallenge: Codable {
     let season: String
     let role: String
     let appearances: Int
+    let starts: Int
     let goals: Int
     let penaltiesScored: Int
-    let penaltiesMissed: Int
     let assists: Int
     let yellowCards: Int
     let redCards: Int
@@ -67,7 +67,7 @@ struct PlayerChallenge: Codable {
             "\(assists) assist",
             count(yellowCards, "giallo", "gialli"),
             count(redCards, "rosso", "rossi"),
-            count(penaltiesMissed, "rigore sbagliato", "rigori sbagliati"),
+            count(starts, "partita da titolare", "partite da titolare"),
         ].joined(separator: ", ")
         return "\(title(revealed: revealed)), stagione \(season). \(numbers). Bonus e malus: \(bonusLabel.replacing("+", with: "più ")), \(bonusPerGameLabel)."
     }

@@ -72,7 +72,7 @@ Un dato sul calciatore che si scopre a ogni errore o «Passa», sempre in quest'
 _Avoid_: Suggerimento, che è un nome proposto mentre si scrive.
 
 **Bonus e malus**:
-Il totale della stagione sulla figurina: gol +3, anche su rigore, assist +1, cartellino giallo −0,5, cartellino rosso −1, rigore sbagliato −3. Sulla figurina si legge anche la media a partita.
+Il totale della stagione sulla figurina: gol +3, anche su rigore, assist +1, cartellino giallo −0,5, cartellino rosso −1. La doppia ammonizione vale un rosso. Sulla figurina si legge anche la media a partita.
 _Avoid_: Fantamedia, voto.
 
 **Passa**:

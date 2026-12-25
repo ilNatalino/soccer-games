@@ -31,10 +31,9 @@ Sarebbe un fallimento pubblicare un numero o un ruolo sbagliato: un tifoso lo no
   │    36            25            8     │
   │ presenze        gol          assist  │
   │              4 su rigore             │
-  │    2             0             1     │
-  │  gialli        rossi        rigori   │
-  │                            sbagliati │
-  │ Bonus e malus    +79 · 2,19 a partita│
+  │    2             0            32     │
+  │  gialli        rossi     da titolare │
+  │ Bonus e malus    +82 · 2,28 a partita│
   └──────────────────────────────────────┘
     Piede                         destro      1° errore
     Età                          25 anni      2° errore
@@ -83,23 +82,24 @@ A fine sfida la figurina si scopre: la maglia prende i colori e il numero del ca
 | Gol, anche su rigore | +3 |
 | Assist | +1 |
 | Cartellino giallo | −0,5 |
-| Cartellino rosso | −1 |
-| Rigore sbagliato | −3 |
+| Cartellino rosso, anche per doppia ammonizione | −1 |
 
-Il totale è la somma di quello che si legge sulla figurina, quindi si può rifare a mano. Retegui nel 2024-25: 25 gol, 8 assist, 2 gialli e un rigore sbagliato fanno 75 + 8 − 1 − 3 = **+79**, cioè 2,19 a partita su 36 presenze.
+Il totale è la somma di quello che si legge sulla figurina, quindi si può rifare a mano. Retegui nel 2024-25: 25 gol, 8 assist e 2 gialli fanno 75 + 8 − 1 = **+82**, cioè 2,28 a partita su 36 presenze.
 
-Gli autogol restano fuori: il profilo del giocatore non li riporta e per gli attaccanti sono quasi sempre zero.
+I rigori sbagliati restano fuori: Transfermarkt non li ha in questi file. Al loro posto si leggono le partite da titolare. Restano fuori anche gli autogol, che per gli attaccanti sono quasi sempre zero.
+
+Chi viene espulso per doppia ammonizione ha un rosso e nessun giallo per quella partita.
 
 ### Perché la stagione si vede subito
 
 Tra i primi 30 marcatori, quelli con un gol e tre presenze di differenza al massimo sono in media 3-4 nella stessa stagione e 18 su cinque stagioni. Senza la stagione il primo colpo sarebbe fortuna.
 
-Anche così resta un dubbio vero. Nel 2024-25 Lookman ha 31 presenze, 15 gol e 5 assist, Orsolini 30 presenze, 15 gol e 4 assist: li separa il primo indizio, perché uno è destro e l'altro mancino.
+Anche così resta un dubbio vero. Nel 2024-25 Lookman ha 31 presenze, 15 gol e 5 assist, Orsolini 30 presenze, 15 gol e 5 assist: li separa il primo indizio, perché uno è destro e l'altro mancino.
 
 ## Quali calciatori
 
 - I primi 20 di ogni stagione per bonus a partita, cioè (3 × gol + assist) ÷ presenze, con almeno 20 presenze.
-- Le ultime cinque stagioni concluse, dal 2021-22 al 2025-26: cento sfide, più di tre mesi. Poi si va indietro fino al 2012-13, la prima stagione con i dati dei tiri.
+- Le 13 stagioni concluse dal 2013-14, la prima con i numeri di maglia, al 2025-26: 260 sfide su 128 calciatori, più di otto mesi.
 - Restano fuori i portieri, che avrebbero bisogno di altri numeri, e chi nella stagione ha giocato con due squadre di Serie A, che avrebbe due maglie.
 - Lo stesso calciatore può tornare con un'altra stagione, ma non prima di 14 giorni.
 - Il ruolo è uno di tre, come nel fantacalcio: difensore, centrocampista, attaccante.
@@ -107,37 +107,36 @@ Anche così resta un dubbio vero. Nel 2024-25 Lookman ha 31 presenze, 15 gol e 5
 
 ## I dati
 
-| Dato | Fonte | Controllo fatto |
-|---|---|---|
-| Presenze, gol, assist, cartellini, squadra | StrikerAPI, `get_player` | Higuaín, Di Natale e Retegui come nelle cronache |
-| Rigori segnati e sbagliati | StrikerAPI, `get_shot_map` | Higuaín 2015-16: 3 su 3. I gol coincidono con la classifica in 7 casi su 7 |
-| Piede | Il piede con più tiri, senza contare i rigori | Giusto in 7 casi su 7 |
-| Numero di maglia | Una formazione di quella squadra in quella stagione | — |
-| Anno di nascita e nazionale | Wikidata, libera da diritti | Trovati 108 su 120 marcatori dal 2020-21 al 2025-26, nessun omonimo ambiguo |
-| Ruolo | StrikerAPI e Wikidata insieme | Dicono entrambe «attaccante» per 65 su 108 |
+Vengono da [transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets), file CSV da scaricare. La prima versione usava StrikerAPI e Wikidata, ma ogni sfida costava 17 crediti: ora i crediti servono solo a Missing XI.
 
-L'età è quella al 31 dicembre della stagione: per il 2024-25, al 31 dicembre 2024. Gli assist sono quelli di StrikerAPI: altre fonti possono contarne uno in più o in meno.
+| Dato | File | Regola |
+|---|---|---|
+| Presenze, gol, cartellini, squadra | `appearances` | Una riga per partita. Due gialli nella stessa partita sono un rosso |
+| Partite da titolare, maglia | `game_lineups` | La maglia è il numero portato più spesso in quella stagione |
+| Rigori segnati | `game_events` | Solo il tiro dal dischetto: il gol sulla ribattuta non è su rigore |
+| Assist | `game_events` | Non contano il rigore o la punizione procurati e il tiro respinto che un altro ribatte in rete, che Transfermarkt invece conta |
+| Piede, anno di nascita, nazionalità, ruolo | `players` | Tradotti in italiano. Di chi ha due nazionalità resta la prima |
+
+L'età è quella al 31 dicembre della stagione: per il 2024-25, al 31 dicembre 2024.
+
+**Controllo fatto.** Sui 20 calciatori del 2024-25, confrontati con StrikerAPI, coincidono presenze, gol, rigori segnati, cartellini, partite da titolare, maglia, piede ed età. Gli assist coincidono per 16 su 20: Dovbyk, Orsolini e Castellanos ne hanno uno in più, McTominay uno in meno. Il ruolo coincide per 19 su 20: Pulisic qui è un attaccante. Le altre stagioni non hanno avuto un confronto calciatore per calciatore.
+
+**Cosa manca.** Nelle partite del 2014-15 e del 2021-22 mancano le righe di alcuni calciatori, che quindi non vengono scelti. La raccolta non si aggiorna da luglio 2026: il 2026-27 potrebbe non arrivare.
 
 ### I dubbi si risolvono a mano
 
 L'importazione non indovina. Lascia vuoto il dato e lo segnala quando:
 
-- le due fonti non dicono entrambe «attaccante». Per StrikerAPI Džeko è un centrocampista, per Wikidata Arnautović è una mezzala;
-- il piede più usato ha meno del 60% dei tiri. Retegui nel 2024-25 è al 56%;
-- Wikidata non ha un solo calciatore con quel nome e un'età plausibile, o gli dà due nazionali come a Retegui;
-- il numero di maglia non si trova;
-- i gol della mappa dei tiri non coincidono con quelli del profilo.
+- mancano il piede, la nazionalità, la data di nascita o il numero di maglia, o il ruolo non è uno dei tre;
+- la squadra o la nazionalità non è nelle tabelle dei nomi italiani;
+- i gol delle presenze non coincidono con quelli degli eventi;
+- le partite da titolare non coincidono con le presenze meno gli ingressi dalla panchina.
 
-Una sfida con un dato vuoto non entra nel calendario. Il valore giusto si scrive in un file di correzioni, come si fa già per i nomi di Missing XI. Nel 2024-25 i ruoli da confermare sono circa 8 su 20.
+Una sfida con un dato vuoto non entra nel calendario. Il valore giusto si scrive in un file di correzioni, come si fa già per i nomi di Missing XI. Nelle 260 sfide i dubbi riguardavano due calciatori e sono già chiusi: la nazionalità di Quagliarella (Italia) e il piede di Luca Toni (ambidestro, come dice [FotMob](https://www.fotmob.com/it/players/30709)).
 
-### Crediti
+### La licenza
 
-Cento sfide costano circa 1.600 crediti StrikerAPI: 50 di classifiche, 300 di profili, 1.000 di tiri e 200 circa di formazioni. La prima stagione, 2024-25, ne è costata 345: 10 di classifiche, 100 di profili, 200 di tiri e 35 di formazioni. Il 25 dicembre 2026 ne restano 1.861, e l'aggiornamento del sabato di Missing XI usa gli stessi.
-
-- Per realizzare e provare il gioco si è importato solo il 2024-25: 20 sfide.
-- Le altre 80 si importano con un comando, quando dai il via. Il profilo di chi torna in più stagioni si paga una volta sola, se sono nello stesso comando. Con il saldo di oggi l'ultima delle quattro potrebbe non entrarci.
-- Prima di ogni stagione il comando controlla il saldo, e non comincia se rischia di lasciare meno di 500 crediti.
-- Se si interrompe riprende da dove era arrivato, senza ripagare i dati già presi. Le stagioni già complete escono lo stesso.
+Chi compila la raccolta la dichiara CC0, cioè libera. Ma i dati sono presi da Transfermarkt, le cui condizioni riservano le banche dati del sito, e quel permesso non viene da Transfermarkt. Gol e presenze sono fatti; il rischio riguarda l'averli presi in blocco da lì. Va deciso prima di pubblicare.
 
 ## I file pubblicati
 
@@ -147,19 +146,19 @@ Il sito pubblica `/giocatore/index.json`, con lo stesso formato dell'[indice del
 {
   "schema_version": 1,
   "date": "2027-01-04",
-  "player_id": "268703",
+  "player_id": "554903",
   "name": "Mateo Retegui",
   "season": "2024-25",
   "role": "attaccante",
   "appearances": 36,
+  "starts": 32,
   "goals": 25,
   "penalties_scored": 4,
-  "penalties_missed": 1,
   "assists": 8,
   "yellow_cards": 2,
   "red_cards": 0,
-  "bonus": 79,
-  "bonus_per_game": 2.19,
+  "bonus": 82,
+  "bonus_per_game": 2.28,
   "foot": "destro",
   "age": 25,
   "nationality": "Italia",
@@ -170,7 +169,7 @@ Il sito pubblica `/giocatore/index.json`, con lo stesso formato dell'[indice del
 }
 ```
 
-- `names` è l'elenco dei suggerimenti: chi compare nelle classifiche dei gol e degli assist delle stagioni importate. Sta in ogni file, così risposta ed elenco non possono disallinearsi. Pesa meno di 10 KB.
+- `names` è l'elenco dei suggerimenti: i primi 100 di ogni stagione per bonus a partita, 555 nomi in tutto. Sta in ogni file, così risposta ed elenco non possono disallinearsi. Pesa meno di 10 KB.
 - `shirt` ha la forma di quella di Missing XI ed è `null` per le squadre senza colori, che hanno la maglia grigia.
 - `bonus` può avere mezzi punti, per esempio 48.5. La media è già arrotondata nel file, così sito e app mostrano la stessa cifra.
 - Le lettere che non si riducono da sole a una lettera semplice, come la `ø` di Højlund, diventano semplici già nei dati. Altrimenti `hojlund` non troverebbe nessuno.
@@ -210,14 +209,14 @@ Il nome tecnico, `giocatore`, è diverso da quello che si vede. Così il nome de
         età, nazionalità, maglia e squadra.
 
   Bonus e malus: gol +3, assist +1, giallo −0,5,
-  rosso −1, rigore sbagliato −3.
+  rosso −1.
 
   [                 Gioca                  ]
 ```
 
 ## Accessibilità
 
-- VoiceOver e gli altri lettori di schermo leggono la figurina in una frase: «Attaccante, stagione 2024-25. 36 presenze, 25 gol di cui 4 su rigore, 8 assist, 2 gialli, 0 rossi, 1 rigore sbagliato. Bonus e malus: più 79, 2,19 a partita.»
+- VoiceOver e gli altri lettori di schermo leggono la figurina in una frase: «Attaccante, stagione 2024-25. 36 presenze, 25 gol di cui 4 su rigore, 8 assist, 2 gialli, 0 rossi, 32 partite da titolare. Bonus e malus: più 82, 2,28 a partita.»
 - Un indizio coperto si legge «Età: da scoprire». Dopo un errore si sente l'esito con il nuovo indizio: «Non è Moise Kean. Indizio: età 25 anni.»
 - I nomi sbagliati hanno la ×, non solo un colore.
 - Con il testo molto grande i numeri della figurina vanno in colonna.
@@ -255,7 +254,7 @@ Il nome tecnico, `giocatore`, è diverso da quello che si vede. Così il nome de
 |---|---|
 | Il nome «Identikit» | In italiano è una parola comune, e dentro c'è «kit», la divisa. Negli Stati Uniti Identi-Kit è un marchio di [software per ritratti segnaletici](https://trademark.justia.com/866/84/identi-86684457.html): resta dentro l'app e il sito, fuori da nome, sottotitolo e parole chiave dell'App Store |
 | La stagione visibile dall'inizio | Senza, il primo colpo è fortuna |
-| Il ruolo sulla figurina | Nel fantacalcio si ragiona per ruoli. Costa qualche conferma a mano per stagione |
+| Il ruolo sulla figurina | Nel fantacalcio si ragiona per ruoli. È quello che il calciatore ha oggi su Transfermarkt, uguale in tutte le stagioni |
 | L'ordine degli indizi | Dal più vago al più preciso. Si aggiusta dopo averlo provato con qualche amico |
 | «Passa» | Non era nella tua richiesta: evita di scrivere un nome a caso per avere un indizio |
 | Solo i primi 20 per stagione | Sono i più riconoscibili |
@@ -271,8 +270,8 @@ Il nome tecnico, `giocatore`, è diverso da quello che si vede. Così il nome de
 
 Il branch non pubblica niente. Prima di unirlo a `main`, che aggiorna subito il sito:
 
-1. Chiedere a StrikerAPI se i file pubblici sono ammessi. È la domanda già aperta per Missing XI nel ticket [nome, marchi e licenze](../app-ios-versione-finale/issues/03-nome-marchi-e-licenze.md) e vale anche per questi.
-2. Importare le altre stagioni, risolvere i dubbi segnalati e confrontare i rigori sbagliati con un'altra fonte.
+1. Decidere se il rischio sulla licenza dei dati è accettabile: si veda [La licenza](#la-licenza).
+2. Controllare a campione qualche figurina con un'altra fonte, soprattutto gli assist.
 3. Provare le prime sfide con qualche amico tifoso, per capire se la difficoltà è giusta.
 4. Il giorno dell'uscita svuotare il calendario di prova e riempirlo di nuovo, così le sfide usate per le prove tornano disponibili.
 5. Pubblicare prima il sito e poi l'app, che scarica i file dal sito. Per l'app servono anche numero di versione, descrizione e schermate dell'App Store.
@@ -284,7 +283,8 @@ Con test automatici:
 - la classifica per bonus a partita; portieri, due squadre e meno di 20 presenze restano fuori;
 - ogni dubbio dell'elenco qui sopra lascia il dato vuoto e lo segnala; la correzione lo riempie;
 - il calendario copre da sette giorni prima a otto giorni dopo, non ripete una sfida, non riavvicina lo stesso calciatore e non usa sfide incomplete;
-- l'importazione non comincia una stagione che porterebbe il saldo sotto i 500 crediti, e riprende senza ripagare;
+- presenze, gol, rigori, assist, cartellini e partite da titolare si contano giusti dai file, e una stagione incompleta resta fuori;
+- l'aggiornamento del sabato non ha bisogno né dei file scaricati né della rete;
 - i file pubblicati hanno tutti i campi e la risposta è sempre nell'elenco dei nomi;
 - la ricerca dei nomi dà gli stessi risultati sul sito e nell'app, con un unico file di casi di prova;
 - gli indizi escono nell'ordine giusto; il sesto errore e «Mostra il nome» chiudono la sfida;

@@ -1,64 +1,75 @@
 import argparse
-import json
+import csv
+import gzip
 import re
 import unicodedata
-from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
+from operator import itemgetter
 from pathlib import Path
 from random import Random
-from urllib.parse import urlencode
-from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
 if __package__:
-    from scripts.import_matches import read_json, read_key, request_data, save_json
+    from scripts.import_matches import read_json, save_json
 else:
-    from import_matches import read_json, read_key, request_data, save_json
+    from import_matches import read_json, save_json
 
 
 REPO = Path(__file__).resolve().parents[1]
-DATA = REPO / 'data' / 'players'
+DATA = REPO / 'data' / 'transfermarkt'
 PUBLIC = REPO / 'src' / 'players'
-# StrikerAPI has shot maps from this season on.
-FIRST_SEASON = 2012
+# The first season with the shirt numbers.
+FIRST_SEASON = 2013
+SEASON_GAMES = 380
 PLAYERS_PER_SEASON = 20
+NAMES_PER_SEASON = 100
 MIN_GAMES = 20
-RESERVE = 500
-LEADERS_COST, PROFILE_COST, SHOTS_COST, LINEUP_COST = 5, 5, 10, 5
-ROLES = ('difensore', 'centrocampista', 'attaccante')
-STRIKER_ROLES = {'attaccante', 'centravanti', 'punta centrale', 'prima punta', 'seconda punta'}
-TEAM_NAMES = {'Internazionale': 'Inter', 'AC Milan': 'Milan', 'AS Roma': 'Roma'}
+ROLES = {'Defender': 'difensore', 'Midfield': 'centrocampista', 'Attack': 'attaccante'}
+FEET = {'right': 'destro', 'left': 'mancino', 'both': 'ambidestro'}
+# Transfermarkt also gives an assist to who wins the penalty or the free kick and to who takes the shot of a rebound.
+NOT_ASSISTS = {'Penalty: Fouled player', 'Handball by', 'Fouled player', 'Shot on goal'}
+# Transfermarkt club: StrikerAPI's team_id, which the shirt colours go by, and the name to show.
+TEAMS = {
+    '5': ('103', 'Milan'), '12': ('104', 'Roma'), '46': ('110', 'Inter'), '130': ('115', 'Parma'),
+    '252': ('3263', 'Genoa'), '276': ('119', 'Hellas Verona'), '380': ('3240', 'Salernitana'),
+    '398': ('112', 'Lazio'), '410': ('118', 'Udinese'), '416': ('239', 'Torino'), '430': ('109', 'Fiorentina'),
+    '458': ('2923', 'Palermo'), '506': ('111', 'Juventus'), '607': ('17530', 'Venezia'), '749': ('2574', 'Empoli'),
+    '800': ('105', 'Atalanta'), '862': ('238', 'Chievo Verona'), '1005': ('113', 'Lecce'),
+    '1025': ('107', 'Bologna'), '1038': ('2734', 'Sampdoria'), '1047': ('2572', 'Como'), '1210': ('2926', 'Livorno'),
+    '1390': ('2925', 'Cagliari'), '1429': ('3337', 'Cesena'), '1627': ('3258', 'Catania'),
+    '2239': ('4050', 'Cremonese'), '2722': ('3958', 'SPAL'), '2919': ('4007', 'Monza'), '2921': ('3290', 'Pescara'),
+    '3522': ('4056', 'Spezia'), '4083': ('3173', 'Crotone'), '4102': ('11126', 'Carpi'),
+    '4171': ('4059', 'Benevento'), '4172': ('3956', 'Pisa'), '6195': ('114', 'Napoli'), '6574': ('3997', 'Sassuolo'),
+    '8970': ('4057', 'Frosinone'), '19': ('108', 'Brescia'),
+}
+COUNTRIES = {
+    'Angola': 'Angola', 'Argentina': 'Argentina', 'Armenia': 'Armenia', 'Austria': 'Austria', 'Belgium': 'Belgio',
+    'Bosnia-Herzegovina': 'Bosnia ed Erzegovina', 'Brazil': 'Brasile', 'Colombia': 'Colombia',
+    "Cote d'Ivoire": "Costa d'Avorio", 'Croatia': 'Croazia', 'Czech Republic': 'Repubblica Ceca',
+    'Denmark': 'Danimarca', 'Egypt': 'Egitto', 'England': 'Inghilterra', 'Finland': 'Finlandia', 'France': 'Francia',
+    'Georgia': 'Georgia', 'Germany': 'Germania', 'Greece': 'Grecia', 'Guinea-Bissau': 'Guinea-Bissau',
+    'Iceland': 'Islanda', 'Italy': 'Italia', 'Montenegro': 'Montenegro', 'Netherlands': 'Paesi Bassi',
+    'Nigeria': 'Nigeria', 'Paraguay': 'Paraguay', 'Peru': 'Perù', 'Poland': 'Polonia', 'Portugal': 'Portogallo',
+    'Scotland': 'Scozia', 'Senegal': 'Senegal', 'Serbia': 'Serbia', 'Slovakia': 'Slovacchia', 'Slovenia': 'Slovenia',
+    'Spain': 'Spagna', 'Switzerland': 'Svizzera', 'Türkiye': 'Turchia', 'Ukraine': 'Ucraina',
+    'United States': 'Stati Uniti',
+}
 PLAIN_LETTERS = str.maketrans({
     'ø': 'o', 'Ø': 'O', 'đ': 'd', 'Đ': 'D', 'ð': 'd', 'Ð': 'D', 'ł': 'l', 'Ł': 'L', 'ı': 'i',
     'æ': 'ae', 'Æ': 'Ae', 'œ': 'oe', 'Œ': 'Oe', 'þ': 'th', 'Þ': 'Th', 'ß': 'ss', 'ẞ': 'Ss',
 })
+NUMBERS = ('appearances', 'starts', 'goals', 'penalties_scored', 'assists', 'yellow_cards', 'red_cards')
 OVERRIDES = {
     'name': lambda value: isinstance(value, str) and bool(value.strip()),
-    'role': lambda value: value in ROLES,
-    'foot': lambda value: value in ('destro', 'mancino', 'ambidestro'),
+    'role': lambda value: value in ROLES.values(),
+    'foot': lambda value: value in FEET.values(),
     'nationality': lambda value: isinstance(value, str) and bool(value.strip()),
     'birth_year': lambda value: type(value) is int and 1900 < value < 2100,
     'jersey': lambda value: isinstance(value, str) and bool(re.fullmatch(r'[0-9]{1,3}', value)),
-    'penalties_scored': lambda value: type(value) is int and value >= 0,
-    'penalties_missed': lambda value: type(value) is int and value >= 0,
+    **dict.fromkeys(NUMBERS, lambda value: type(value) is int and value >= 0),
 }
-# Wikidata: a free query service, and a User-Agent that names nobody.
-WIKIDATA_URL = 'https://query-next.wikidata.org/sparql'
-WIKIDATA_QUERY = '''PREFIX wd: <http://www.wikidata.org/entity/>
-PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-PREFIX p: <http://www.wikidata.org/prop/>
-PREFIX ps: <http://www.wikidata.org/prop/statement/>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-SELECT DISTINCT ?i ?v WHERE { ?i p:P54/ps:P54 ?c . ?c wdt:P17 wd:Q38 . ?i wdt:P106 wd:Q937857 . %s }'''
-# Names, birth dates, national team, position.
-WIKIDATA_PARTS = (
-    '?i rdfs:label ?v FILTER(LANG(?v) IN ("en", "mul", "it"))',
-    '?i wdt:P569 ?v',
-    '?i wdt:P1532 ?x . ?x rdfs:label ?v FILTER(LANG(?v)="it")',
-    '?i wdt:P413 ?x . ?x rdfs:label ?v FILTER(LANG(?v)="it")',
-)
 
 
 def plain_letters(name):
@@ -70,165 +81,75 @@ def without_accents(name):
     return ''.join(char for char in decomposed if not unicodedata.combining(char)).casefold()
 
 
-def match_key(name):
-    return ' '.join(without_accents(name).replace('-', ' ').split())
+def read_table(name, *columns):
+    with gzip.open(DATA / f'{name}.csv.gz', 'rt', encoding='utf-8', newline='') as file:
+        rows = csv.reader(file)
+        header = next(rows)
+        missing = set(columns) - set(header)
+        if missing:
+            raise ValueError(f'{name}.csv.gz non ha le colonne {", ".join(sorted(missing))}')
+        yield from map(itemgetter(*map(header.index, columns)), rows)
 
 
-def select_players(goals, assists):
-    players = {}
-    for stat, rows in (('goals', goals), ('assists', assists)):
-        for row in rows:
-            player = players.setdefault(row['player_id'], {**row, 'goals': 0, 'assists': 0})
-            player[stat] = row['value']
-    eligible = [player for player in players.values()
-                if player['games'] >= MIN_GAMES and player.get('position') != 'Goalkeeper'
-                and '/' not in player['team']]
-    eligible.sort(key=lambda player: (-(3 * player['goals'] + player['assists']) / player['games'],
-                                      player['player_id']))
-    return eligible[:PLAYERS_PER_SEASON]
+def read_seasons():
+    """The finished Serie A seasons: {season: {player_id: everything counted from the games}}."""
+    games = {game_id: int(season) for game_id, competition, season in read_table('games', 'game_id', 'competition_id', 'season')
+             if competition == 'IT1' and int(season) >= FIRST_SEASON}
+    for season, count in sorted(Counter(games.values()).items()):
+        if count != SEASON_GAMES:
+            print(f'Stagione {season}: {count} partite su {SEASON_GAMES}, resta fuori.')
+            games = {game_id: one for game_id, one in games.items() if one != season}
+
+    seasons = {season: defaultdict(lambda: {'numbers': Counter(), 'clubs': Counter(), 'jerseys': Counter()})
+               for season in sorted(set(games.values()))}
+    for game_id, player_id, club, yellow, red, goals, assists in read_table(
+            'appearances', 'game_id', 'player_id', 'player_club_id', 'yellow_cards', 'red_cards', 'goals', 'assists'):
+        if game_id not in games:
+            continue
+        player = seasons[games[game_id]][player_id]
+        player['clubs'][club] += 1
+        # Two yellows are a sending-off, which Transfermarkt does not count among the reds.
+        sent_off = yellow == '2'
+        player['numbers'].update(appearances=1, goals=int(goals), yellow_cards=0 if sent_off else int(yellow),
+                                 red_cards=int(red) + sent_off)
+    for game_id, player_id, kind, jersey in read_table('game_lineups', 'game_id', 'player_id', 'type', 'number'):
+        if game_id in games:
+            player = seasons[games[game_id]][player_id]
+            player['numbers']['starts'] += kind == 'starting_lineup'
+            if jersey.isdigit():
+                player['jerseys'][jersey] += 1
+    for game_id, kind, player_id, text, sub, passer in read_table(
+            'game_events', 'game_id', 'type', 'player_id', 'description', 'player_in_id', 'player_assist_id'):
+        if game_id not in games:
+            continue
+        season = seasons[games[game_id]]
+        if kind == 'Substitutions':
+            season[sub]['numbers']['entered'] += 1
+        # For example «, Penalty, 4. Goal of the Season Assist: , Pass, 2. Assist of the Season».
+        elif kind == 'Goals' and not text.startswith(', Own-goal'):
+            season[player_id]['numbers'].update(goal_events=1, penalties_scored=int(text.startswith(', Penalty,')))
+            how = text.partition('Assist:')[2].strip(' ,').split(',')[0].strip()
+            if passer and how not in NOT_ASSISTS:
+                season[passer]['numbers']['assists'] += 1
+    return seasons
 
 
-def jerseys(record):
-    found = {}
-    for lineup in record['lineups'].values():
-        for player_id, jersey in (lineup or {}).get('jerseys', {}).items():
-            found.setdefault(player_id, jersey)
-    return found
+def read_people():
+    columns = ('player_id', 'name', 'date_of_birth', 'country_of_citizenship', 'position', 'foot')
+    return {row[0]: dict(zip(columns[1:], row[1:])) for row in read_table('players', *columns)}
 
 
-def next_lineup(record, players):
-    """The game, not asked for yet, where most of the players still without a number took a shot."""
-    if len(record['lineups']) >= len(players):
-        return None
-    found = jerseys(record)
-    games = Counter(
-        game_id
-        for player in players if player['player_id'] not in found
-        for game_id in {shot['game_id'] for shot in record['shots'].get(player['player_id'], [])}
-        if game_id not in record['lineups']
-    )
-    return min(games, key=lambda game_id: (-games[game_id], game_id)) if games else None
+def select_players(season, people, count):
+    """The best by bonus per game, among who played enough and for one club."""
+    eligible = [player_id for player_id, player in season.items()
+                if player['numbers']['appearances'] >= MIN_GAMES and len(player['clubs']) == 1
+                and player_id in people and people[player_id]['position'] != 'Goalkeeper']
 
+    def rank(player_id):
+        numbers = season[player_id]['numbers']
+        return -(3 * numbers['goals'] + numbers['assists']) / numbers['appearances'], int(player_id)
 
-def missing_cost(record):
-    if 'goals' not in record or 'assists' not in record:
-        missing_leaders = ('goals' not in record) + ('assists' not in record)
-        return missing_leaders * LEADERS_COST + PLAYERS_PER_SEASON * (PROFILE_COST + SHOTS_COST + LINEUP_COST)
-    players = select_players(record['goals'], record['assists'])
-    ids = [player['player_id'] for player in players]
-    profiles = sum(player_id not in record['profiles'] for player_id in ids)
-    shots = sum(player_id not in record['shots'] for player_id in ids)
-    lineups = len(players) - len(record['lineups']) if shots or next_lineup(record, players) else 0
-    return profiles * PROFILE_COST + shots * SHOTS_COST + lineups * LINEUP_COST
-
-
-def credits_remaining(key):
-    request = Request('https://mcp.strikerapi.com/v1/balance')
-    request.add_unredirected_header('X-API-Key', key)
-    with urlopen(request, timeout=20) as response:
-        return json.loads(response.read())['data']['credits_remaining']
-
-
-def parse_tsv(text):
-    cells = []
-    for line in text.splitlines()[1:]:
-        item, value = line.split('\t')
-        literal = re.fullmatch(r'"(.*)"(?:@[\w-]+|\^\^<.*>)?', value)
-        value = re.sub(r'\\(.)', r'\1', literal.group(1)) if literal else value.strip('<>')
-        cells.append((item.strip('<>'), value))
-    return cells
-
-
-def fetch_wikidata():
-    def fetch(part):
-        request = Request(
-            WIKIDATA_URL,
-            data=urlencode({'query': WIKIDATA_QUERY % part}).encode(),
-            headers={'Accept': 'text/tab-separated-values', 'User-Agent': 'football-facts-script/1.0'},
-        )
-        with urlopen(request, timeout=60) as response:
-            return parse_tsv(response.read().decode())
-
-    with ThreadPoolExecutor(len(WIKIDATA_PARTS)) as pool:
-        return tuple(pool.map(fetch, WIKIDATA_PARTS))
-
-
-def match_wikidata(players, wikidata):
-    names, births, nationalities, roles = wikidata
-    items = {}
-    for item, name in names:
-        items.setdefault(match_key(name), set()).add(item)
-
-    def values(rows, item):
-        return sorted({value for one, value in rows if one == item})
-
-    return {player['player_id']: [{
-        'id': item,
-        # An unknown date comes back as a placeholder node, not as a year.
-        'birth_years': sorted({int(value[:4]) for value in values(births, item) if value[:4].isdigit()}),
-        'nationalities': values(nationalities, item),
-        'roles': values(roles, item),
-    } for item in sorted(items.get(match_key(player['name']), ()))] for player in players}
-
-
-def import_season(key, season, careers):
-    path = DATA / f'{season}.json'
-    record = read_json(path, {'season': season, 'profiles': {}, 'shots': {}, 'lineups': {}})
-    cost = missing_cost(record)
-    if cost:
-        credits = credits_remaining(key)
-        if credits - cost < RESERVE:
-            raise ValueError(f'saldo di {credits} crediti: la stagione {season} può costarne {cost} '
-                             f'e ne devono restare {RESERVE}.')
-
-    def fetch(tool, **params):
-        return json.loads(request_data(tool, key, **params))['data']
-
-    for stat in ('goals', 'assists'):
-        if stat not in record:
-            record[stat] = fetch('get_leaders', stat=stat, season=season, min_games=MIN_GAMES, limit=100)['leaders']
-            save_json(path, record)
-    players = select_players(record['goals'], record['assists'])
-    for player in players:
-        player_id = player['player_id']
-        if player_id not in record['profiles']:
-            if player_id not in careers:
-                careers[player_id] = fetch('get_player', player_id=player_id)['seasons']
-            record['profiles'][player_id] = [row for row in careers[player_id] if row['season'] == season]
-            save_json(path, record)
-        if player_id not in record['shots']:
-            shot_map = fetch('get_shot_map', player=player_id, season=season)
-            fields = ('game_id', 'team_id', 'outcome', 'body_part', 'penalty')
-            record['shots'][player_id] = [{field: shot[field] for field in fields} for shot in shot_map['shots']]
-            # Shots the map cannot list: kept because asking again is paid.
-            record.setdefault('unlocated', {})[player_id] = shot_map.get('unlocated_shots') or 0
-            save_json(path, record)
-    while True:
-        game_id = next_lineup(record, players)
-        if game_id is None:
-            break
-        try:
-            answer = request_data('get_lineups', key, game_id=game_id)
-        except ValueError:
-            # It does not exist. A broken answer stops the import instead, and is asked for again.
-            record['lineups'][game_id] = None
-        else:
-            match = json.loads(answer)['data']
-            record['lineups'][game_id] = {
-                'teams': {team['team_id']: team['name'] for team in (match['game']['home'], match['game']['away'])},
-                'jerseys': {
-                    player['player_id']: player['jersey']
-                    for lineup in match.get('lineups') or []
-                    for group in ('starting_xi', 'substitutes_used', 'unused_substitutes')
-                    for player in lineup.get(group) or []
-                    if OVERRIDES['jersey'](player.get('jersey'))
-                },
-            }
-        save_json(path, record)
-    # Saved last: a season with no 'wikidata' is unfinished and is not published.
-    if 'wikidata' not in record:
-        record['wikidata'] = match_wikidata(players, fetch_wikidata())
-        save_json(path, record)
+    return sorted(eligible, key=rank)[:count]
 
 
 def check_overrides(overrides):
@@ -242,113 +163,74 @@ def check_overrides(overrides):
                 raise ValueError(f'correzione non ammessa per {key}: {field} = {value!r}')
 
 
-def derive(record, player, season):
+def derive(player, person):
     """Facts of one player's season, and why some of them need a person."""
-    player_id = player['player_id']
-    facts, doubts = {}, {}
+    numbers = player['numbers']
+    facts = {field: numbers[field] for field in NUMBERS}
+    doubts = {}
+    # Each number is counted twice, from two tables: a hole in one of them shows.
+    if numbers['starts'] != numbers['appearances'] - numbers['entered']:
+        doubts['starts'] = (f'{numbers["starts"]} volte titolare, ma {numbers["appearances"]} presenze '
+                            f'e {numbers["entered"]} ingressi')
+    if numbers['goals'] != numbers['goal_events']:
+        doubts['goals'] = f'gol non coincidenti: presenze {numbers["goals"]}, eventi {numbers["goal_events"]}'
 
-    rows = record['profiles'].get(player_id, [])
-    fields = ('appearances', 'goals', 'assists', 'yellow_cards', 'red_cards')
-    if len(rows) != 1:
-        doubts['appearances'] = f'{len(rows)} righe nel profilo per la stagione'
-    elif any(type(rows[0].get(field)) is not int for field in fields):
-        doubts['appearances'] = 'riga del profilo incompleta'
+    club = next(iter(player['clubs']))
+    if club in TEAMS:
+        facts['team'] = dict(zip(('team_id', 'name'), TEAMS[club]))
     else:
-        facts.update((field, rows[0][field]) for field in fields)
-
-    shots = record['shots'].get(player_id, [])
-    penalties = [shot for shot in shots if shot['penalty']]
-    facts['penalties_scored'] = sum(shot['outcome'] == 'goal' for shot in penalties)
-    facts['penalties_missed'] = len(penalties) - facts['penalties_scored']
-    goals = sum(shot['outcome'] == 'goal' for shot in shots)
-    if 'goals' in facts and goals != facts['goals']:
-        doubts['penalties_scored'] = f'gol non coincidenti: tiri {goals}, profilo {facts["goals"]}'
-
-    feet = Counter(shot['body_part'] for shot in shots if not shot['penalty'])
-    right, left = feet['right_foot'], feet['left_foot']
-    total, most = right + left, max(right, left)
-    side = 'destro' if right >= left else 'sinistro'
-    if total and most * 5 >= total * 3:
-        facts['foot'] = 'destro' if side == 'destro' else 'mancino'
-    else:
-        doubts['foot'] = (f'{100 * most // total}% {side} ({right} destro, {left} sinistro)'
-                          if total else 'nessun tiro di piede')
-
-    teams = Counter(shot['team_id'] for shot in shots)
-    team_id = teams.most_common(1)[0][0] if teams else None
-    name = next((lineup['teams'][team_id] for lineup in record['lineups'].values()
-                 if lineup and team_id in lineup['teams']), None)
-    if name:
-        facts['team'] = {'team_id': team_id, 'name': TEAM_NAMES.get(name, name)}
-    else:
-        doubts['team'] = 'squadra non trovata'
-    jersey = jerseys(record).get(player_id)
-    if jersey:
-        facts['jersey'] = jersey
+        doubts['team'] = f'squadra {club} da aggiungere a TEAMS'
+    if player['jerseys']:
+        facts['jersey'] = player['jerseys'].most_common(1)[0][0]
     else:
         doubts['jersey'] = 'numero non trovato nelle formazioni'
-
-    namesakes = [one for one in record['wikidata'].get(player_id, [])
-                 if any(16 <= season - year <= 45 for year in one['birth_years'])]
-    position = player.get('position') or 'ruolo ignoto'
-    if len(namesakes) != 1:
-        reason = f'{len(namesakes)} omonimi su Wikidata' if namesakes else 'nessun calciatore su Wikidata'
-        doubts.update(birth_year=reason, nationality=reason, role=f'{position}; {reason}')
+    if person['date_of_birth']:
+        facts['birth_year'] = int(person['date_of_birth'][:4])
     else:
-        found = namesakes[0]
-        if len(found['birth_years']) == 1:
-            facts['birth_year'] = found['birth_years'][0]
+        doubts['birth_year'] = 'data di nascita mancante'
+    for field, column, known in (('role', 'position', ROLES), ('foot', 'foot', FEET),
+                                 ('nationality', 'country_of_citizenship', COUNTRIES)):
+        value = person[column]
+        if value in known:
+            facts[field] = known[value]
         else:
-            doubts['birth_year'] = ', '.join(map(str, found['birth_years']))
-        if len(found['nationalities']) == 1:
-            facts['nationality'] = found['nationalities'][0]
-        else:
-            doubts['nationality'] = ', '.join(found['nationalities']) or 'nessuna nazionale su Wikidata'
-        roles = {role.casefold() for role in found['roles']}
-        if 'Forward' in position and roles and roles <= STRIKER_ROLES:
-            facts['role'] = 'attaccante'
-        else:
-            doubts['role'] = f'{position}; Wikidata: {", ".join(found["roles"]) or "nessun ruolo"}'
+            doubts[field] = f'valore non previsto: {value}' if value else 'dato mancante'
     return facts, doubts
 
 
-def build(records, overrides):
+def build(seasons, people, overrides):
     """Return the complete challenges, the names to suggest and the open doubts."""
-    names = {}
-    for season in sorted(records):
-        for row in records[season]['goals'] + records[season]['assists']:
-            names[row['player_id']] = row['name']
-    # One name per player, so that the answer is always among the suggestions.
-    for key in sorted(overrides):
-        player_id = key.split(':')[0]
-        if player_id in names and 'name' in overrides[key]:
-            names[player_id] = overrides[key]['name']
-    names = {player_id: plain_letters(name) for player_id, name in names.items()}
+    # One name per player, whichever season the correction is written for.
+    fixed_names = {key.split(':')[0]: fields['name'] for key, fields in sorted(overrides.items()) if 'name' in fields}
 
-    challenges, review = {}, {}
-    for season, record in sorted(records.items()):
+    def name_of(player_id):
+        return plain_letters(fixed_names.get(player_id, people[player_id]['name']))
+
+    challenges, review, names = {}, {}, set()
+    for season, players in sorted(seasons.items()):
         label = f'{season}-{(season + 1) % 100:02d}'
-        for player in select_players(record['goals'], record['assists']):
-            player_id = player['player_id']
+        best = select_players(players, people, NAMES_PER_SEASON)
+        # The answers come from the same ranking, so they are always among the suggestions.
+        names.update(map(name_of, best))
+        for player_id in best[:PLAYERS_PER_SEASON]:
             key = f'{player_id}:{label}'
-            facts, doubts = derive(record, player, season)
+            facts, doubts = derive(players[player_id], people[player_id])
             for field, value in {**overrides.get(player_id, {}), **overrides.get(key, {})}.items():
                 facts[field] = value
                 doubts.pop(field, None)
             if doubts:
-                review[key] = {'name': names[player_id], **doubts}
+                review[key] = {'name': name_of(player_id), **doubts}
                 continue
-            bonus = (3 * facts['goals'] + facts['assists'] - 0.5 * facts['yellow_cards']
-                     - facts['red_cards'] - 3 * facts['penalties_missed'])
+            bonus = 3 * facts['goals'] + facts['assists'] - 0.5 * facts['yellow_cards'] - facts['red_cards']
             # Not round(), which makes 0.72 of 14.5 / 20: a person with a calculator reads 0.725.
             average = (Decimal(bonus) / facts['appearances']).quantize(Decimal('0.01'), ROUND_HALF_UP)
             age = season - facts.pop('birth_year')
             challenges[key] = {
-                **facts, 'player_id': player_id, 'name': names[player_id], 'season': label, 'age': age,
+                **facts, 'player_id': player_id, 'name': name_of(player_id), 'season': label, 'age': age,
                 'bonus': int(bonus) if bonus == int(bonus) else bonus,
                 'bonus_per_game': float(average),
             }
-    return challenges, sorted(set(names.values()), key=lambda name: (without_accents(name), name)), review
+    return challenges, sorted(names, key=lambda name: (without_accents(name), name)), review
 
 
 def fill_calendar(calendar, challenges, today):
@@ -370,46 +252,33 @@ def fill_calendar(calendar, challenges, today):
         print(f'::warning::Identikit: restano {unassigned} sfide da assegnare.')
 
 
-def publish(today, overrides):
-    """Save the published files and return the days, from today on, with no challenge to play."""
-    records = {int(path.stem): read_json(path, None) for path in DATA.glob('*.json')}
-    records = {season: record for season, record in records.items() if 'wikidata' in record}
-    challenges, names, review = build(records, overrides)
-    calendar = read_json(PUBLIC / 'calendar.json', {})
-    fill_calendar(calendar, challenges, today)
-    for name, content in (('challenges', challenges), ('names', names), ('review', review), ('calendar', calendar)):
+def rebuild():
+    overrides = read_json(PUBLIC / 'overrides.json', {})
+    check_overrides(overrides)
+    challenges, names, review = build(read_seasons(), read_people(), overrides)
+    for name, content in (('challenges', challenges), ('names', names), ('review', review)):
         save_json(PUBLIC / f'{name}.json', content)
     print(f'{len(challenges)} sfide complete, {len(review)} con dubbi in review.json.')
-    days = [(today + timedelta(days=offset)).isoformat() for offset in range(9)]
-    return [day for day in days if calendar.get(day) not in challenges]
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Prepara le sfide di Identikit e completa il calendario.')
-    parser.add_argument('--seasons', type=int, nargs='+', default=[],
-                        help='Stagioni da importare con StrikerAPI, con l’anno d’inizio (2024 per 2024-25)')
-    parser.add_argument('--key-file', type=Path, help='File privato contenente la chiave StrikerAPI')
+    parser = argparse.ArgumentParser(description='Completa il calendario di Identikit.')
+    parser.add_argument('--rebuild', action='store_true',
+                        help='Prima ricostruisce le sfide dai file di Transfermarkt in data/transfermarkt')
     args = parser.parse_args()
     today = datetime.now(ZoneInfo('Europe/Rome')).date()
-    for season in args.seasons:
-        if season < FIRST_SEASON or today < date(season + 1, 7, 1):
-            parser.error(f'stagione {season} non ammessa: dal {FIRST_SEASON} in poi e solo se conclusa')
-    key = read_key(parser, args.key_file) if args.seasons else None
-
     try:
-        overrides = read_json(PUBLIC / 'overrides.json', {})
-        check_overrides(overrides)
-        # Every season of the players already asked for: a profile is paid for once.
-        careers = {}
-        try:
-            for season in args.seasons:
-                import_season(key, season, careers)
-        finally:
-            # Also when the import stops: the seasons already finished are paid for.
-            empty = publish(today, overrides)
+        if args.rebuild:
+            rebuild()
+        challenges = read_json(PUBLIC / 'challenges.json', {})
+        calendar = read_json(PUBLIC / 'calendar.json', {})
+        fill_calendar(calendar, challenges, today)
+        save_json(PUBLIC / 'calendar.json', calendar)
+        days = [(today + timedelta(days=offset)).isoformat() for offset in range(9)]
+        empty = [day for day in days if calendar.get(day) not in challenges]
         if empty:
             raise ValueError(f'nessuna sfida per {", ".join(empty)}')
-    except (AttributeError, KeyError, TypeError, ValueError, RuntimeError, OSError) as error:
+    except (AttributeError, KeyError, TypeError, ValueError, OSError, EOFError) as error:
         parser.exit(1, f'Importazione calciatori fallita: {error}\n')
     return 0
 

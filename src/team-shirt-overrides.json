@@ -8,10 +8,15 @@
   "110": { "color": "#00239C", "accent_color": "#151E2F", "text_color": "#FFFFFF", "pattern": "stripes" },
   "111": { "color": "#F7F7F5", "accent_color": "#151515", "text_color": "#FFFFFF", "pattern": "stripes" },
   "112": { "color": "#74BDE7", "accent_color": "#F8FAFC", "text_color": "#152235", "pattern": "trim" },
+  "113": { "color": "#FFD200", "accent_color": "#D2122E", "text_color": "#FFFFFF", "pattern": "stripes" },
   "114": { "color": "#0677D2", "accent_color": "#F8FAFC", "text_color": "#FFFFFF", "pattern": "trim" },
   "115": { "color": "#F7F7F2", "accent_color": "#171717", "text_color": "#FFFFFF", "pattern": "cross" },
   "118": { "color": "#F4F4F1", "accent_color": "#19161D", "text_color": "#FFFFFF", "pattern": "stripes" },
+  "119": { "color": "#14387F", "accent_color": "#FFD100", "text_color": "#FFFFFF", "pattern": "trim" },
   "238": { "color": "#FFD62C", "accent_color": "#163C91", "text_color": "#152235", "pattern": "sleeves" },
+  "239": { "color": "#8A1E32", "accent_color": "#F5F1F0", "text_color": "#FFFFFF", "pattern": "trim" },
+  "2572": { "color": "#1B4FA8", "accent_color": "#F8FAFC", "text_color": "#FFFFFF", "pattern": "trim" },
+  "2574": { "color": "#1E6BC0", "accent_color": "#F8FAFC", "text_color": "#FFFFFF", "pattern": "trim" },
   "2734": {
     "color": "#2234A4",
     "accent_color": "#F7F7F5",
@@ -23,6 +28,14 @@
   "2923": { "color": "#F9BED4", "accent_color": "#1A1A1A", "text_color": "#152235", "pattern": "trim" },
   "2925": { "color": "#C42239", "accent_color": "#192A4D", "text_color": "#FFFFFF", "pattern": "halves" },
   "2926": { "color": "#8D2638", "text_color": "#FFFFFF" },
+  "3173": { "color": "#C8102E", "accent_color": "#14387F", "text_color": "#FFFFFF", "pattern": "stripes" },
+  "3240": { "color": "#6E1A2B", "accent_color": "#F5F1F0", "text_color": "#FFFFFF", "pattern": "trim" },
   "3258": { "color": "#D91B25", "accent_color": "#409FFF", "text_color": "#FFFFFF", "pattern": "stripes" },
-  "3263": { "color": "#BA1B32", "accent_color": "#08305D", "text_color": "#FFFFFF", "pattern": "halves" }
+  "3263": { "color": "#BA1B32", "accent_color": "#08305D", "text_color": "#FFFFFF", "pattern": "halves" },
+  "3958": { "color": "#F4F8FB", "accent_color": "#5BB5E5", "text_color": "#FFFFFF", "pattern": "stripes" },
+  "3997": { "color": "#00A651", "accent_color": "#151515", "text_color": "#FFFFFF", "pattern": "stripes" },
+  "4050": { "color": "#C8102E", "accent_color": "#8D9196", "text_color": "#FFFFFF", "pattern": "stripes" },
+  "4056": { "color": "#F7F7F5", "accent_color": "#151515", "text_color": "#152235", "pattern": "trim" },
+  "4057": { "color": "#FFD500", "accent_color": "#0B3D91", "text_color": "#152235", "pattern": "trim" },
+  "17530": { "color": "#1A1A1A", "accent_color": "#E8662B", "text_color": "#FFFFFF", "pattern": "trim" }
 }
