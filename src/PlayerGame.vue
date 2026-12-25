@@ -8,6 +8,7 @@ import { cheer, finalWhistle, flips, groan } from './sound'
 const { challenge } = defineProps<{ challenge: PlayerChallenge }>()
 
 const maxAttempts = 6
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 const progressKey = `giocatore:${challenge.player_id}:${challenge.season}:v1`
 const clues = [
   { label: 'Piede', value: challenge.foot },
@@ -70,6 +71,10 @@ function saveProgress() {
 
 function edit(event: Event) {
   text.value = (event.target as HTMLInputElement).value
+  openList()
+}
+
+function openList() {
   listOpen.value = true
   highlighted.value = -1
 }
@@ -81,8 +86,9 @@ function choose(name: string) {
 
 function pressKey(event: KeyboardEvent) {
   const count = options.value.length
-  if (count === 0) return
-  if (event.key === 'ArrowDown') highlighted.value = (highlighted.value + 1) % count
+  if (event.key === 'ArrowDown' && !listOpen.value) openList()
+  else if (count === 0) return
+  else if (event.key === 'ArrowDown') highlighted.value = (highlighted.value + 1) % count
   else if (event.key === 'ArrowUp') highlighted.value = (highlighted.value > 0 ? highlighted.value : count) - 1
   else if (event.key === 'Escape') listOpen.value = false
   else if (event.key === 'Enter' && highlighted.value >= 0) choose(options.value[highlighted.value])
@@ -99,10 +105,13 @@ function submitGuess() {
 }
 
 async function play(name: string | null) {
+  const shown = attempts.value.length
   // Another tab may have gone further.
   restoreProgress()
   text.value = ''
-  if (!finished.value && (name === null || !attempts.value.includes(name))) {
+  // A «Passa» only asks for the next clue: it costs nothing when the other tab has already uncovered it.
+  const known = name === null ? attempts.value.length > shown : attempts.value.includes(name)
+  if (!finished.value && !known) {
     attempts.value.push(name)
     guessed.value = name === challenge.name
     saveProgress()
@@ -112,7 +121,7 @@ async function play(name: string | null) {
     else {
       const { label, value, spoken = value } = clues[attempts.value.length - 1]
       outcome.value = `${name ? `Non è ${name}. ` : ''}Indizio: ${label.toLowerCase()} ${spoken}.`
-      flips(['absent'], 0)
+      if (!reducedMotion.matches) flips(['absent'], 0)
     }
   }
   await nextTick()
@@ -157,6 +166,7 @@ async function play(name: string | null) {
             enterkeyhint="send"
             @input="edit"
             @keydown="pressKey"
+            @focus="openList"
             @blur="listOpen = false"
           />
           <ul v-show="options.length" id="suggestions" role="listbox" aria-label="Suggerimenti">

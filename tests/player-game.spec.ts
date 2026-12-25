@@ -39,7 +39,7 @@ const oneOfEach = {
   team: { team_id: 'senza-colori', name: 'Venezia' },
 }
 const files = {
-  calendar: { '2026-11-21': 'oneOfEach', '2026-11-22': 'retegui' },
+  calendar: { '2026-11-20': 'sparita', '2026-11-21': 'oneOfEach', '2026-11-22': 'retegui' },
   challenges: { oneOfEach, retegui },
   names: [
     'Ademola Lookman', 'Domen Črnigoj', 'Marcus Thuram', 'Mario Pašalić', 'Marko Arnautović',
@@ -222,6 +222,27 @@ test('i suggerimenti si scorrono in cerchio con le frecce, si scelgono con invio
   await expect(attempt(page, 1)).toBeVisible()
 })
 
+test('l’elenco chiuso si riapre con la freccia giù e tornando nel campo, non dopo Invia', async ({ page }) => {
+  await open(page)
+  await field(page).pressSequentially('ma')
+  for (const [close, reopen] of [['Escape', 'ArrowDown'], ['Tab', 'Shift+Tab']] as const) {
+    await page.keyboard.press('ArrowDown')
+    await expect(highlighted(page)).toHaveText('Marcus Thuram')
+    await page.keyboard.press(close)
+    await expect(suggested(page)).toHaveCount(0)
+    await page.keyboard.press(reopen)
+    await expect(suggested(page)).toHaveCount(5)
+    await expect(highlighted(page)).toHaveCount(0)
+  }
+
+  await field(page).fill('moise kean')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await expect(attempt(page, 2)).toBeVisible()
+  await expect(field(page)).toBeFocused()
+  await expect(suggested(page)).toHaveCount(0)
+})
+
 test('invio manda un nome intero, completa l’unico suggerimento e altrimenti non fa niente', async ({ page }) => {
   await open(page)
   for (const text of ['m', 'ma', 'xyz']) {
@@ -402,6 +423,23 @@ test('due schede aperte sulla stessa sfida non perdono tentativi', async ({ cont
   await expect(triedNames(other)).toHaveCount(2)
 })
 
+test('un Passa su una scheda rimasta indietro mostra gli indizi scoperti nell’altra e non costa niente', async ({ context, page }) => {
+  const other = await context.newPage()
+  await open(page)
+  await open(other)
+  for (const number of [1, 2, 3, 4, 5]) {
+    await expect(attempt(page, number)).toBeVisible()
+    await button(page, 'Passa').click()
+  }
+  await expect(attempt(page, 6)).toBeVisible()
+
+  await button(other, 'Passa').click()
+  await expect(clueRows(other)).toHaveText(clueTexts(5), { useInnerText: true })
+  await expect(attempt(other, 6)).toBeVisible()
+  await button(other, 'Mostra il nome').click()
+  await expect(other.getByRole('heading', { name: 'Ti è sfuggito' })).toBeFocused()
+})
+
 test('se dopo una vittoria il nome viene corretto nei dati, la sfida resta vinta', async ({ page }) => {
   await resume(page, '{"attempts":["Moise Kean","Matteo Reteguì"],"guessed":true}')
   await expect(page.getByRole('heading', { name: 'Occhio da osservatore' })).toBeVisible()
@@ -526,6 +564,24 @@ test('un indizio appena scoperto gira, ma non con il movimento ridotto', async (
   expect(await turningClues(page)).toEqual([])
 })
 
+test('con il movimento ridotto un indizio scoperto non suona, la fine della sfida sì', async ({ page }) => {
+  const sounds = await noteSounds(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page)
+  for (const [names, sound] of [
+    [[retegui.name], ['finalWhistle', true]],
+    [['Moise Kean', retegui.name], ['cheer']],
+    [wrong.slice(0, 5), ['groan']],
+  ] as const) {
+    await page.evaluate(() => localStorage.clear())
+    await page.reload()
+    await guess(page, ...names)
+    if (sound[0] === 'groan') await button(page, 'Mostra il nome').click()
+    await expect(page.locator('h2')).toBeFocused()
+    expect(await sounds()).toEqual([sound])
+  }
+})
+
 test('scegliere un nome, Invia e Passa non chiudono la tastiera del telefono', async ({ page, isMobile }) => {
   await open(page)
   // The keyboard closes as soon as the field loses the focus, even for a moment.
@@ -598,6 +654,24 @@ test('con la tastiera dell’iPhone aperta ogni indizio appena scoperto resta so
     expect(clue.y + clue.height).toBeLessThan((await page.locator('form').boundingBox())!.y + 1)
   }
 })
+
+// A window of 1280×800 zoomed in to 300% and to 400%.
+for (const [width, height] of [[426, 266], [320, 200]] as const) {
+  test(`a ${width}×${height} la zona per giocare non copre la pagina e si gioca lo stesso`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 320 })
+    await open(page)
+    await playerCard(page).evaluate(card => card.scrollIntoView())
+    await expect(page.locator('form')).toBeInViewport({ ratio: 1 })
+    await page.setViewportSize({ width, height })
+    await expect(page.locator('form')).not.toBeInViewport()
+
+    await field(page).pressSequentially('moi')
+    await suggested(page).first().click()
+    await button(page, 'Invia').click()
+    await expect(triedNames(page)).toHaveText(['× Moise Kean'])
+    await expect(clueRows(page).first()).toBeInViewport({ ratio: .9 })
+  })
+}
 
 for (const [width, height] of [[375, 812], [320, 640]] as const) {
   test(`a ${width}×${height} la fine si legge dal titolo in giù, anche partendo dal fondo della pagina`, async ({ page }) => {
@@ -673,14 +747,16 @@ for (const address of ['/identikit/', '/identikit']) {
   })
 }
 
-test('una data senza sfida lo dice e lascia il calendario', async ({ page }) => {
-  await open(page, '/identikit/?giorno=2026-11-20')
-  await expect(page.getByRole('heading', { name: 'Sfida non disponibile' })).toBeVisible()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
-  await expect(page.locator('[aria-current="page"] time')).toHaveAttribute('datetime', '2026-11-20')
-  await expect(playerCard(page)).toHaveCount(0)
-  await expect(page.getByRole('list', { name: 'Indizi' })).toHaveCount(0)
-})
+for (const [name, date] of [['senza sfida', '2026-11-19'], ['con una sfida che non c’è più', '2026-11-20']] as const) {
+  test(`una data ${name} lo dice e lascia il calendario`, async ({ page }) => {
+    await open(page, `/identikit/?giorno=${date}`)
+    await expect(page.getByRole('heading', { name: 'Sfida non disponibile' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
+    await expect(page.locator('[aria-current="page"] time')).toHaveAttribute('datetime', date)
+    await expect(playerCard(page)).toHaveCount(0)
+    await expect(page.getByRole('list', { name: 'Indizi' })).toHaveCount(0)
+  })
+}
 
 test('a mezzanotte italiana Oggi passa alla sfida nuova', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-11-21T22:59:50Z') })
@@ -738,6 +814,20 @@ test('dall’intestazione si passa da un gioco all’altro, anche in uno schermo
   }
   await expect(page).toHaveURL('/')
 })
+
+for (const width of [320, 375]) {
+  test(`in uno schermo largo ${width} punti i nomi dei giochi crescono con il testo`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 640 })
+    await open(page)
+    const name = page.getByRole('link', { name: 'Missing XI, inizio' })
+    const { width: normal } = (await name.boundingBox())!
+    await page.addStyleTag({ content: ':root { font-size: 125% }' })
+    expect((await name.boundingBox())!.width).toBeGreaterThan(normal)
+    await page.addStyleTag({ content: ':root { font-size: 200% }' })
+    expect((await name.boundingBox())!.width).toBeGreaterThan(normal * 1.5)
+    expect(await fitsTheScreen(page)).toBe(true)
+  })
+}
 
 test('con il testo molto grande i numeri della figurina vanno in colonna e niente resta tagliato', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
