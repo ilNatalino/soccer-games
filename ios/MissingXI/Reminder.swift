@@ -94,6 +94,8 @@ struct Reminder {
     private(set) var count = 0
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler done: @escaping () -> Void) {
+        // Saved before it is told: the tap that launches the app can come before its first view.
+        UserDefaults.standard.set(Game.missingXI.rawValue, forKey: Game.lastKey)
         count += 1
         done()
     }

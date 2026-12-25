@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import UserNotifications
 @testable import MissingXI
 
 private final class Fixtures {}
@@ -95,5 +96,14 @@ struct PlayerTests {
             _ = await ChallengeFiles.sync(PlayerChallenge.self, now: now, in: folder) { $0 == "index.json" ? index : file }
         }
         #expect(ChallengeFiles.savedPlayer("2026-12-31", in: folder)?.name == "Mateo Retegui")
+    }
+
+    /// The tap that launches the app can come before its first view, which finds the game to open in what is saved.
+    @Test @MainActor func aTapOnTheNoticeOpensMissingXI() throws {
+        let empty = try NSKeyedArchiver.archivedData(withRootObject: "", requiringSecureCoding: true)
+        let response = try #require(UNNotificationResponse(coder: NSKeyedUnarchiver(forReadingFrom: empty)))
+        UserDefaults.standard.set("giocatore", forKey: "ultimo-gioco")
+        NoticeTap.shared.userNotificationCenter(.current(), didReceive: response) {}
+        #expect(UserDefaults.standard.string(forKey: "ultimo-gioco") == "missing-xi")
     }
 }
