@@ -32,6 +32,8 @@ struct GameScreen<T, Leading: View, Content: View>: View {
     let name: String
     /// The name in the bar, its second part in light blue.
     let wordmark: (String, String)
+    /// The page as blue as the bar, with light colours on it.
+    var dark = false
     let leading: Leading
     let today: String
     @Binding var day: GameDay<T>
@@ -42,18 +44,18 @@ struct GameScreen<T, Leading: View, Content: View>: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                CalendarView(days: ChallengeFiles.days().reversed(), today: today, selected: date) { day.selected = $0 == today ? nil : $0 }
+                CalendarView(days: ChallengeFiles.days().reversed(), today: today, selected: date, dark: dark) { day.selected = $0 == today ? nil : $0 }
                 Group {
                     if let challenge = day.challenge {
                         content(challenge)
                     } else if !day.synced {
-                        ProgressView()
+                        ProgressView().tint(dark ? .white : nil)
                     } else {
                         VStack(spacing: 8) {
                             Text("Sfida non disponibile")
                                 .font(.title2.bold())
                             if let message = unavailableReason {
-                                Text(message).foregroundStyle(Color.muted)
+                                Text(message).foregroundStyle(dark ? Color.mist : .muted)
                             }
                         }
                         .multilineTextAlignment(.center)
@@ -62,12 +64,12 @@ struct GameScreen<T, Leading: View, Content: View>: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .background(Color.page)
-            .foregroundStyle(Color.ink)
+            .background(dark ? Color.navy : .page)
+            .foregroundStyle(dark ? Color.white : .ink)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text("\(wordmark.0)\(Text(wordmark.1).foregroundStyle(Color(hex: "#8fb7ff")))")
+                    Text("\(wordmark.0)\(Text(wordmark.1).foregroundStyle(Color.sky))")
                         .font(.title2.weight(.heavy))
                         .tracking(-1)
                         .foregroundStyle(.white)

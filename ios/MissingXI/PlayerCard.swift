@@ -1,76 +1,109 @@
 import SwiftUI
 
-/// A footballer's season in numbers, drawn like the site's `.player-card`.
+/// A footballer's season in numbers, on the page like the site's `.player-card`.
 struct PlayerCard: View {
     let challenge: PlayerChallenge
     let revealed: Bool
     @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
-        VStack(spacing: 0) {
-            // Beside the shirt, or under it when a very large text would not fit.
+        VStack(alignment: .leading, spacing: 12) {
+            // On one line, or the season under the title when they do not fit.
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 16) { identity }
-                VStack(alignment: .leading, spacing: 8) { identity }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding([.top, .horizontal], 20)
-            LazyVGrid(columns: Array(repeating: GridItem(spacing: 8, alignment: .top), count: textSize.isAccessibilitySize ? 1 : 3), spacing: 20) {
-                number(challenge.appearances, "presenze")
-                number(challenge.goals, "gol", challenge.penaltiesLabel)
-                number(challenge.assists, "assist")
-                number(challenge.yellowCards, "gialli")
-                number(challenge.redCards, "rossi")
-                number(challenge.starts, "da titolare")
-            }
-            .padding(.vertical, 24)
-            .padding(.horizontal, 20)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 0) {
-                    Text("Bonus e malus")
-                    Spacer(minLength: 8)
-                    bonus
+                HStack(alignment: .firstTextBaseline, spacing: 0) {
+                    title.fixedSize()
+                    Spacer(minLength: 12)
+                    season
                 }
-                VStack(alignment: .leading) {
-                    Text("Bonus e malus")
-                    bonus
+                VStack(alignment: .leading, spacing: 2) {
+                    title
+                    season
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 12)
-            .padding(.horizontal, 20)
-            .foregroundStyle(.white)
-            .background(Color.navy)
+            // The largest numbers that fit. With the accessibility sizes they are in two columns, or in one when the labels are too wide.
+            ViewThatFits(in: .horizontal) {
+                if !textSize.isAccessibilitySize {
+                    ForEach([42, 39, 36, 33], id: \.self) { numbers(4, $0) }
+                    numbers(4, 30, labels: .caption)
+                }
+                numbers(2, 58)
+                numbers(1, 58)
+            }
         }
-        .foregroundStyle(Color.muted)
-        .background(.white)
-        .clipShape(.rect(cornerRadius: 8))
-        .overlay { RoundedRectangle(cornerRadius: 8).stroke(Color(hex: "#dce2e9")) }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .foregroundStyle(Color.mist)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(challenge.spokenCard(revealed: revealed))
     }
 
-    @ViewBuilder private var identity: some View {
-        ShirtView(jersey: revealed ? challenge.jersey : "?", shirt: revealed ? challenge.shirt : nil, goalkeeper: false)
-            // The site's outline, for a white shirt on the white card.
-            .shadow(color: .muted, radius: 1)
+    private var title: some View {
+        let title = challenge.title(revealed: revealed)
+        return Text(title)
+            .font(.title.weight(.heavy))
+            .tracking(-1)
+            .foregroundStyle(.white)
+            // Never a word broken in two: the largest texts get smaller instead.
+            .lineLimit(title.split(separator: " ").count)
+            .minimumScaleFactor(0.5)
+    }
+
+    private var season: some View { Text("Stagione \(challenge.season)").font(.callout) }
+
+    /// In columns as wide as what they hold: four go from side to side, fewer stay near each other.
+    private func numbers(_ columns: Int, _ size: CGFloat, labels: Font = .footnote) -> some View {
+        HStack(alignment: .top, spacing: 0) {
+            ForEach(0..<columns, id: \.self) { column in
+                if column > 0 { Spacer(minLength: 8).frame(maxWidth: columns == 4 ? .infinity : 56) }
+                VStack(alignment: .leading, spacing: columns == 4 ? 12 : 20) {
+                    ForEach(Array(stride(from: column, to: 8, by: columns)), id: \.self) { cell($0, size) }
+                }
+                // Or the spaces would take their share, and «da titolare» go on two lines.
+                .fixedSize()
+            }
+        }
+        .font(labels)
+    }
+
+    @ViewBuilder private func cell(_ index: Int, _ size: CGFloat) -> some View {
+        switch index {
+        case 0: number("\(challenge.appearances)", "presenze", size)
+        case 1: number("\(challenge.starts)", "da titolare", size)
+        case 2: number("\(challenge.goals)", "gol", size)
+        case 3: number("\(challenge.penaltiesScored)", "su rigore", size)
+        case 4: number("\(challenge.assists)", "assist", size)
+        case 5:
+            HStack(spacing: size * 0.18) {
+                booking(challenge.yellowCards, "gialli", .navy, Color(hex: "#ffcf33"), size)
+                booking(challenge.redCards, "rossi", .white, Color(hex: "#ce2b37"), size)
+            }
+        case 6: number(challenge.bonusLabel, "bonus", size)
+        default: number(challenge.bonusPerGameLabel, "a partita", size)
+        }
+    }
+
+    private func number(_ value: String, _ label: String, _ size: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(challenge.title(revealed: revealed)).font(.title3.bold()).foregroundStyle(Color.ink)
-            Text("Stagione \(challenge.season)")
-        }
-    }
-
-    private var bonus: some View {
-        Text("\(Text(challenge.bonusLabel).bold().foregroundStyle(Color(hex: "#8fb7ff"))) · \(challenge.bonusPerGameLabel)")
-    }
-
-    private func number(_ value: Int, _ label: String, _ detail: String? = nil) -> some View {
-        VStack(spacing: 0) {
-            Text("\(value)").font(.largeTitle.weight(.heavy)).tracking(-1).foregroundStyle(Color.ink)
+            Text(value)
+                .font(.system(size: size, weight: .heavy))
+                .tracking(size * -0.045)
+                .foregroundStyle(.white)
+                // As high as the digits need: a line of text would take a fifth more, away from the ball.
+                .frame(height: size)
             Text(label)
-            if let detail { Text(detail) }
         }
-        .font(.footnote)
-        .multilineTextAlignment(.center)
+    }
+
+    /// A yellow or red card, in the same height as a number.
+    private func booking(_ count: Int, _ label: String, _ ink: Color, _ card: Color, _ size: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            Text("\(count)")
+                .font(.system(size: size * (count > 9 ? 0.46 : 0.56), weight: .heavy))
+                .foregroundStyle(ink)
+                .frame(width: size * 0.68, height: size * 0.86)
+                .background(card, in: .rect(cornerRadius: size * 0.1))
+                .padding(.top, size * 0.05)
+                .padding(.bottom, size * 0.09)
+            Text(label)
+        }
     }
 }

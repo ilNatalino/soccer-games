@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 import Testing
 import UserNotifications
 @testable import MissingXI
@@ -53,10 +53,40 @@ struct PlayerTests {
     }
 
     /// Like the site's, whatever the language of the phone.
-    @Test(arguments: [(82, 2.28, "+82", "2,28 a partita"), (32.5, 1.6, "+32,5", "1,6 a partita"), (-1.5, 0, "-1,5", "0 a partita")])
+    @Test(arguments: [(82, 2.28, "+82", "2,28"), (32.5, 1.6, "+32,5", "1,6"), (-1.5, 0, "-1,5", "0")])
     func theTotalHasItsSignAndAComma(bonus: Double, perGame: Double, total: String, average: String) throws {
         let challenge = try challenge(["bonus": bonus, "bonus_per_game": perGame])
         #expect(challenge.bonusLabel == total && challenge.bonusPerGameLabel == average)
+    }
+
+    // The numbers on the screen
+
+    /// What the card takes on a screen this wide, between its margins.
+    @MainActor private func space(_ challenge: PlayerChallenge, on screen: Double, _ textSize: DynamicTypeSize = .large) -> CGSize {
+        UIHostingController(rootView: PlayerCard(challenge: challenge, revealed: false).environment(\.dynamicTypeSize, textSize))
+            .sizeThatFits(in: CGSize(width: screen - 40, height: 10_000))
+    }
+
+    /// The ball gets what they leave: in rows as high as the drawing's, on the phone it was made for.
+    @Test @MainActor func theEightNumbersAreInTwoLowRows() throws {
+        #expect(try abs(space(challenge(), on: 402).height - 170) < 4)
+    }
+
+    /// From an iPhone SE to an 18 Pro Max, with the widest values of the calendar and every size of the text.
+    @Test(arguments: [375.0, 390, 402, 420, 440]) @MainActor func theNumbersFillTheWidthAndNeverStickOut(screen: Double) throws {
+        let widest = try challenge([
+            "role": "centrocampista", "appearances": 38, "starts": 38, "goals": 36, "penalties_scored": 14, "assists": 18,
+            "yellow_cards": 13, "red_cards": 2, "bonus": 108.5, "bonus_per_game": 3.39,
+        ])
+        let rows = try space(challenge(), on: 402).height
+        for textSize in DynamicTypeSize.allCases {
+            let space = space(widest, on: screen, textSize)
+            // A third of a point is how sizes are rounded.
+            #expect(abs(space.width - (screen - 40)) < 0.5, "\(textSize)")
+            // Four numbers a row, and no more than two with the accessibility sizes.
+            if textSize <= .xxLarge { #expect(space.height < rows * 1.5, "\(textSize)") }
+            if textSize.isAccessibilitySize { #expect(space.height > rows * 2, "\(textSize)") }
+        }
     }
 
     // The files of the two games

@@ -54,7 +54,7 @@ struct PlayerChallenge: Codable {
 
     var penaltiesLabel: String? { penaltiesScored > 0 ? "\(penaltiesScored) su rigore" : nil }
     var bonusLabel: String { bonus.formatted(.number.sign(strategy: .always()).locale(Self.italian)) }
-    var bonusPerGameLabel: String { "\(bonusPerGame.formatted(.number.locale(Self.italian))) a partita" }
+    var bonusPerGameLabel: String { bonusPerGame.formatted(.number.locale(Self.italian)) }
 
     /// The card's title: the role, then the name.
     func title(revealed: Bool) -> String { revealed ? name : role.capitalized }
@@ -70,6 +70,6 @@ struct PlayerChallenge: Codable {
             count(redCards, "rosso", "rossi"),
             count(starts, "partita da titolare", "partite da titolare"),
         ].joined(separator: ", ")
-        return "\(title(revealed: revealed)), stagione \(season). \(numbers). Bonus e malus: \(bonusLabel.replacing("+", with: "più ")), \(bonusPerGameLabel)."
+        return "\(title(revealed: revealed)), stagione \(season). \(numbers). Bonus e malus: \(bonusLabel.replacing("+", with: "più ")), \(bonusPerGameLabel) a partita."
     }
 }

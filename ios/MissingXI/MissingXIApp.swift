@@ -32,9 +32,13 @@ struct RootView: View {
             }
             .tabItem { Label("Missing XI", systemImage: "tshirt.fill") }
             .tag(Game.missingXI)
-            GameScreen(name: "Identikit", wordmark: ("IDENTI", "KIT"), leading: EmptyView(), today: today, day: $player) { challenge in
+            GameScreen(name: "Identikit", wordmark: ("IDENTI", "KIT"), dark: true, leading: EmptyView(), today: today, day: $player) { challenge in
                 PlayerChallengeView(challenge: challenge) { explainingPlayer = true }.id(challenge.date)
             }
+            // iOS 17 and 18 follow the scheme only while the background of the bar is in view.
+            .toolbarBackground(Color.navy, for: .tabBar)
+            .toolbarBackground(.visible, for: .tabBar)
+            .toolbarColorScheme(.dark, for: .tabBar)
             .tabItem { Label("Identikit", systemImage: "person.fill.questionmark") }
             .tag(Game.player)
         }
@@ -143,6 +147,7 @@ struct CalendarView: View {
     let days: [String]
     let today: String
     let selected: String
+    var dark = false
     let choose: (String) -> Void
 
     private var index: Int? { days.firstIndex(of: selected) }
@@ -171,7 +176,7 @@ struct CalendarView: View {
             Image(systemName: symbol).font(.headline).frame(width: 44, height: 44)
         }
         // The page's ink would hide the disabled look.
-        .foregroundStyle(date == nil ? Color.muted.opacity(0.35) : Color.navy)
+        .foregroundStyle(date == nil ? (dark ? Color.white : .muted).opacity(0.35) : dark ? .white : .navy)
         .disabled(date == nil)
         .accessibilityLabel(label)
     }
@@ -184,6 +189,8 @@ extension Color {
     static let ink = Color(hex: "#172333")
     static let muted = Color(hex: "#53647a")
     static let page = Color(hex: "#f4f6f8")
+    /// On the navy page of Identikit: the clues found and the button, then the quieter texts.
+    static let sky = Color(hex: "#8fb7ff"), mist = Color(hex: "#c9d5e6")
 
     /// A `#RRGGBB` colour from the challenge files or the site's stylesheet.
     init(hex: String) {

@@ -14,8 +14,6 @@ struct PlayerChallengeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var textSize
 
-    private static let line = Color(hex: "#dce2e9"), border = Color(hex: "#8898ac")
-
     let howToPlay: () -> Void
 
     init(challenge: PlayerChallenge, howToPlay: @escaping () -> Void) {
@@ -34,9 +32,10 @@ struct PlayerChallengeView: View {
                     PlayerCard(challenge: game.challenge, revealed: game.finished)
                     clues
                     if !game.wrongNames.isEmpty { triedNames }
-                    GameLinks(howToPlay: howToPlay)
+                    GameLinks(howToPlay: howToPlay).foregroundStyle(Color.mist)
                 }
-                .padding()
+                .padding(.vertical)
+                .padding(.horizontal, 20)
                 .id("top")
                 // Or VoiceOver, touching a suggestion, would find what the list covers.
                 .accessibilityHidden(!options.isEmpty)
@@ -67,7 +66,7 @@ struct PlayerChallengeView: View {
     private var ending: some View {
         VStack(spacing: 8) {
             Text(game.ending.title).font(.title.weight(.heavy)).tracking(-0.8)
-            Text(game.ending.sentence)
+            Text(game.ending.sentence).foregroundStyle(Color.mist)
         }
         .multilineTextAlignment(.center)
         .accessibilityElement(children: .combine)
@@ -80,7 +79,7 @@ struct PlayerChallengeView: View {
         let row = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout())
         return VStack(spacing: 0) {
             ForEach(Array(game.challenge.clues.enumerated()), id: \.offset) { index, clue in
-                if index > 0 { Self.line.frame(height: 1) }
+                if index > 0 { Color(hex: "#5b7296").frame(height: 1) }
                 row {
                     Text(clue.label)
                     Spacer()
@@ -91,7 +90,7 @@ struct PlayerChallengeView: View {
                             .frame(minHeight: 36)
                             .transition(TurningTile().animation(reduceMotion ? nil : .easeOut(duration: 0.25)))
                     } else {
-                        CoveredClue().transition(.identity)
+                        CoveredClue(mark: .navy, tile: .white).transition(.identity)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -101,10 +100,6 @@ struct PlayerChallengeView: View {
                 .accessibilityLabel(index < game.discovered ? "\(clue.label): \(clue.value)" : "\(clue.label): da scoprire")
             }
         }
-        .padding(.vertical, 4)
-        .padding(.horizontal, 20)
-        .background(.white, in: .rect(cornerRadius: 8))
-        .overlay { RoundedRectangle(cornerRadius: 8).stroke(Self.line) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Indizi")
     }
@@ -112,9 +107,11 @@ struct PlayerChallengeView: View {
     private var triedNames: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: nameWidth), alignment: .leading)], alignment: .leading, spacing: 4) {
             ForEach(game.wrongNames, id: \.self) { name in
-                Text("\(Text("×").bold().foregroundStyle(Color(hex: "#a32d2d"))) \(name)").accessibilityLabel(name)
+                Text("\(Text("×").fontWeight(.heavy).foregroundStyle(Color(hex: "#ff9d9d"))) \(name)").accessibilityLabel(name)
             }
         }
+        .font(.callout)
+        .foregroundStyle(Color.mist)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Nomi già provati")
     }
@@ -125,7 +122,7 @@ struct PlayerChallengeView: View {
                 Button { choose(name) } label: {
                     Text(name)
                         .multilineTextAlignment(.leading)
-                        .padding(.horizontal, 12)
+                        .padding(.horizontal, 14)
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .contentShape(.rect)
                 }
@@ -138,17 +135,18 @@ struct PlayerChallengeView: View {
         }
         // Back to its top when the names change.
         .id(options)
-        .background(.white.shadow(.drop(color: .navy.opacity(0.2), radius: 12, y: 8)), in: .rect(cornerRadius: 4))
-        .overlay { RoundedRectangle(cornerRadius: 4).stroke(Self.border) }
-        .padding(.horizontal)
+        .foregroundStyle(Color.ink)
+        .background(.white.shadow(.drop(color: .navy.opacity(0.2), radius: 12, y: 8)), in: .rect(cornerRadius: 8))
+        .overlay { RoundedRectangle(cornerRadius: 8).stroke(Color(hex: "#8898ac")) }
+        .padding(.horizontal, 20)
         .padding(.vertical, 8)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Suggerimenti")
     }
 
     private var playBar: some View {
-        VStack(spacing: 8) {
-            HStack(spacing: 12) {
+        VStack(spacing: 6) {
+            HStack(spacing: 10) {
                 GuessField(text: $text, editing: $editing) { field in
                     field.autocapitalizationType = .words
                     field.inlinePredictionType = .no
@@ -161,10 +159,10 @@ struct PlayerChallengeView: View {
                     // Or a long text would widen the field, and the whole page with it.
                     field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
                     // The space at the sides is inside the field, so that a tap there opens the keyboard too.
-                    field.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 12, height: 0))
+                    field.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 14, height: 0))
                     field.leftView?.isUserInteractionEnabled = false
                     field.leftViewMode = .always
-                    field.rightView = UIView(frame: CGRect(x: 0, y: 0, width: 12, height: 0))
+                    field.rightView = UIView(frame: CGRect(x: 0, y: 0, width: 14, height: 0))
                     field.rightView?.isUserInteractionEnabled = false
                     field.rightViewMode = .always
                 } onSubmit: {
@@ -174,27 +172,26 @@ struct PlayerChallengeView: View {
                 .frame(height: 48)
                 // Not the field's own placeholder, which VoiceOver would say after the same name.
                 .background(alignment: .leading) {
-                    if text.isEmpty { Text("Chi è?").foregroundStyle(Color.muted).padding(.leading, 12).accessibilityHidden(true) }
+                    if text.isEmpty { Text("Chi è?").foregroundStyle(Color.muted).padding(.leading, 14).accessibilityHidden(true) }
                 }
-                .background(.white, in: .rect(cornerRadius: 4))
-                .overlay { RoundedRectangle(cornerRadius: 4).stroke(Self.border) }
+                .background(.white, in: .rect(cornerRadius: 8))
                 Button { if let validName { play(validName) } } label: {
                     Text("Invia")
-                        .fontWeight(.semibold)
-                        .foregroundStyle(.white)
+                        .fontWeight(.bold)
+                        .foregroundStyle(validName == nil ? Color.mist : .navy)
                         .padding(.horizontal, 14)
                         .frame(minWidth: 80, minHeight: 48)
-                        .background(validName == nil ? Color.muted.opacity(0.35) : Color.action, in: .rect(cornerRadius: 4))
+                        .background(validName == nil ? Color(hex: "#2c4060") : .sky, in: .rect(cornerRadius: 8))
                 }
                 .disabled(validName == nil)
             }
-            Text("Tentativo \(game.attempts.count + 1) di \(PlayerGame.maxAttempts)").frame(maxWidth: .infinity, alignment: .leading)
+            Text("Tentativo \(game.attempts.count + 1) di \(PlayerGame.maxAttempts)").font(.callout).frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.horizontal)
-        .padding(.vertical, 12)
+        .padding(.horizontal, 20)
+        .padding(.top, 10)
+        .padding(.bottom, 6)
         // Down to the edge of the screen: nothing shows through around the tab bar and the keyboard.
-        .background { Color.page.ignoresSafeArea(edges: .bottom) }
-        .overlay(alignment: .top) { Self.line.frame(height: 1) }
+        .background { Color.navy.ignoresSafeArea(edges: .bottom) }
     }
 
     private func choose(_ name: String) {
@@ -216,12 +213,14 @@ struct PlayerChallengeView: View {
 
 /// The tile of a clue still to find.
 struct CoveredClue: View {
+    var mark = Color.white, tile = Feedback.absent.color
+
     var body: some View {
         Text("?")
             .fontWeight(.bold)
-            .foregroundStyle(.white)
+            .foregroundStyle(mark)
             .frame(minWidth: 44, minHeight: 36)
-            .background(Feedback.absent.color, in: .rect(cornerRadius: 4))
+            .background(tile, in: .rect(cornerRadius: 4))
     }
 }
 
@@ -229,8 +228,8 @@ struct CoveredClue: View {
 private struct TurningTile: Transition {
     func body(content: Content, phase: TransitionPhase) -> some View {
         content
-            .foregroundStyle(phase.isIdentity ? Color.ink : .white)
-            .background(Feedback.absent.color.opacity(phase.isIdentity ? 0 : 1), in: .rect(cornerRadius: 4))
+            .foregroundStyle(phase.isIdentity ? Color.sky : .navy)
+            .background(.white.opacity(phase.isIdentity ? 0 : 1), in: .rect(cornerRadius: 4))
             // Not 90: SwiftUI ignores a rotation that leaves nothing to see.
             .rotation3DEffect(.degrees(phase.isIdentity ? 0 : 89), axis: (x: 1, y: 0, z: 0), perspective: 0)
     }
