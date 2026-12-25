@@ -18,12 +18,11 @@ const clues = [
   { label: 'Squadra', value: challenge.team.name },
 ]
 
-// The names sent, or null for a «Passa».
-const attempts = ref<(string | null)[]>([])
+const attempts = ref<string[]>([])
 const guessed = ref(false)
 restoreProgress()
 const finished = computed(() => guessed.value || attempts.value.length === maxAttempts)
-const wrongNames = computed(() => (guessed.value ? attempts.value.slice(0, -1) : attempts.value).filter(name => name !== null))
+const wrongNames = computed(() => guessed.value ? attempts.value.slice(0, -1) : attempts.value)
 const discovered = computed(() => finished.value ? clues.length : attempts.value.length)
 const discoveredBefore = discovered.value
 const ending = computed(() => {
@@ -50,7 +49,7 @@ function restoreProgress() {
   try {
     const saved = JSON.parse(localStorage.getItem(progressKey) ?? 'null')
     const valid = Array.isArray(saved?.attempts) && saved.attempts.length <= maxAttempts
-      && saved.attempts.every((name: unknown) => name === null || typeof name === 'string')
+      && saved.attempts.every((name: unknown) => typeof name === 'string')
       && typeof saved.guessed === 'boolean' && (!saved.guessed || saved.attempts.length > 0)
     // The storage falls behind this tab when a save fails.
     if (!valid || saved.attempts.length < attempts.value.length) return
@@ -104,14 +103,11 @@ function submitGuess() {
   if (validName.value) return play(validName.value)
 }
 
-async function play(name: string | null) {
-  const shown = attempts.value.length
+async function play(name: string) {
   // Another tab may have gone further.
   restoreProgress()
   text.value = ''
-  // A «Passa» only asks for the next clue: it costs nothing when the other tab has already uncovered it.
-  const known = name === null ? attempts.value.length > shown : attempts.value.includes(name)
-  if (!finished.value && !known) {
+  if (!finished.value && !attempts.value.includes(name)) {
     attempts.value.push(name)
     guessed.value = name === challenge.name
     saveProgress()
@@ -120,7 +116,7 @@ async function play(name: string | null) {
     else if (finished.value) void groan()
     else {
       const { label, value, spoken = value } = clues[attempts.value.length - 1]
-      outcome.value = `${name ? `Non è ${name}. ` : ''}Indizio: ${label.toLowerCase()} ${spoken}.`
+      outcome.value = `Non è ${name}. Indizio: ${label.toLowerCase()} ${spoken}.`
       if (!reducedMotion.matches) flips(['absent'], 0)
     }
   }
@@ -175,10 +171,7 @@ async function play(name: string | null) {
         </div>
         <button class="submit" :disabled="!validName">Invia</button>
       </div>
-      <div class="player-row">
-        <p>Tentativo {{ attempts.length + 1 }} di {{ maxAttempts }}</p>
-        <button type="button" class="secondary" @click="play(null)">{{ attempts.length === maxAttempts - 1 ? 'Mostra il nome' : 'Passa' }}</button>
-      </div>
+      <p>Tentativo {{ attempts.length + 1 }} di {{ maxAttempts }}</p>
       <p class="visually-hidden" aria-live="polite">{{ outcome }}</p>
     </form>
 

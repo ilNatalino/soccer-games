@@ -272,13 +272,8 @@ test('si gioca con la sola tastiera, e da Invia si torna al campo', async ({ pag
   await page.keyboard.press('Tab')
   await expect(button(page, 'Invia')).toBeFocused()
   await page.keyboard.press('Enter')
+  await expect(attempt(page, 2)).toBeVisible()
   await expect(field(page)).toBeFocused()
-  await page.keyboard.press('Tab')
-  await expect(button(page, 'Passa')).toBeFocused()
-  await page.keyboard.press('Enter')
-  await expect(attempt(page, 3)).toBeVisible()
-  await expect(button(page, 'Passa')).toBeFocused()
-  await page.keyboard.press('Shift+Tab')
   await page.keyboard.type('retegui')
   await page.keyboard.press('Enter')
   await page.keyboard.press('Enter')
@@ -291,6 +286,7 @@ test('ogni errore aggiunge il nome ai già provati e scopre un indizio, sempre n
   for (const [index, name] of wrong.slice(0, 5).entries()) {
     await expect(attempt(page, index + 1)).toBeVisible()
     await guess(page, name)
+    await expect(page.locator('form').getByRole('button')).toHaveText(['Invia'])
     await expect(clueRows(page)).toHaveText(clueTexts(index + 1), { useInnerText: true })
     await expect(triedNames(page)).toHaveText(wrong.slice(0, index + 1).map(tried => `× ${tried}`))
     await expect(field(page)).toHaveValue('')
@@ -349,38 +345,17 @@ test('al sesto errore la sfida finisce e il nome viene rivelato', async ({ page 
   expect(await sounds()).toEqual([...Array<unknown>(5).fill(['flips', ['absent'], 0]), ['groan']])
 })
 
-test('Passa scopre gli indizi senza aggiungere nomi, e all’ultimo tentativo Mostra il nome chiude la sfida', async ({ page }) => {
-  const sounds = await noteSounds(page)
-  await open(page)
-  await field(page).fill('ma')
-  for (const number of [1, 2, 3, 4, 5]) {
-    await expect(attempt(page, number)).toBeVisible()
-    await button(page, 'Passa').click()
-    await expect(clueRows(page)).toHaveText(clueTexts(number), { useInnerText: true })
-    await expect(field(page)).toHaveValue('')
-    await expect(suggested(page)).toHaveCount(0)
-  }
-  await expect(attempt(page, 6)).toBeVisible()
-  await expect(button(page, 'Passa')).toHaveCount(0)
-  await button(page, 'Mostra il nome').click()
-  await expect(page.getByRole('heading', { name: 'Ti è sfuggito' })).toBeFocused()
-  await expect(page.getByText('Era Mateo Retegui.', { exact: true })).toBeVisible()
-  await expect(page.getByRole('list', { name: 'Nomi già provati' })).toHaveCount(0)
-  expect(await sounds()).toEqual([...Array<unknown>(5).fill(['flips', ['absent'], 0]), ['groan']])
-})
-
 test('una sfida iniziata riprende da dove era rimasta, in silenzio', async ({ page }) => {
   const sounds = await noteSounds(page)
   await open(page)
-  await guess(page, 'Moise Kean')
-  await button(page, 'Passa').click()
+  await guess(page, 'Moise Kean', 'Ademola Lookman')
   await expect(attempt(page, 3)).toBeVisible()
-  expect(await page.evaluate(key => localStorage.getItem(key), saveKey)).toBe('{"attempts":["Moise Kean",null],"guessed":false}')
+  expect(await page.evaluate(key => localStorage.getItem(key), saveKey)).toBe('{"attempts":["Moise Kean","Ademola Lookman"],"guessed":false}')
 
   await page.reload()
   await expect(attempt(page, 3)).toBeVisible()
   await expect(clueRows(page)).toHaveText(clueTexts(2), { useInnerText: true })
-  await expect(triedNames(page)).toHaveText(['× Moise Kean'])
+  await expect(triedNames(page)).toHaveText(['× Moise Kean', '× Ademola Lookman'])
   await expect(field(page)).not.toBeFocused()
   expect(await turningClues(page)).toEqual([])
   expect(await sounds()).toEqual([])
@@ -425,23 +400,6 @@ test('due schede aperte sulla stessa sfida non perdono tentativi', async ({ cont
   await expect(triedNames(other)).toHaveCount(2)
 })
 
-test('un Passa su una scheda rimasta indietro mostra gli indizi scoperti nell’altra e non costa niente', async ({ context, page }) => {
-  const other = await context.newPage()
-  await open(page)
-  await open(other)
-  for (const number of [1, 2, 3, 4, 5]) {
-    await expect(attempt(page, number)).toBeVisible()
-    await button(page, 'Passa').click()
-  }
-  await expect(attempt(page, 6)).toBeVisible()
-
-  await button(other, 'Passa').click()
-  await expect(clueRows(other)).toHaveText(clueTexts(5), { useInnerText: true })
-  await expect(attempt(other, 6)).toBeVisible()
-  await button(other, 'Mostra il nome').click()
-  await expect(other.getByRole('heading', { name: 'Ti è sfuggito' })).toBeFocused()
-})
-
 test('se dopo una vittoria il nome viene corretto nei dati, la sfida resta vinta', async ({ page }) => {
   await resume(page, '{"attempts":["Moise Kean","Matteo Reteguì"],"guessed":true}')
   await expect(page.getByRole('heading', { name: 'Occhio da osservatore' })).toBeVisible()
@@ -469,7 +427,9 @@ test('un salvataggio rotto si ignora e la sfida comincia da capo', async ({ page
     '{"attempts":["Moise Kean",7],"guessed":false}',
     '{"attempts":["Moise Kean"],"guessed":"no"}',
     '{"attempts":[],"guessed":true}',
-    '{"attempts":[null,null,null,null,null,null,null],"guessed":false}',
+    '{"attempts":["a","b","c","d","e","f","g"],"guessed":false}',
+    // From the days when an attempt could go by without a name.
+    '{"attempts":["Moise Kean",null],"guessed":false}',
   ]) {
     await resume(page, saved)
     await expect(attempt(page, 1), saved).toBeVisible()
@@ -524,10 +484,10 @@ test('un lettore di schermo sente l’esito di ogni tentativo e rilegge indizi e
   await expect(outcome).toHaveText('')
   await guess(page, 'Moise Kean')
   await expect(outcome).toHaveText('Non è Moise Kean. Indizio: piede destro.')
-  await button(page, 'Passa').click()
-  await expect(outcome).toHaveText('Indizio: età 25 anni, nato nel 1999.')
-  await button(page, 'Passa').click()
-  await expect(outcome).toHaveText('Indizio: nazionalità Italia.')
+  await guess(page, 'Ademola Lookman')
+  await expect(outcome).toHaveText('Non è Ademola Lookman. Indizio: età 25 anni, nato nel 1999.')
+  await guess(page, 'Marcus Thuram')
+  await expect(outcome).toHaveText('Non è Marcus Thuram. Indizio: nazionalità Italia.')
   await guess(page, 'Rafael Leão')
   await expect(outcome).toHaveText('Non è Rafael Leão. Indizio: numero di maglia 32.')
 
@@ -541,18 +501,19 @@ test('un lettore di schermo sente l’esito di ogni tentativo e rilegge indizi e
         - 'img "Squadra: da scoprire"'
     - list "Nomi già provati":
       - listitem: Moise Kean
+      - listitem: Ademola Lookman
+      - listitem: Marcus Thuram
       - listitem: Rafael Leão
   `)
-  await button(page, 'Passa').click()
-  await expect(outcome).toHaveText('Indizio: squadra Atalanta.')
+  await guess(page, 'Matías Soulé')
+  await expect(outcome).toHaveText('Non è Matías Soulé. Indizio: squadra Atalanta.')
 })
 
 test('un indizio appena scoperto gira, ma non con il movimento ridotto', async ({ page }) => {
   await open(page)
-  await button(page, 'Passa').click()
-  await button(page, 'Passa').click()
+  await guess(page, 'Moise Kean', 'Ademola Lookman')
   await page.reload()
-  await button(page, 'Passa').click()
+  await guess(page, 'Marcus Thuram')
   await expect(attempt(page, 4)).toBeVisible()
   const [turning, ...others] = await turningClues(page)
   expect(others).toEqual([])
@@ -561,7 +522,7 @@ test('un indizio appena scoperto gira, ma non con il movimento ridotto', async (
   expect(turning!.seconds).toBeLessThanOrEqual(.3)
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await button(page, 'Passa').click()
+  await guess(page, 'Rafael Leão')
   await expect(clueRows(page)).toHaveText(clueTexts(4), { useInnerText: true })
   expect(await turningClues(page)).toEqual([])
 })
@@ -573,18 +534,17 @@ test('con il movimento ridotto un indizio scoperto non suona, la fine della sfid
   for (const [names, sound] of [
     [[retegui.name], ['finalWhistle', true]],
     [['Moise Kean', retegui.name], ['cheer']],
-    [wrong.slice(0, 5), ['groan']],
+    [wrong, ['groan']],
   ] as const) {
     await page.evaluate(() => localStorage.clear())
     await page.reload()
     await guess(page, ...names)
-    if (sound[0] === 'groan') await button(page, 'Mostra il nome').click()
     await expect(page.locator('h2')).toBeFocused()
     expect(await sounds()).toEqual([sound])
   }
 })
 
-test('scegliere un nome, Invia e Passa non chiudono la tastiera del telefono', async ({ page, isMobile }) => {
+test('scegliere un nome e Invia non chiudono la tastiera del telefono', async ({ page, isMobile }) => {
   await open(page)
   // The keyboard closes as soon as the field loses the focus, even for a moment.
   await field(page).evaluate(input => input.addEventListener('blur', () => { input.dataset.left = 'yes' }))
@@ -593,8 +553,6 @@ test('scegliere un nome, Invia e Passa non chiudono la tastiera del telefono', a
   await press(suggested(page).first())
   await press(button(page, 'Invia'))
   await expect(attempt(page, 2)).toBeVisible()
-  await press(button(page, 'Passa'))
-  await expect(attempt(page, 3)).toBeVisible()
   await expect(field(page)).toBeFocused()
   await expect(field(page)).not.toHaveAttribute('data-left')
 })
@@ -604,7 +562,7 @@ for (const [width, height] of [[375, 812], [320, 640]] as const) {
     await page.setViewportSize({ width, height })
     await open(page)
     const position = await field(page).boundingBox()
-    for (const control of [field(page), button(page, 'Invia'), button(page, 'Passa'), attempt(page, 1)]) {
+    for (const control of [field(page), button(page, 'Invia'), attempt(page, 1)]) {
       await expect(control).toBeInViewport({ ratio: 1 })
     }
     expect(parseFloat(await field(page).evaluate(input => getComputedStyle(input).fontSize))).toBeGreaterThanOrEqual(16)
@@ -681,7 +639,7 @@ for (const [width, height] of [[375, 812], [320, 640]] as const) {
     await open(page)
     await guess(page, ...wrong.slice(0, 5))
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-    await button(page, 'Mostra il nome').click()
+    await guess(page, wrong[5]!)
     const heading = page.getByRole('heading', { name: 'Ti è sfuggito' })
     await expect(heading).toBeFocused()
     const title = (await heading.boundingBox())!

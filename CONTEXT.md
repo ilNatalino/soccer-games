@@ -11,7 +11,7 @@ Il quiz di una data in uno dei due giochi: in Missing XI riguarda una formazione
 _Avoid_: Partita, quando si parla del quiz.
 
 **Tentativo**:
-In Missing XI è una risposta completa inviata per la maglia selezionata, in Identikit un nome inviato oppure un «Passa». Correggere quello che si scrive prima dell'invio non consuma un tentativo.
+In Missing XI è una risposta completa inviata per la maglia selezionata, in Identikit un nome inviato. Correggere quello che si scrive prima dell'invio non consuma un tentativo.
 
 **Maglia**:
 In Missing XI è il posto sul campo che corrisponde a un singolo titolare da indovinare. In Identikit è invece il numero di maglia del calciatore, uno degli indizi.
@@ -68,12 +68,9 @@ Il riquadro di Identikit con la stagione di un calciatore: la maglia con il «?�
 _Avoid_: Scheda, che è «Come si gioca».
 
 **Indizio**:
-Un dato sul calciatore che si scopre a ogni errore o «Passa», sempre in quest'ordine: piede, età con l'anno di nascita, nazionalità, numero di maglia, squadra. A sfida conclusa si leggono tutti.
+Un dato sul calciatore che si scopre a ogni errore, sempre in quest'ordine: piede, età con l'anno di nascita, nazionalità, numero di maglia, squadra. A sfida conclusa si leggono tutti.
 _Avoid_: Suggerimento, che è un nome proposto mentre si scrive.
 
 **Bonus e malus**:
 Il totale della stagione sulla figurina: gol +3, anche su rigore, assist +1, cartellino giallo −0,5, cartellino rosso −1. La doppia ammonizione vale un rosso. Sulla figurina si legge anche la media a partita.
 _Avoid_: Fantamedia, voto.
-
-**Passa**:
-Il tentativo senza nome, che scopre l'indizio successivo. All'ultimo tentativo si chiama «Mostra il nome» e chiude la sfida.

@@ -25,7 +25,6 @@ struct PlayerChallengeView: View {
 
     private var options: [String] { editing && text != chosen ? suggestions(text, in: game.names) : [] }
     private var validName: String? { matchingName(text, in: game.names) }
-    private var lastAttempt: Bool { game.attempts.count == PlayerGame.maxAttempts - 1 }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -189,19 +188,7 @@ struct PlayerChallengeView: View {
                 }
                 .disabled(validName == nil)
             }
-            HStack(spacing: 12) {
-                Text("Tentativo \(game.attempts.count + 1) di \(PlayerGame.maxAttempts)")
-                Spacer()
-                Button { play(nil) } label: {
-                    Text(lastAttempt ? "Mostra il nome" : "Passa")
-                        .fontWeight(.semibold)
-                        .foregroundStyle(Color.ink)
-                        .padding(.horizontal, 14)
-                        .frame(minWidth: 80, minHeight: 44)
-                        .background(.white, in: .rect(cornerRadius: 4))
-                        .overlay { RoundedRectangle(cornerRadius: 4).stroke(Self.border) }
-                }
-            }
+            Text("Tentativo \(game.attempts.count + 1) di \(PlayerGame.maxAttempts)").frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal)
         .padding(.vertical, 12)
@@ -217,13 +204,12 @@ struct PlayerChallengeView: View {
         fieldFocused = true
     }
 
-    /// Sends a name, or passes without one.
-    private func play(_ name: String?) {
+    private func play(_ name: String) {
         // First of all: once the ending takes the field away, the keyboard would vanish instead of sliding down.
-        if lastAttempt || name == game.challenge.name {
+        if game.attempts.count == PlayerGame.maxAttempts - 1 || name == game.challenge.name {
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         }
-        if let name { game.submit(name, animated: !reduceMotion) } else { game.pass(animated: !reduceMotion) }
+        game.submit(name, animated: !reduceMotion)
         text = ""
     }
 }

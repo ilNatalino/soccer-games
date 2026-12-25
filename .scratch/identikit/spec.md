@@ -44,7 +44,7 @@ Sarebbe un fallimento pubblicare un numero o un ruolo sbagliato: un tifoso lo no
     × Moise Kean   × Ademola Lookman
 
   [ Chi è?                      ] [ Invia ]
-    Tentativo 3 di 6                Passa
+    Tentativo 3 di 6
 ```
 
 Il riquadro in alto è la **figurina**: maglia con il «?», ruolo, stagione e numeri. Sotto ci sono i cinque indizi, coperti finché non arriva il loro errore, e i nomi già provati.
@@ -62,7 +62,7 @@ A fine sfida la figurina si scopre: la maglia prende i colori e il numero del ca
 
 - C'è una sfida al giorno, uguale per tutti, che cambia alla mezzanotte italiana. Si può giocare quella di oggi e quelle dei sette giorni prima, come in Missing XI. Una data senza file mostra «Sfida non disponibile».
 - Si hanno sei tentativi. Ogni errore scopre un indizio, sempre in quest'ordine: piede, età con l'anno di nascita, nazionalità, numero di maglia, squadra. Vanno dal più vago al più preciso.
-- Al sesto errore la sfida finisce e il nome viene rivelato.
+- Al sesto errore la sfida finisce e il nome viene rivelato. Ogni tentativo è un nome: chi non ha un'idea ne invia uno sbagliato per avere un indizio.
 - Il nome si sceglie da un elenco con tutti i calciatori scesi in campo in Serie A nelle stagioni del gioco, portieri compresi:
   - i suggerimenti compaiono dalla seconda lettera, al massimo cinque: prima chi ha proprio il cognome scritto, poi gli altri, in ordine alfabetico. Così `david` mostra subito Jonathan David e non cinque Davide;
   - si cerca dall'inizio di ogni parola, senza badare a maiuscole e accenti. Spazi, trattini e apostrofi separano le parole ma non contano nel confronto: `ret` trova Mateo Retegui, `de ket` Charles De Ketelaere, `savic` Sergej Milinkovic-Savic, `mbala` M'Bala Nzola;
@@ -71,7 +71,6 @@ A fine sfida la figurina si scopre: la maglia prende i colori e il numero del ca
   - toccando un suggerimento il nome va nel campo, senza inviarlo;
   - «Invia» si accende solo quando nel campo c'è il nome intero di un calciatore dell'elenco non ancora provato, con le stesse regole: `rafael leao` vale Rafael Leão. Un errore di battitura quindi non costa un tentativo;
   - con il tasto invio: se il nome è valido parte, se c'è un solo suggerimento il nome va nel campo, altrimenti non succede niente.
-- «Passa» consuma un tentativo e scopre l'indizio successivo, per chi non ha un'idea. All'ultimo tentativo il pulsante si chiama «Mostra il nome» e chiude la sfida.
 - I tentativi si salvano sul dispositivo dopo ogni invio. Una sfida iniziata riprende da dove era rimasta, una conclusa resta com'è. Sito e app non si scambiano i salvataggi, come per Missing XI.
 - Suoni, tutti già presenti: il giro di una casella quando si scopre un indizio, l'esultanza se si indovina, il fischio con il boato al primo colpo, l'«ohhh» quando il nome viene rivelato. Il pulsante dei suoni è uno solo per i due giochi.
 
@@ -258,7 +257,6 @@ Il nome tecnico, `giocatore`, è diverso da quello che si vede. Così il nome de
 | La stagione visibile dall'inizio | Senza, il primo colpo è fortuna |
 | Il ruolo sulla figurina | Nel fantacalcio si ragiona per ruoli. È quello che il calciatore ha oggi su Transfermarkt, uguale in tutte le stagioni |
 | L'ordine degli indizi | Dal più vago al più preciso. Si aggiusta dopo averlo provato con qualche amico |
-| «Passa» | Non era nella tua richiesta: evita di scrivere un nome a caso per avere un indizio |
 | Solo i primi 20 per stagione | Sono i più riconoscibili |
 
 ## Fuori da questa versione
@@ -289,11 +287,11 @@ Con test automatici:
 - l'aggiornamento del sabato non ha bisogno né dei file scaricati né della rete;
 - i file pubblicati hanno tutti i campi e la risposta è sempre nell'elenco dei nomi;
 - la ricerca dei nomi dà gli stessi risultati sul sito e nell'app, con un unico file di casi di prova;
-- gli indizi escono nell'ordine giusto; il sesto errore e «Mostra il nome» chiudono la sfida;
+- gli indizi escono nell'ordine giusto; il sesto errore chiude la sfida;
 - una sfida riprende dopo la chiusura, e una conclusa non si riapre;
 - i salvataggi e i file di Missing XI non vengono toccati.
 
-Sul sito, su computer e telefono, e nel simulatore: una sfida vinta al primo colpo, una al quarto, una persa, una passata, una data senza sfida, senza rete, testo molto grande, «Riduci movimento», VoiceOver.
+Sul sito, su computer e telefono, e nel simulatore: una sfida vinta al primo colpo, una al quarto, una persa, una data senza sfida, senza rete, testo molto grande, «Riduci movimento», VoiceOver.
 
 Su un iPhone reale: l'aggiornamento sopra la 1.2 e la tastiera di sistema.
 

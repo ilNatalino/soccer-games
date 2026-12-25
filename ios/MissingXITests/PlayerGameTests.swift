@@ -33,7 +33,6 @@ struct PlayerGameTests {
         #expect(cues.played == Array(repeating: flip, count: 5) + [.groan])
 
         game.submit("Mateo Retegui")
-        game.pass()
         #expect(game.attempts == wrong && !game.guessed && cues.played.count == 6)
     }
 
@@ -54,29 +53,18 @@ struct PlayerGameTests {
         #expect(cues.played == mistakes.map { _ in flip } + [attempt == 1 ? .whistle(perfect: true) : .cheer])
     }
 
-    @Test func passingUncoversAClueAndTriesNoName() throws {
-        let game = try game()
-        game.submit("Moise Kean")
-        game.pass()
-        #expect(game.attempts == ["Moise Kean", nil] && game.discovered == 2 && game.wrongNames == ["Moise Kean"])
-        #expect(game.spokenOutcome == "Indizio: età 25 anni, nato nel 1999.")
-        for _ in 0..<4 { game.pass() }
-        #expect(game.finished && !game.guessed && game.ending.title == "Ti è sfuggito")
-        #expect(cues.played == Array(repeating: flip, count: 5) + [.groan])
-    }
-
     @Test func withReducedMotionOnlyTheEndingsPlay() throws {
-        let endings: [([String?], Cue)] = [
+        let endings: [([String], Cue)] = [
             (["Mateo Retegui"], .whistle(perfect: true)),
-            (["Moise Kean", nil, "Mateo Retegui"], .cheer),
-            (["Moise Kean", nil, nil, nil, nil, nil], .groan),
+            (["Moise Kean", "Marcus Thuram", "Mateo Retegui"], .cheer),
+            (wrong, .groan),
         ]
         for (attempts, cue) in endings {
             defaults.removeObject(forKey: key)
             let game = try game()
             for name in attempts {
                 #expect(cues.played.isEmpty)
-                if let name { game.submit(name, animated: false) } else { game.pass(animated: false) }
+                game.submit(name, animated: false)
             }
             #expect(game.finished && cues.played == [cue])
             cues.played = []
@@ -97,21 +85,21 @@ struct PlayerGameTests {
     @Test func aStartedChallengeResumesInSilence() throws {
         let first = try game()
         first.submit("Moise Kean")
-        first.pass()
+        first.submit("Marcus Thuram")
         cues.played = []
         let second = try game()
-        #expect(second.attempts == ["Moise Kean", nil] && second.discovered == 2 && !second.finished)
+        #expect(second.attempts == ["Moise Kean", "Marcus Thuram"] && second.discovered == 2 && !second.finished)
         #expect(cues.played.isEmpty)
     }
 
     @Test(arguments: [true, false]) func aFinishedChallengeStaysFinishedInSilence(guessed: Bool) throws {
         let first = try game()
-        for _ in 0..<5 { first.pass() }
-        first.submit(guessed ? "Mateo Retegui" : "Moise Kean")
+        for name in wrong.dropLast() { first.submit(name) }
+        first.submit(guessed ? "Mateo Retegui" : wrong[5])
         cues.played = []
         let second = try game()
         #expect(second.finished && second.guessed == guessed && second.ending == first.ending)
-        second.submit("Marcus Thuram")
+        second.submit("Romelu Lukaku")
         #expect(second.attempts.count == 6 && cues.played.isEmpty)
     }
 
@@ -141,7 +129,9 @@ struct PlayerGameTests {
         #"{"attempts":["Moise Kean",7],"guessed":false}"#,
         #"{"attempts":["Moise Kean"],"guessed":"no"}"#,
         #"{"attempts":[],"guessed":true}"#,
-        #"{"attempts":[null,null,null,null,null,null,null],"guessed":false}"#,
+        #"{"attempts":["a","b","c","d","e","f","g"],"guessed":false}"#,
+        // From the days when an attempt could go by without a name.
+        #"{"attempts":["Moise Kean",null],"guessed":false}"#,
     ])
     func aBrokenSaveIsIgnored(save: String) throws {
         defaults.set(Data(save.utf8), forKey: key)
@@ -154,9 +144,9 @@ struct PlayerGameTests {
         let before = Set(defaults.dictionaryRepresentation().keys)
         let game = try game()
         game.submit("Moise Kean")
-        game.pass()
+        game.submit("Marcus Thuram")
         let saved = try JSONSerialization.jsonObject(with: #require(defaults.data(forKey: key))) as? NSDictionary
-        #expect(saved == ["attempts": ["Moise Kean", NSNull()], "guessed": false])
+        #expect(saved == ["attempts": ["Moise Kean", "Marcus Thuram"], "guessed": false])
         game.submit("Mateo Retegui")
         #expect(Set(defaults.dictionaryRepresentation().keys).subtracting(before) == [key])
     }

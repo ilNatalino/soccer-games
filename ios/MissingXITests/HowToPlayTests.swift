@@ -34,7 +34,7 @@ private final class Fixtures {}
     @Test func playerPanelStaysAwayOnceAnAttemptIsMade() throws {
         let url = try #require(Bundle(for: Fixtures.self).url(forResource: "giocatore", withExtension: "json"))
         let game = PlayerGame(challenge: try ChallengeFiles.decode(Data(contentsOf: url)), defaults: defaults, play: { _ in })
-        game.pass()
+        game.submit("Moise Kean")
         #expect(!PlayerHowToPlayView.isNeeded(defaults))
     }
 

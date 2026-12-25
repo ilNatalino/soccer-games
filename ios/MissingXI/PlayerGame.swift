@@ -6,8 +6,8 @@ import Observation
     static let maxAttempts = 6
 
     let challenge: PlayerChallenge
-    /// The names sent, or nil for a «Passa».
-    private(set) var attempts: [String?] = []
+    /// The names sent.
+    private(set) var attempts: [String] = []
     /// Kept with the attempts: a name corrected later in the files does not take a win away.
     private(set) var guessed = false
     private let defaults: UserDefaults
@@ -16,7 +16,7 @@ import Observation
 
     /// What is saved, like the site's `giocatore:<player_id>:<season>:v1`.
     private struct Progress: Codable {
-        let attempts: [String?]
+        let attempts: [String]
         let guessed: Bool
     }
 
@@ -49,7 +49,7 @@ import Observation
     /// The names still to try.
     var names: [String] { challenge.names.filter { !attempts.contains($0) } }
 
-    var wrongNames: [String] { (guessed ? attempts.dropLast() : attempts[...]).compactMap { $0 } }
+    var wrongNames: [String] { Array(guessed ? attempts.dropLast() : attempts[...]) }
 
     /// How it went, like the site's `ending`.
     var ending: (title: String, sentence: String) {
@@ -59,20 +59,11 @@ import Observation
     }
 
     /// What VoiceOver says of the last attempt, while there are others.
-    var spokenOutcome: String {
-        let name = attempts.last.flatMap { $0 }
-        return "\(name.map { "Non è \($0). " } ?? "")Indizio: \(challenge.clues[attempts.count - 1].spoken)."
-    }
+    var spokenOutcome: String { "Non è \(attempts[attempts.count - 1]). Indizio: \(challenge.clues[attempts.count - 1].spoken)." }
 
     /// `animated` is false with «Riduci movimento», as in Missing XI: then a clue makes no sound.
     func submit(_ name: String, animated: Bool = true) {
-        if !attempts.contains(name) { attempt(name, animated: animated) }
-    }
-
-    func pass(animated: Bool = true) { attempt(nil, animated: animated) }
-
-    private func attempt(_ name: String?, animated: Bool) {
-        guard !finished else { return }
+        guard !finished, !attempts.contains(name) else { return }
         attempts.append(name)
         guessed = name == challenge.name
         save()
