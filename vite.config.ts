@@ -2,6 +2,7 @@ import { defineConfig, runnerImport } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
 export default defineConfig({
+  build: { rolldownOptions: { input: ['index.html', 'identikit/index.html'] } },
   plugins: [vue(), {
     name: 'challenge-files',
     apply: 'build',

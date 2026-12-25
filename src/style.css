@@ -24,6 +24,10 @@ a { color: inherit; }
 }
 .wordmark { text-decoration: none; font-weight: 800; letter-spacing: -.04em; font-size: 1.5rem; }
 .wordmark b { color: #8fb7ff; }
+.masthead nav { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+/* Both names fit in 320px, and the header keeps its height. */
+.masthead .wordmark { font-size: min(1.5rem, 6vw); line-height: 2.25rem; }
+.masthead .wordmark:not([aria-current], :hover, :focus-visible) { opacity: .7; }
 .masthead > span { color: #c1cddd; font-size: .875rem; margin-left: auto; }
 .sound-toggle { display: flex; margin-left: 16px; padding: 6px; border: 0; border-radius: 8px; color: white; background: none; }
 .sound-toggle:hover { background: #ffffff1f; }

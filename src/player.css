@@ -1,0 +1,31 @@
+.player-rule { text-align: center; text-wrap: balance; }
+.player-rule + .challenge-unavailable { margin-top: 32px; text-align: center; }
+.player-layout { row-gap: 24px; align-items: stretch; }
+.player-card, .clues { background: white; border: 1px solid #dce2e9; border-radius: 8px; }
+.player-card { overflow: hidden; text-wrap: balance; }
+.player-identity { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 20px 20px 0; color: #53647a; }
+/* An outline for the white shirts, which would vanish on the white card. */
+.player-identity .shirt-icon { filter: drop-shadow(0 0 1px #53647a); }
+/* Beside the shirt, or under it when a very large text would not fit. */
+.player-identity p { flex: 1 1 8rem; overflow-wrap: anywhere; }
+.player-identity strong { display: block; color: #172333; font-size: 1.25rem; line-height: 1.2; }
+.player-stats {
+  display: grid;
+  /* Three columns, or fewer when a very large text would not fit. */
+  grid-template-columns: repeat(auto-fit, minmax(max(4.5rem, 30%), 1fr));
+  gap: 20px 8px;
+  padding: 24px 20px;
+  color: #53647a;
+  font-size: .875rem;
+  line-height: 1.3;
+  text-align: center;
+}
+.player-stats strong { display: block; color: #172333; font-size: 2.5rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.04em; line-height: 1.1; }
+.player-stats small { display: block; font-size: inherit; }
+.player-bonus { display: flex; flex-wrap: wrap; gap: 0 8px; padding: 12px 20px; color: white; background: #112238; font-size: clamp(.875rem, 4vw, 1rem); font-variant-numeric: tabular-nums; }
+.player-bonus span { margin-left: auto; }
+.player-bonus b { color: #8fb7ff; }
+.clues { display: grid; margin: 0; padding: 4px 20px; list-style: none; }
+.clues li { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; }
+.clues li + li { border-top: 1px solid #dce2e9; }
+.clues .letter { flex: none; width: 2.75rem; height: 2.25rem; }

@@ -161,6 +161,8 @@ test('si sceglie con la tastiera e ETOO chiude la maglia come indovinata', async
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Missing XI, inizio' })).toBeFocused()
   await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: 'Identikit, inizio' })).toBeFocused()
+  await page.keyboard.press('Tab')
   await expect(page.getByRole('button', { name: 'Disattiva suoni', exact: true })).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(start).toBeFocused()
