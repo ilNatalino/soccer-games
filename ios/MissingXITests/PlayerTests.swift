@@ -137,21 +137,34 @@ struct PlayerTests {
     /// Where the app saves the attempts of a footballer who does not exist, or the tests, run inside it, would touch the real ones.
     private static let progress = "giocatore:prova:2024-25:v1"
 
+    /// SwiftUI describes its views only when an accessibility tool is on, and on a new simulator none is. This is the switch of Xcode's UI tests.
+    private static let accessibility: Void? = dlopen("/usr/lib/libAccessibility.dylib", RTLD_NOW)
+        .flatMap { dlsym($0, "_AXSSetAutomationEnabled") }
+        .map { unsafeBitCast($0, to: (@convention(c) (Int32) -> Void).self)(1) }
+
     /// A challenge with this much space between the calendar and the bar of the games.
-    @MainActor private func open(_ width: Double, _ height: Double, name: String = "Mateo Retegui", attempts: [String] = [], _ textSize: DynamicTypeSize = .large) throws -> UIWindow {
+    @MainActor private func open(_ width: Double, _ height: Double, name: String = "Mateo Retegui", attempts: [String] = [], _ textSize: DynamicTypeSize = .large) async throws -> UIWindow {
+        try #require(Self.accessibility != nil)
         let challenge = try challenge(["player_id": "prova", "name": name])
+        let saved = try JSONSerialization.data(withJSONObject: ["attempts": attempts, "guessed": attempts.last == name])
         defer { UserDefaults.standard.removeObject(forKey: Self.progress) }
-        UserDefaults.standard.set(try JSONSerialization.data(withJSONObject: ["attempts": attempts, "guessed": attempts.last == name]), forKey: Self.progress)
-        let page = UIHostingController(rootView: PlayerChallengeView(challenge: challenge) {}.environment(\.dynamicTypeSize, textSize))
-        let window = UIWindow(windowScene: try #require(UIApplication.shared.connectedScenes.first as? UIWindowScene)), root = UIViewController()
-        window.rootViewController = root
-        window.isHidden = false
-        root.addChild(page)
-        root.view.addSubview(page.view)
-        // Away from the edges that the phone of the tests keeps for itself.
-        page.view.frame = CGRect(x: 0, y: 70, width: width, height: height)
-        window.layoutIfNeeded()
-        return window
+        // Once, but for the first page of all: the switch takes a moment, and a page opened before stays incomplete.
+        for _ in 0..<100 {
+            UserDefaults.standard.set(saved, forKey: Self.progress)
+            let page = UIHostingController(rootView: PlayerChallengeView(challenge: challenge) {}.environment(\.dynamicTypeSize, textSize))
+            let window = UIWindow(windowScene: try #require(UIApplication.shared.connectedScenes.first as? UIWindowScene)), root = UIViewController()
+            window.rootViewController = root
+            window.isHidden = false
+            root.addChild(page)
+            root.view.addSubview(page.view)
+            // Away from the edges that the phone of the tests keeps for itself.
+            page.view.frame = CGRect(x: 0, y: 70, width: width, height: height)
+            window.layoutIfNeeded()
+            // Card, clues, links and ending make ten.
+            if read(window).count >= 10 { return window }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        return try #require(nil, "The page has never been complete")
     }
 
     /// What VoiceOver finds, in the order it reads it, from the top of the page.
@@ -165,10 +178,10 @@ struct PlayerTests {
 
     /// The table of the spec: iPhone SE, 13 mini, 17e, 18 Pro and 18 Pro Max.
     @Test(arguments: [(375.0, 458.0, 114.0), (375, 573, 114), (390, 608, 125), (402, 623, 131), (440, 705, 145)])
-    @MainActor func theBallTakesTheRoomLeft(width: Double, height: Double, radius: Double) throws {
+    @MainActor func theBallTakesTheRoomLeft(width: Double, height: Double, radius: Double) async throws {
         var radii: [Double] = []
         for attempts in 0...5 {
-            let page = read(try open(width, height, attempts: Array(Self.wrongNames.prefix(attempts))))
+            let page = read(try await open(width, height, attempts: Array(Self.wrongNames.prefix(attempts))))
             let card = page[0].frame, panels = page[1...5], ball = panels.reduce(CGRect.null) { $0.union($1.frame) }
             let bar = try #require(page.first { $0.label == "Chi è?" }).frame
             // The numbers come first, also when the ball is above them.
@@ -185,46 +198,53 @@ struct PlayerTests {
     }
 
     /// Up to the largest of the normal sizes; then the clues are in rows, one under the other.
-    @Test(arguments: DynamicTypeSize.allCases) @MainActor func theBallStaysUntilTheAccessibilitySizes(textSize: DynamicTypeSize) throws {
-        let clues = read(try open(402, 623, textSize))[1...5].map(\.frame.minX)
+    @Test(arguments: DynamicTypeSize.allCases) @MainActor func theBallStaysUntilTheAccessibilitySizes(textSize: DynamicTypeSize) async throws {
+        let clues = read(try await open(402, 623, textSize))[1...5].map(\.frame.minX)
         #expect((Set(clues).count == 1) == textSize.isAccessibilitySize)
     }
 
     /// In the little that the keyboard of an iPhone SE leaves, where the ball does not fit whole. And in rows.
     @Test(arguments: [DynamicTypeSize.large, .accessibility1]) @MainActor func aNewClueComesWholeIntoView(textSize: DynamicTypeSize) async throws {
-        let window = try open(375, 281, textSize)
+        let window = try await open(375, 281, textSize)
         defer { UserDefaults.standard.removeObject(forKey: Self.progress) }
         func views(in view: UIView) -> [UIView] { [view] + view.subviews.flatMap(views) }
         let field = try #require(views(in: window).compactMap { $0 as? UITextField }.first)
-        func send(_ name: String) async throws {
+        /// Whether the page, which scrolls with an animation, comes to rest as it should.
+        func send(_ name: String, _ asItShould: ([(label: String, frame: CGRect)]) -> Bool) async throws -> Bool {
             field.text = name
             field.sendActions(for: .editingChanged)
             _ = field.delegate?.textFieldShouldReturn?(field)
-            // The page scrolls with an animation.
-            try await Task.sleep(for: .seconds(0.7))
+            var before: [CGRect] = []
+            for _ in 0..<50 {
+                let page = read(window), frames = page.map(\.frame)
+                if frames == before, asItShould(page) { return true }
+                before = frames
+                try await Task.sleep(for: .milliseconds(100))
+            }
+            return false
         }
         for (index, name) in Self.wrongNames.enumerated() {
-            try await send(name)
-            let page = read(window), clue = page[1 + index], bar = try #require(page.first { $0.label == "Chi è?" }).frame.minY - 10
-            #expect(!clue.label.hasSuffix("da scoprire"))
-            #expect(clue.frame.minY >= 0 && clue.frame.maxY <= bar, "\(clue)")
+            let whole = try await send(name) { page in
+                let clue = page[1 + index], bar = page.first { $0.label == "Chi è?" }?.frame.minY ?? 0
+                return !clue.label.hasSuffix("da scoprire") && clue.frame.minY >= 0 && clue.frame.maxY <= bar - 10
+            }
+            #expect(whole, "\(read(window)[1 + index])")
         }
         // The last mistake ends the challenge, and the page goes back to its top.
-        try await send("Romelu Lukaku")
-        let page = read(window)
-        #expect(page[0].label.hasPrefix("Mateo Retegui") && page[0].frame.minY >= 0 && page.last?.label == "Ti è sfuggito, Era Mateo Retegui.")
+        let top = try await send("Romelu Lukaku") { $0[0].label.hasPrefix("Mateo Retegui") && $0[0].frame.minY >= 0 && $0.last?.label == "Ti è sfuggito, Era Mateo Retegui." }
+        #expect(top, "\(read(window))")
     }
 
     /// Where the field was, also on an iPhone SE. The ball keeps its size, also when a long name sends the season to another line.
-    @Test(arguments: [(375.0, 458.0), (402, 623)]) @MainActor func theEndingTakesThePlaceOfTheField(width: Double, height: Double) throws {
-        let name = "Sergej Milinković-Savić", playing = read(try open(width, height, name: name))
+    @Test(arguments: [(375.0, 458.0), (402, 623)]) @MainActor func theEndingTakesThePlaceOfTheField(width: Double, height: Double) async throws {
+        let name = "Sergej Milinković-Savić", playing = read(try await open(width, height, name: name))
         for (attempts, ending) in [
             ([name], "Al primo colpo!, Ti sono bastati i numeri."),
             (["Moise Kean", "Ademola Lookman", name], "Occhio da osservatore, Indovinato al 3° tentativo."),
             (Self.wrongNames + [name], "Ci sei arrivato, Indovinato al 6° tentativo."),
             (Self.wrongNames + ["Romelu Lukaku"], "Ti è sfuggito, Era Sergej Milinković-Savić."),
         ] {
-            let page = read(try open(width, height, name: name, attempts: attempts)), last = try #require(page.last)
+            let page = read(try await open(width, height, name: name, attempts: attempts)), last = try #require(page.last)
             #expect(last.label == ending && last.frame.minY >= height - 90 && last.frame.maxY <= height, "\(last)")
             #expect(page[0].label.hasPrefix(name))
             #expect(page[1...5].map(\.label) == ["Piede: destro", "Età: 25\u{a0}anni (1999)", "Nazionalità: Italia", "Numero di maglia: 32", "Squadra: Atalanta"])
@@ -235,9 +255,9 @@ struct PlayerTests {
     }
 
     /// With the largest texts too the ending is all in view, and leaves room to scroll the rest.
-    @Test @MainActor func theEndingFitsWithTheLargestTexts() throws {
+    @Test @MainActor func theEndingFitsWithTheLargestTexts() async throws {
         for attempts in [["Moise Kean", "Sergej Milinković-Savić"], Self.wrongNames + ["Romelu Lukaku"]] {
-            let ending = try #require(read(try open(375, 458, name: "Sergej Milinković-Savić", attempts: attempts, .accessibility5)).last)
+            let ending = try #require(read(try await open(375, 458, name: "Sergej Milinković-Savić", attempts: attempts, .accessibility5)).last)
             #expect(ending.frame.minY > 200 && ending.frame.maxY <= 458, "\(ending)")
         }
     }
