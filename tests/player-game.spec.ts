@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 const retegui = {
   player_id: '268703',
@@ -22,6 +22,7 @@ const retegui = {
 }
 const oneOfEach = {
   ...retegui,
+  player_id: '270001',
   name: 'Domen Črnigoj',
   role: 'centrocampista',
   appearances: 25,
@@ -33,21 +34,28 @@ const oneOfEach = {
   red_cards: 1,
   bonus: 2.5,
   bonus_per_game: 0.1,
+  nationality: "Stati Uniti d'America",
   jersey: '33',
   team: { team_id: 'senza-colori', name: 'Venezia' },
 }
 const files = {
   calendar: { '2026-11-21': 'oneOfEach', '2026-11-22': 'retegui' },
   challenges: { oneOfEach, retegui },
-  names: [oneOfEach.name, retegui.name],
+  names: [
+    'Ademola Lookman', 'Domen Črnigoj', 'Marcus Thuram', 'Mario Pašalić', 'Marko Arnautović',
+    'Mateo Retegui', 'Matías Soulé', 'Mattia Zaccagni', 'Moise Kean', 'Rafael Leão',
+  ],
 }
+const wrong = ['Moise Kean', 'Ademola Lookman', 'Marcus Thuram', 'Rafael Leão', 'Matías Soulé', 'Mattia Zaccagni']
 const clues = ['Piede', 'Età', 'Nazionalità', 'Maglia', 'Squadra']
+const values = ['destro', '25 anni', 'Italia', '32', 'Atalanta']
+const saveKey = 'giocatore:268703:2024-25:v1'
 
 test.use({ timezoneId: 'America/New_York' })
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ context }) => {
   for (const [name, content] of Object.entries(files)) {
-    await page.route(url => url.pathname === `/src/players/${name}.json`, route => route.fulfill({
+    await context.route(url => url.pathname === `/src/players/${name}.json`, route => route.fulfill({
       contentType: 'text/javascript',
       body: `export default ${JSON.stringify(content)}`,
     }))
@@ -59,6 +67,48 @@ async function open(page: Page, address = '/identikit/') {
   await page.goto(address)
 }
 
+async function resume(page: Page, saved: string) {
+  await open(page)
+  await page.evaluate(([key, value]) => localStorage.setItem(key!, value!), [saveKey, saved])
+  await page.reload()
+}
+
+async function guess(page: Page, ...names: string[]) {
+  for (const name of names) {
+    await field(page).fill(name)
+    await button(page, 'Invia').click()
+  }
+}
+
+// The real module, except that each sound is written down instead of played.
+async function noteSounds(page: Page) {
+  await page.route(url => url.pathname === '/src/sound.ts' && !url.searchParams.has('original'), route => route.fulfill({
+    contentType: 'text/javascript',
+    body: `
+      export * from '/src/sound.ts?original'
+      window.sounds = []
+      const note = name => (...input) => { window.sounds.push([name, ...input]) }
+      export const flips = note('flips')
+      export const cheer = note('cheer')
+      export const groan = note('groan')
+      export const finalWhistle = note('finalWhistle')
+    `,
+  }))
+  return () => page.evaluate(() => (window as unknown as { sounds: unknown[] }).sounds)
+}
+
+const field = (page: Page) => page.getByRole('combobox', { name: 'Chi è?' })
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+const suggested = (page: Page) => page.getByRole('option')
+const highlighted = (page: Page) => page.getByRole('option', { selected: true })
+const attempt = (page: Page, number: number) => page.getByText(`Tentativo ${number} di 6`, { exact: true })
+const clueRows = (page: Page) => page.getByRole('list', { name: 'Indizi' }).getByRole('listitem')
+const clueTexts = (discovered: number) => clues.map((clue, index) => `${clue} ${index < discovered ? values[index] : '?'}`)
+const triedNames = (page: Page) => page.getByRole('list', { name: 'Nomi già provati' }).getByRole('listitem')
+const turningClues = (page: Page) => clueRows(page).evaluateAll(rows => rows.flatMap(row =>
+  Array.from(row.children, child => getComputedStyle(child))
+    .filter(style => style.animationName !== 'none')
+    .map(style => ({ clue: row.firstElementChild!.textContent, seconds: parseFloat(style.animationDuration) }))))
 const playerCard = (page: Page) => page.getByRole('img', { name: /, stagione 2024-25\./ })
 const fitsTheScreen = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
 
@@ -100,15 +150,8 @@ test('un lettore di schermo sente la figurina in una frase, con i singolari gius
 })
 
 test('la figurina scoperta ha il nome, il numero e i colori della squadra', async ({ page }) => {
-  // No challenge can end yet, so the revealed card takes the place of the game.
-  await page.route(url => url.pathname === '/src/PlayerGame.vue', route => route.fulfill({
-    contentType: 'text/javascript',
-    body: `
-      import PlayerCard from '/src/PlayerCard.vue'
-      export default { ...PlayerCard, props: { ...PlayerCard.props, revealed: { type: Boolean, default: true } } }
-    `,
-  }))
   await open(page)
+  await guess(page, retegui.name)
   const card = playerCard(page)
   const shirt = card.locator('.shirt')
   await expect(card).toContainText('32 Mateo Retegui Stagione 2024-25 36 presenze', { useInnerText: true })
@@ -117,8 +160,499 @@ test('la figurina scoperta ha il nome, il numero e i colori della squadra', asyn
   await expect(shirt).toHaveAttribute('data-pattern', 'stripes')
 
   await open(page, '/identikit/?giorno=2026-11-21')
+  await guess(page, oneOfEach.name)
   await expect(shirt).toHaveText('33')
   await expect(shirt).toHaveCSS('background-color', 'rgb(83, 97, 118)')
+})
+
+test('i suggerimenti compaiono dalla seconda lettera e toccandone uno il nome va nel campo', async ({ page, isMobile }) => {
+  await open(page)
+  await expect(field(page)).not.toBeFocused()
+  await expect(button(page, 'Invia')).toBeDisabled()
+
+  await field(page).pressSequentially('m')
+  await expect(suggested(page)).toHaveCount(0)
+  await field(page).pressSequentially('a')
+  await expect(suggested(page)).toHaveText(['Marcus Thuram', 'Mario Pašalić', 'Marko Arnautović', 'Mateo Retegui', 'Matías Soulé'])
+  await expect(button(page, 'Invia')).toBeDisabled()
+
+  const last = suggested(page).last()
+  if (isMobile) await last.tap()
+  else await last.click()
+  await expect(field(page)).toHaveValue('Matías Soulé')
+  await expect(suggested(page)).toHaveCount(0)
+  await expect(button(page, 'Invia')).toBeEnabled()
+  await expect(attempt(page, 1)).toBeVisible()
+
+  // The list comes back when the text changes, and leaves with the focus.
+  await field(page).press('Backspace')
+  await expect(suggested(page)).toHaveText(['Matías Soulé'])
+  await expect(button(page, 'Invia')).toBeDisabled()
+  await field(page).blur()
+  await expect(suggested(page)).toHaveCount(0)
+  await expect(field(page)).toHaveValue('Matías Soul')
+})
+
+test('i suggerimenti si scorrono in cerchio con le frecce, si scelgono con invio e si chiudono con esc', async ({ page }) => {
+  await open(page)
+  await expect(field(page)).toHaveAttribute('aria-expanded', 'false')
+  await field(page).pressSequentially('ma')
+  await expect(field(page)).toHaveAttribute('aria-expanded', 'true')
+  await expect(highlighted(page)).toHaveCount(0)
+  for (const [key, name] of [
+    ['ArrowUp', 'Matías Soulé'], ['ArrowDown', 'Marcus Thuram'], ['ArrowDown', 'Mario Pašalić'],
+    ['ArrowUp', 'Marcus Thuram'], ['ArrowUp', 'Matías Soulé'],
+  ] as const) {
+    await field(page).press(key)
+    await expect(highlighted(page)).toHaveText(name)
+    await expect(field(page)).toHaveAttribute('aria-activedescendant', (await highlighted(page).getAttribute('id'))!)
+  }
+  await field(page).press('Enter')
+  await expect(field(page)).toHaveValue('Matías Soulé')
+  await expect(field(page)).toHaveAttribute('aria-expanded', 'false')
+  await expect(field(page)).not.toHaveAttribute('aria-activedescendant')
+  await expect(attempt(page, 1)).toBeVisible()
+
+  await field(page).fill('ma')
+  await field(page).press('ArrowDown')
+  await field(page).press('Escape')
+  await expect(suggested(page)).toHaveCount(0)
+  await field(page).press('Enter')
+  await expect(field(page)).toHaveValue('ma')
+  await expect(attempt(page, 1)).toBeVisible()
+})
+
+test('invio manda un nome intero, completa l’unico suggerimento e altrimenti non fa niente', async ({ page }) => {
+  await open(page)
+  for (const text of ['m', 'ma', 'xyz']) {
+    await field(page).fill(text)
+    await field(page).press('Enter')
+    await expect(field(page)).toHaveValue(text)
+  }
+  await field(page).fill('kea')
+  await field(page).press('Enter')
+  await expect(field(page)).toHaveValue('Moise Kean')
+  await expect(attempt(page, 1)).toBeVisible()
+  await field(page).press('Enter')
+  await expect(triedNames(page)).toHaveText(['× Moise Kean'])
+
+  await field(page).fill(' rafael  leao ')
+  await field(page).press('Enter')
+  await expect(triedNames(page)).toHaveText(['× Moise Kean', '× Rafael Leão'])
+  await expect(attempt(page, 3)).toBeVisible()
+})
+
+test('si gioca con la sola tastiera, e da Invia si torna al campo', async ({ page }) => {
+  await open(page)
+  await field(page).focus()
+  await page.keyboard.type('moise kean')
+  await page.keyboard.press('Tab')
+  await expect(button(page, 'Invia')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(field(page)).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(button(page, 'Passa')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(attempt(page, 3)).toBeVisible()
+  await expect(button(page, 'Passa')).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.type('retegui')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Occhio da osservatore' })).toBeFocused()
+})
+
+test('ogni errore aggiunge il nome ai già provati e scopre un indizio, sempre nello stesso ordine', async ({ page }) => {
+  await open(page)
+  await expect(page.getByRole('list', { name: 'Nomi già provati' })).toHaveCount(0)
+  for (const [index, name] of wrong.slice(0, 5).entries()) {
+    await expect(attempt(page, index + 1)).toBeVisible()
+    await guess(page, name)
+    await expect(clueRows(page)).toHaveText(clueTexts(index + 1), { useInnerText: true })
+    await expect(triedNames(page)).toHaveText(wrong.slice(0, index + 1).map(tried => `× ${tried}`))
+    await expect(field(page)).toHaveValue('')
+    await expect(field(page)).toBeFocused()
+  }
+  await expect(playerCard(page)).toHaveAccessibleName(/^Attaccante, /)
+})
+
+test('un nome già provato non si ripropone, lascia il posto a un altro e non si può inviare', async ({ page }) => {
+  await open(page)
+  await guess(page, 'Marcus Thuram')
+  await field(page).fill('ma')
+  await expect(suggested(page)).toHaveText(['Mario Pašalić', 'Marko Arnautović', 'Mateo Retegui', 'Matías Soulé', 'Mattia Zaccagni'])
+  await field(page).fill('marcus thuram')
+  await expect(suggested(page)).toHaveCount(0)
+  await expect(button(page, 'Invia')).toBeDisabled()
+  await field(page).press('Enter')
+  await expect(attempt(page, 2)).toBeVisible()
+})
+
+for (const [errors, title, sentence, sound] of [
+  [0, 'Al primo colpo!', 'Ti sono bastati i numeri.', ['finalWhistle', true]],
+  [1, 'Occhio da osservatore', 'Indovinato al 2° tentativo.', ['cheer']],
+  [2, 'Occhio da osservatore', 'Indovinato al 3° tentativo.', ['cheer']],
+  [3, 'Ci sei arrivato', 'Indovinato al 4° tentativo.', ['cheer']],
+  [4, 'Ci sei arrivato', 'Indovinato al 5° tentativo.', ['cheer']],
+  [5, 'Ci sei arrivato', 'Indovinato al 6° tentativo.', ['cheer']],
+] as const) {
+  test(`indovinato al ${errors + 1}° tentativo: «${title}»`, async ({ page }) => {
+    const sounds = await noteSounds(page)
+    await open(page)
+    await guess(page, ...wrong.slice(0, errors), retegui.name)
+
+    const heading = page.getByRole('heading', { name: title, exact: true })
+    await expect(heading).toBeFocused()
+    await expect(heading).toHaveAccessibleDescription(sentence)
+    await expect(page.getByText(sentence, { exact: true })).toBeVisible()
+    await expect(playerCard(page)).toHaveAccessibleName(/^Mateo Retegui, /)
+    await expect(clueRows(page)).toHaveText(clueTexts(5), { useInnerText: true })
+    await expect(triedNames(page)).toHaveCount(errors)
+    await expect(page.getByRole('main').locator('input, button')).toHaveCount(0)
+    expect(await sounds()).toEqual([...Array<unknown>(errors).fill(['flips', ['absent'], 0]), sound])
+  })
+}
+
+test('al sesto errore la sfida finisce e il nome viene rivelato', async ({ page }) => {
+  const sounds = await noteSounds(page)
+  await open(page)
+  await guess(page, ...wrong)
+  const heading = page.getByRole('heading', { name: 'Ti è sfuggito', exact: true })
+  await expect(heading).toBeFocused()
+  await expect(heading).toHaveAccessibleDescription('Era Mateo Retegui.')
+  await expect(playerCard(page)).toHaveAccessibleName(/^Mateo Retegui, /)
+  await expect(clueRows(page)).toHaveText(clueTexts(5), { useInnerText: true })
+  await expect(triedNames(page)).toHaveText(wrong.map(name => `× ${name}`))
+  expect(await sounds()).toEqual([...Array<unknown>(5).fill(['flips', ['absent'], 0]), ['groan']])
+})
+
+test('Passa scopre gli indizi senza aggiungere nomi, e all’ultimo tentativo Mostra il nome chiude la sfida', async ({ page }) => {
+  const sounds = await noteSounds(page)
+  await open(page)
+  await field(page).fill('ma')
+  for (const number of [1, 2, 3, 4, 5]) {
+    await expect(attempt(page, number)).toBeVisible()
+    await button(page, 'Passa').click()
+    await expect(clueRows(page)).toHaveText(clueTexts(number), { useInnerText: true })
+    await expect(field(page)).toHaveValue('')
+    await expect(suggested(page)).toHaveCount(0)
+  }
+  await expect(attempt(page, 6)).toBeVisible()
+  await expect(button(page, 'Passa')).toHaveCount(0)
+  await button(page, 'Mostra il nome').click()
+  await expect(page.getByRole('heading', { name: 'Ti è sfuggito' })).toBeFocused()
+  await expect(page.getByText('Era Mateo Retegui.', { exact: true })).toBeVisible()
+  await expect(page.getByRole('list', { name: 'Nomi già provati' })).toHaveCount(0)
+  expect(await sounds()).toEqual([...Array<unknown>(5).fill(['flips', ['absent'], 0]), ['groan']])
+})
+
+test('una sfida iniziata riprende da dove era rimasta, in silenzio', async ({ page }) => {
+  const sounds = await noteSounds(page)
+  await open(page)
+  await guess(page, 'Moise Kean')
+  await button(page, 'Passa').click()
+  await expect(attempt(page, 3)).toBeVisible()
+  expect(await page.evaluate(key => localStorage.getItem(key), saveKey)).toBe('{"attempts":["Moise Kean",null],"guessed":false}')
+
+  await page.reload()
+  await expect(attempt(page, 3)).toBeVisible()
+  await expect(clueRows(page)).toHaveText(clueTexts(2), { useInnerText: true })
+  await expect(triedNames(page)).toHaveText(['× Moise Kean'])
+  await expect(field(page)).not.toBeFocused()
+  expect(await turningClues(page)).toEqual([])
+  expect(await sounds()).toEqual([])
+})
+
+test('una sfida conclusa resta conclusa e si riapre in silenzio', async ({ page }) => {
+  const sounds = await noteSounds(page)
+  await open(page)
+  await guess(page, 'Moise Kean', retegui.name)
+  await page.reload()
+
+  const heading = page.getByRole('heading', { name: 'Occhio da osservatore' })
+  await expect(heading).toBeVisible()
+  await expect(heading).not.toBeFocused()
+  await expect(page.getByText('Indovinato al 2° tentativo.', { exact: true })).toBeVisible()
+  await expect(playerCard(page)).toHaveAccessibleName(/^Mateo Retegui, /)
+  await expect(clueRows(page)).toHaveText(clueTexts(5), { useInnerText: true })
+  await expect(triedNames(page)).toHaveText(['× Moise Kean'])
+  await expect(field(page)).toHaveCount(0)
+  expect(await turningClues(page)).toEqual([])
+  expect(await sounds()).toEqual([])
+})
+
+test('due schede aperte sulla stessa sfida non perdono tentativi', async ({ context, page }) => {
+  const other = await context.newPage()
+  await open(page)
+  await open(other)
+  await guess(page, 'Moise Kean')
+  await guess(other, 'Ademola Lookman')
+  await expect(triedNames(other)).toHaveText(['× Moise Kean', '× Ademola Lookman'])
+  await expect(clueRows(other)).toHaveText(clueTexts(2), { useInnerText: true })
+
+  // Already tried in the other tab: it shows up, and costs nothing.
+  await guess(page, 'Ademola Lookman')
+  await expect(triedNames(page)).toHaveText(['× Moise Kean', '× Ademola Lookman'])
+  await expect(attempt(page, 3)).toBeVisible()
+
+  await guess(page, retegui.name)
+  await guess(other, 'Marcus Thuram')
+  await expect(other.getByRole('heading', { name: 'Occhio da osservatore' })).toBeFocused()
+  await expect(other.getByText('Indovinato al 3° tentativo.', { exact: true })).toBeVisible()
+  await expect(triedNames(other)).toHaveCount(2)
+})
+
+test('se dopo una vittoria il nome viene corretto nei dati, la sfida resta vinta', async ({ page }) => {
+  await resume(page, '{"attempts":["Moise Kean","Matteo Reteguì"],"guessed":true}')
+  await expect(page.getByRole('heading', { name: 'Occhio da osservatore' })).toBeVisible()
+  await expect(page.getByText('Indovinato al 2° tentativo.', { exact: true })).toBeVisible()
+  await expect(playerCard(page)).toHaveAccessibleName(/^Mateo Retegui, /)
+  await expect(triedNames(page)).toHaveText(['× Moise Kean'])
+})
+
+test('un nome provato che non è più nell’elenco si legge ancora e la sfida riprende', async ({ page }) => {
+  await resume(page, '{"attempts":["Paulo Dybala"],"guessed":false}')
+  await expect(triedNames(page)).toHaveText(['× Paulo Dybala'])
+  await expect(clueRows(page)).toHaveText(clueTexts(1), { useInnerText: true })
+  await guess(page, 'Moise Kean')
+  await expect(triedNames(page)).toHaveText(['× Paulo Dybala', '× Moise Kean'])
+  await expect(attempt(page, 3)).toBeVisible()
+})
+
+test('un salvataggio rotto si ignora e la sfida comincia da capo', async ({ page }) => {
+  for (const saved of [
+    'Moise Kean',
+    'null',
+    '[]',
+    '{"attempts":["Moise Kean"]}',
+    '{"attempts":"Moise Kean","guessed":false}',
+    '{"attempts":["Moise Kean",7],"guessed":false}',
+    '{"attempts":["Moise Kean"],"guessed":"no"}',
+    '{"attempts":[],"guessed":true}',
+    '{"attempts":[null,null,null,null,null,null,null],"guessed":false}',
+  ]) {
+    await resume(page, saved)
+    await expect(attempt(page, 1), saved).toBeVisible()
+    await expect(clueRows(page)).toHaveText(clueTexts(0), { useInnerText: true })
+  }
+  await guess(page, 'Moise Kean')
+  await expect(attempt(page, 2)).toBeVisible()
+  await page.reload()
+  await expect(attempt(page, 2)).toBeVisible()
+})
+
+test('un browser che non permette di salvare non ferma il gioco', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'localStorage', {
+    get() { throw new DOMException('Denied', 'SecurityError') },
+  }))
+  await open(page)
+  await guess(page, 'Moise Kean', retegui.name)
+  await expect(page.getByText('Indovinato al 2° tentativo.', { exact: true })).toBeVisible()
+})
+
+test('se lo spazio per salvare finisce a metà sfida, i tentativi non tornano indietro', async ({ page }) => {
+  await open(page)
+  await guess(page, 'Moise Kean')
+  await expect(attempt(page, 2)).toBeVisible()
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => { throw new DOMException('Full', 'QuotaExceededError') }
+  })
+  await guess(page, 'Ademola Lookman', 'Marcus Thuram')
+  await expect(triedNames(page)).toHaveText(['× Moise Kean', '× Ademola Lookman', '× Marcus Thuram'])
+  await expect(attempt(page, 4)).toBeVisible()
+})
+
+test('a mezzanotte il testo che si sta scrivendo non finisce nella sfida nuova', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-11-21T22:59:50Z') })
+  await page.clock.pauseAt(new Date('2026-11-21T22:59:59Z'))
+  await page.goto('/identikit/')
+  await guess(page, 'Moise Kean')
+  await field(page).fill('ma')
+  await expect(suggested(page)).toHaveCount(5)
+
+  await page.clock.runFor(1000)
+  await expect(playerCard(page)).toHaveAccessibleName(/^Attaccante, /)
+  await expect(field(page)).toHaveValue('')
+  await expect(suggested(page)).toHaveCount(0)
+  await expect(attempt(page, 1)).toBeVisible()
+  await expect(clueRows(page)).toHaveText(clueTexts(0), { useInnerText: true })
+})
+
+test('un lettore di schermo sente l’esito di ogni tentativo e rilegge indizi e nomi già provati', async ({ page }) => {
+  await open(page)
+  const outcome = page.locator('[aria-live="polite"]')
+  await expect(outcome).toHaveText('')
+  await guess(page, 'Moise Kean')
+  await expect(outcome).toHaveText('Non è Moise Kean. Indizio: piede destro.')
+  await button(page, 'Passa').click()
+  await expect(outcome).toHaveText('Indizio: età 25 anni.')
+  await button(page, 'Passa').click()
+  await expect(outcome).toHaveText('Indizio: nazionalità Italia.')
+  await guess(page, 'Rafael Leão')
+  await expect(outcome).toHaveText('Non è Rafael Leão. Indizio: maglia numero 32.')
+
+  await expect(page.getByRole('main')).toMatchAriaSnapshot(`
+    - list "Indizi":
+      - listitem: Piede destro
+      - listitem: Età 25 anni
+      - listitem: Nazionalità Italia
+      - listitem: Maglia 32
+      - listitem:
+        - 'img "Squadra: da scoprire"'
+    - list "Nomi già provati":
+      - listitem: Moise Kean
+      - listitem: Rafael Leão
+  `)
+  await button(page, 'Passa').click()
+  await expect(outcome).toHaveText('Indizio: squadra Atalanta.')
+})
+
+test('un indizio appena scoperto gira, ma non con il movimento ridotto', async ({ page }) => {
+  await open(page)
+  await button(page, 'Passa').click()
+  await button(page, 'Passa').click()
+  await page.reload()
+  await button(page, 'Passa').click()
+  await expect(attempt(page, 4)).toBeVisible()
+  const [turning, ...others] = await turningClues(page)
+  expect(others).toEqual([])
+  expect(turning).toMatchObject({ clue: 'Nazionalità' })
+  expect(turning!.seconds).toBeGreaterThanOrEqual(.2)
+  expect(turning!.seconds).toBeLessThanOrEqual(.3)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await button(page, 'Passa').click()
+  await expect(clueRows(page)).toHaveText(clueTexts(4), { useInnerText: true })
+  expect(await turningClues(page)).toEqual([])
+})
+
+test('scegliere un nome, Invia e Passa non chiudono la tastiera del telefono', async ({ page, isMobile }) => {
+  await open(page)
+  // The keyboard closes as soon as the field loses the focus, even for a moment.
+  await field(page).evaluate(input => input.addEventListener('blur', () => { input.dataset.left = 'yes' }))
+  const press = (target: Locator) => isMobile ? target.tap() : target.click()
+  await field(page).pressSequentially('kea')
+  await press(suggested(page).first())
+  await press(button(page, 'Invia'))
+  await expect(attempt(page, 2)).toBeVisible()
+  await press(button(page, 'Passa'))
+  await expect(attempt(page, 3)).toBeVisible()
+  await expect(field(page)).toBeFocused()
+  await expect(field(page)).not.toHaveAttribute('data-left')
+})
+
+for (const [width, height] of [[375, 812], [320, 640]] as const) {
+  test(`a ${width}×${height} il campo si vede senza scorrere e l’elenco si apre sopra, dentro lo schermo`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await open(page)
+    const position = await field(page).boundingBox()
+    for (const control of [field(page), button(page, 'Invia'), button(page, 'Passa'), attempt(page, 1)]) {
+      await expect(control).toBeInViewport({ ratio: 1 })
+    }
+    expect(parseFloat(await field(page).evaluate(input => getComputedStyle(input).fontSize))).toBeGreaterThanOrEqual(16)
+
+    await field(page).pressSequentially('ma')
+    await expect(suggested(page)).toHaveCount(5)
+    for (const option of await suggested(page).all()) {
+      await expect(option).toBeInViewport({ ratio: 1 })
+      expect((await option.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    }
+    const last = (await suggested(page).last().boundingBox())!
+    expect(last.y + last.height).toBeLessThanOrEqual(position!.y)
+    expect(await field(page).boundingBox()).toEqual(position)
+    expect(await fitsTheScreen(page)).toBe(true)
+  })
+
+  test(`a ${width}×${height} si legge ogni indizio appena scoperto, e scorrendo anche i nomi già provati`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await open(page)
+    const playArea = page.locator('form')
+    const position = await playArea.boundingBox()
+    const { height: cluesHeight } = (await page.getByRole('list', { name: 'Indizi' }).boundingBox())!
+    for (const [index, name] of wrong.slice(0, 5).entries()) {
+      await guess(page, name)
+      await expect(attempt(page, index + 2)).toBeVisible()
+      const clue = (await clueRows(page).nth(index).boundingBox())!
+      expect(clue.y).toBeGreaterThanOrEqual(0)
+      expect(clue.y + clue.height).toBeLessThan(position!.y + 1)
+    }
+    expect((await page.getByRole('list', { name: 'Indizi' }).boundingBox())!.height).toBe(cluesHeight)
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    const lastName = (await triedNames(page).last().boundingBox())!
+    expect(lastName.y + lastName.height).toBeLessThanOrEqual(position!.y)
+    expect((await playArea.boundingBox())!.y).toBeCloseTo(position!.y, 0)
+    expect(await fitsTheScreen(page)).toBe(true)
+  })
+}
+
+test('con la tastiera dell’iPhone aperta ogni indizio appena scoperto resta sopra la zona per giocare', async ({ page }) => {
+  await page.setViewportSize({ width: 402, height: 874 })
+  await open(page)
+  // Safari lifts the play area above the keyboard, but still scrolls as if the keyboard were not there.
+  await page.addStyleTag({ content: 'body { padding-bottom: 401px } .player-play { bottom: 401px }' })
+  for (const [index, name] of wrong.slice(0, 5).entries()) {
+    await guess(page, name)
+    await expect(attempt(page, index + 2)).toBeVisible()
+    const clue = (await clueRows(page).nth(index).boundingBox())!
+    expect(clue.y).toBeGreaterThanOrEqual(0)
+    expect(clue.y + clue.height).toBeLessThan((await page.locator('form').boundingBox())!.y + 1)
+  }
+})
+
+for (const [width, height] of [[375, 812], [320, 640]] as const) {
+  test(`a ${width}×${height} la fine si legge dal titolo in giù, anche partendo dal fondo della pagina`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await open(page)
+    await guess(page, ...wrong.slice(0, 5))
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await button(page, 'Mostra il nome').click()
+    const heading = page.getByRole('heading', { name: 'Ti è sfuggito' })
+    await expect(heading).toBeFocused()
+    const title = (await heading.boundingBox())!
+    const sentence = (await page.getByText('Era Mateo Retegui.', { exact: true }).boundingBox())!
+    // Room for the focus ring, which is 7px wide with its gap.
+    expect(title.y).toBeGreaterThanOrEqual(7)
+    expect(title.y).toBeLessThan(40)
+    expect(sentence.y - title.y - title.height).toBeGreaterThanOrEqual(7)
+  })
+}
+
+test('titolo e frase stanno in cima sul telefono, e al posto della zona per giocare sul computer', async ({ page }) => {
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 800 })
+    await open(page)
+    await page.evaluate(() => localStorage.clear())
+    await page.reload()
+    const playArea = (await page.locator('form').boundingBox())!
+    await guess(page, retegui.name)
+    const heading = page.getByRole('heading', { name: 'Al primo colpo!' })
+    await expect(heading).toBeInViewport({ ratio: 1 })
+    const title = (await heading.boundingBox())!
+    const card = (await playerCard(page).boundingBox())!
+    if (width === 375) expect(title.y + title.height).toBeLessThan(card.y)
+    else {
+      expect(playArea.x).toBeGreaterThan(card.x + card.width)
+      expect(playArea.y).toBeCloseTo(card.y, 0)
+      expect(title.x).toBeGreaterThan(card.x + card.width)
+      expect(title.y).toBeLessThan((await page.getByRole('list', { name: 'Indizi' }).boundingBox())!.y)
+    }
+  }
+})
+
+test('sul computer l’elenco si apre sotto il campo e copre gli indizi senza spostarli', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await open(page)
+  const list = page.getByRole('list', { name: 'Indizi' })
+  const position = (await list.boundingBox())!
+  await field(page).pressSequentially('ma')
+  const input = (await field(page).boundingBox())!
+  const first = (await suggested(page).first().boundingBox())!
+  const last = (await suggested(page).last().boundingBox())!
+  expect(first.y).toBeGreaterThanOrEqual(input.y + input.height)
+  expect(last.y + last.height).toBeGreaterThan(position.y)
+  expect(await list.boundingBox()).toEqual(position)
+  await suggested(page).last().click()
+  await expect(field(page)).toHaveValue('Matías Soulé')
 })
 
 // Vercel also serves the page without the final slash.
@@ -215,9 +749,18 @@ test('con il testo molto grande i numeri della figurina vanno in colonna e nient
   await page.addStyleTag({ content: ':root { font-size: 200% }' })
   expect(await columns()).toBe(1)
   expect(await fitsTheScreen(page)).toBe(true)
-  const cut = await page.locator('.player-card, .clues .letter').evaluateAll(boxes =>
-    boxes.filter(box => box.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight).length)
-  expect(cut).toBe(0)
+  const cut = () => page.locator('.player-card, .clues, .clues *, form, form *:not(.visually-hidden)').evaluateAll(boxes =>
+    boxes.filter(box => box.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight).map(box => box.outerHTML))
+  expect(await cut()).toEqual([])
+  await field(page).fill('ma')
+  await expect(suggested(page)).toHaveCount(5)
+  await expect(suggested(page).first()).toBeInViewport({ ratio: 1 })
+  expect(await cut()).toEqual([])
+
+  await guess(page, oneOfEach.name)
+  await expect(clueRows(page)).toHaveText(['Piede destro', 'Età 25 anni', "Nazionalità Stati Uniti d'America", 'Maglia 33', 'Squadra Venezia'], { useInnerText: true })
+  expect(await cut()).toEqual([])
+  expect(await fitsTheScreen(page)).toBe(true)
 })
 
 test('non scarica le partite di Missing XI', async ({ page }) => {

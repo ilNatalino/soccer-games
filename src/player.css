@@ -1,8 +1,10 @@
 .player-rule { text-align: center; text-wrap: balance; }
 .player-rule + .challenge-unavailable { margin-top: 32px; text-align: center; }
 .player-layout { row-gap: 24px; align-items: stretch; }
+.player-layout > * { grid-column: 2; }
 .player-card, .clues { background: white; border: 1px solid #dce2e9; border-radius: 8px; }
-.player-card { overflow: hidden; text-wrap: balance; }
+/* As tall as the play area and the clues beside it. */
+.player-card { display: flex; flex-direction: column; grid-area: 1 / 1 / 3; overflow: hidden; text-wrap: balance; }
 .player-identity { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 20px 20px 0; color: #53647a; }
 /* An outline for the white shirts, which would vanish on the white card. */
 .player-identity .shirt-icon { filter: drop-shadow(0 0 1px #53647a); }
@@ -11,6 +13,8 @@
 .player-identity strong { display: block; color: #172333; font-size: 1.25rem; line-height: 1.2; }
 .player-stats {
   display: grid;
+  flex: 1;
+  align-content: space-evenly;
   /* Three columns, or fewer when a very large text would not fit. */
   grid-template-columns: repeat(auto-fit, minmax(max(4.5rem, 30%), 1fr));
   gap: 20px 8px;
@@ -26,6 +30,42 @@
 .player-bonus span { margin-left: auto; }
 .player-bonus b { color: #8fb7ff; }
 .clues { display: grid; margin: 0; padding: 4px 20px; list-style: none; }
-.clues li { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; }
+.clues li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; padding: 8px 0; }
 .clues li + li { border-top: 1px solid #dce2e9; }
+.clues li > :last-child { margin-left: auto; }
 .clues .letter { flex: none; width: 2.75rem; height: 2.25rem; }
+/* As tall as the tile it replaces. */
+.clue-value { padding: .375rem 0; font-weight: 700; text-align: right; }
+.clue-value.turning { animation: turn-clue 250ms ease-out; }
+@keyframes turn-clue {
+  from { transform: rotateX(90deg); border-radius: 4px; color: white; background: #536176; }
+}
+.tried-names { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; list-style: none; }
+.tried-names span { color: #a32d2d; font-weight: 700; }
+/* Above the clues, which the list of suggestions covers. */
+.player-play { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.player-play label { font-weight: 700; }
+.player-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.player-row button { width: auto; min-width: 80px; margin: 0; }
+.player-field { position: relative; flex: 1; min-width: 0; }
+.player-field input { font-size: 1rem; letter-spacing: normal; text-transform: none; }
+.player-field ul { position: absolute; top: calc(100% + 8px); left: 0; right: 0; margin: 0; padding: 0; overflow: hidden; border: 1px solid #8898ac; border-radius: 4px; background: white; box-shadow: 0 8px 24px #11223833; list-style: none; }
+.player-field li { min-height: 44px; padding: 10px 12px; cursor: pointer; }
+.player-field li:hover { background: #edf3fb; }
+.player-field li[aria-selected="true"] { color: white; background: #234e9d; }
+.player-ending h2 { width: fit-content; margin-bottom: 8px; scroll-margin-top: 24px; font-size: 1.75rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.2; }
+@media (prefers-reduced-motion: reduce) {
+  .clue-value.turning { animation: none; }
+}
+@media (max-width: 760px) {
+  /* A sticky grid item would never leave its own row. */
+  .player-layout { display: flex; flex-direction: column; }
+  .player-ending { order: -1; text-align: center; }
+  .player-ending h2 { margin-inline: auto; }
+  /* The margins undo the padding of the page. */
+  .player-play { position: sticky; bottom: 0; order: 1; margin: 0 -16px -20px; padding: 12px 16px; border-top: 1px solid #dce2e9; background: #f4f6f8; }
+  /* The names get the whole width, the one of «Invia» included. */
+  .player-row { position: relative; }
+  .player-field { position: static; }
+  .player-field ul { top: auto; bottom: calc(100% + 8px); }
+}
