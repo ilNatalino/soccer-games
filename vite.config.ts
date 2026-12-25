@@ -12,8 +12,10 @@ export default defineConfig({
         root: this.environment.config.root,
         logLevel: 'silent',
       })
-      for (const [name, file] of Object.entries(module.challengeFiles())) {
-        this.emitFile({ type: 'asset', fileName: `sfide/${name}`, source: JSON.stringify(file) })
+      for (const [folder, files] of Object.entries({ sfide: module.challengeFiles(), giocatore: module.playerFiles() })) {
+        for (const [name, file] of Object.entries(files)) {
+          this.emitFile({ type: 'asset', fileName: `${folder}/${name}`, source: JSON.stringify(file) })
+        }
       }
     },
   }],
