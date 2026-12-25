@@ -195,9 +195,11 @@ def import_season(key, season):
             record['profiles'][player_id] = [row for row in rows if row['season'] == season]
             save_json(path, record)
         if player_id not in record['shots']:
-            shots = fetch('get_shot_map', player=player_id, season=season)['shots']
+            shot_map = fetch('get_shot_map', player=player_id, season=season)
             fields = ('game_id', 'team_id', 'outcome', 'body_part', 'penalty')
-            record['shots'][player_id] = [{field: shot[field] for field in fields} for shot in shots]
+            record['shots'][player_id] = [{field: shot[field] for field in fields} for shot in shot_map['shots']]
+            # Shots the map cannot list: kept because asking again is paid.
+            record.setdefault('unlocated', {})[player_id] = shot_map.get('unlocated_shots') or 0
             save_json(path, record)
     while True:
         game_id = next_lineup(record, players)

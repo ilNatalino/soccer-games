@@ -230,7 +230,8 @@ class CommandTests(unittest.TestCase):
         elif tool == 'get_shot_map':
             self.assertEqual(params['season'], 2024)
             game_id = 'missing' if params['player'] == '2' else '712483'
-            data = {'shots': [{**one, 'game_id': game_id} for one in retegui_shots()]}
+            data = {'shots': [{**one, 'game_id': game_id} for one in retegui_shots()],
+                    'unlocated_shots': None if params['player'] == '2' else 4}
         elif params['game_id'] == 'missing':
             raise ValueError('formazione non disponibile')
         else:
@@ -262,6 +263,8 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(sorted(self.calls), sorted([
             *['get_leaders'] * 2, *['get_player'] * 2, *['get_shot_map'] * 2, *['get_lineups'] * 2,
         ]))
+        record = json.loads((self.data / '2024.json').read_bytes())
+        self.assertEqual(record['unlocated'], {RETEGUI: 4, '2': 0})
         self.assertEqual(self.read('challenges.json'), {})
         self.assertIn('jersey', self.read('review.json')['2:2024-25'])
         self.assertEqual(self.read('names.json'), ['Due', 'Mateo Retegui'])
