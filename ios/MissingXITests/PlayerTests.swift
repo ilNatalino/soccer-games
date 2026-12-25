@@ -1,0 +1,99 @@
+import Foundation
+import Testing
+@testable import MissingXI
+
+private final class Fixtures {}
+
+struct PlayerTests {
+    /// The published file of 31 December 2026: Mateo Retegui, the example of the spec.
+    private func published(_ name: String = "giocatore") throws -> Data {
+        try Data(contentsOf: #require(Bundle(for: Fixtures.self).url(forResource: name, withExtension: "json")))
+    }
+
+    /// The same footballer with some facts changed.
+    private func challenge(_ changes: [String: Any] = [:]) throws -> PlayerChallenge {
+        let facts = try #require(JSONSerialization.jsonObject(with: published()) as? [String: Any])
+        return try ChallengeFiles.decode(JSONSerialization.data(withJSONObject: facts.merging(changes) { $1 }))
+    }
+
+    @Test func decodesAPublishedPlayerFile() throws {
+        let challenge: PlayerChallenge = try ChallengeFiles.decode(published())
+        #expect(challenge.date == "2026-12-31" && challenge.playerId == "268703" && challenge.name == "Mateo Retegui")
+        #expect(challenge.season == "2024-25" && challenge.role == "attaccante")
+        #expect(challenge.appearances == 36 && challenge.goals == 25 && challenge.assists == 8)
+        #expect(challenge.penaltiesScored == 4 && challenge.penaltiesMissed == 1)
+        #expect(challenge.yellowCards == 2 && challenge.redCards == 0)
+        #expect(challenge.bonus == 79 && challenge.bonusPerGame == 2.19)
+        #expect(challenge.team.name == "Atalanta" && challenge.shirt?.pattern == "stripes")
+        #expect(challenge.names.count == 151 && challenge.names.contains(challenge.name))
+    }
+
+    @Test func ignoresExtraFieldsAndMissingPalette() throws {
+        let challenge = try challenge(["height": 187, "shirt": NSNull()])
+        #expect(challenge.name == "Mateo Retegui" && challenge.shirt == nil)
+    }
+
+    // What is read and heard
+
+    @Test func theCardIsHeardInOneSentence() throws {
+        #expect(try challenge().spokenCard == "Attaccante, stagione 2024-25. 36 presenze, 25 gol di cui 4 su rigore, 8 assist, 2 gialli, 0 rossi, 1 rigore sbagliato. Bonus e malus: più 79, 2,19 a partita.")
+    }
+
+    @Test func oneCardOfAKindIsSingular() throws {
+        let challenge = try challenge(["yellow_cards": 1, "red_cards": 1, "penalties_scored": 0, "penalties_missed": 0, "bonus": 81.5, "bonus_per_game": 2.26])
+        #expect(challenge.spokenCard == "Attaccante, stagione 2024-25. 36 presenze, 25 gol, 8 assist, 1 giallo, 1 rosso, 0 rigori sbagliati. Bonus e malus: più 81,5, 2,26 a partita.")
+    }
+
+    @Test func theCluesGoFromTheVaguestToTheMostPrecise() throws {
+        let clues = try challenge().clues
+        #expect(clues.map(\.label) == ["Piede", "Età", "Nazionalità", "Maglia", "Squadra"])
+        #expect(clues.map(\.value) == ["destro", "25 anni", "Italia", "32", "Atalanta"])
+        #expect(clues.map(\.spoken) == ["piede destro", "età 25 anni", "nazionalità Italia", "maglia numero 32", "squadra Atalanta"])
+    }
+
+    /// Like the site's, whatever the language of the phone.
+    @Test(arguments: [(79, 2.19, "+79", "2,19 a partita"), (32.5, 1.6, "+32,5", "1,6 a partita"), (-1.5, 0, "-1,5", "0 a partita")])
+    func theTotalHasItsSignAndAComma(bonus: Double, perGame: Double, total: String, average: String) throws {
+        let challenge = try challenge(["bonus": bonus, "bonus_per_game": perGame])
+        #expect(challenge.bonusLabel == total && challenge.bonusPerGameLabel == average)
+    }
+
+    // The files of the two games
+
+    private struct Offline: Error {}
+    private func tempFolder() -> URL { URL.temporaryDirectory.appending(path: UUID().uuidString) }
+    private func index(_ dates: String...) throws -> Data { try JSONSerialization.data(withJSONObject: ["schema_version": 1, "dates": dates]) }
+    private let now = try! Date("2026-12-31T10:00:00Z", strategy: .iso8601)
+
+    /// The names are those of the site's folders too, where the files are downloaded from.
+    @Test func eachGameHasItsOwnFolder() {
+        #expect(ChallengeFiles.folder.lastPathComponent == "sfide" && ChallengeFiles.playerFolder.lastPathComponent == "giocatore")
+    }
+
+    @Test func aGameThatFailsToDownloadLeavesTheOtherAlone() async throws {
+        let folder = tempFolder(), playerFolder = tempFolder()
+        defer { for folder in [folder, playerFolder] { try? FileManager.default.removeItem(at: folder) } }
+        let index = try index("2026-12-31"), lineup = try published("2026-11-22"), player = try published()
+
+        async let failed = ChallengeFiles.sync(now: now, in: folder) { _ in throw Offline() }
+        async let players = ChallengeFiles.sync(PlayerChallenge.self, now: now, in: playerFolder) { $0 == "index.json" ? index : player }
+        #expect(await failed == nil && ChallengeFiles.saved("2026-12-31", in: folder) == nil)
+        #expect(await players?.dates == ["2026-12-31"] && ChallengeFiles.savedPlayer("2026-12-31", in: playerFolder)?.name == "Mateo Retegui")
+
+        // The other way round, and the footballer already saved is still there with no network.
+        async let lineups = ChallengeFiles.sync(now: now, in: folder) { $0 == "index.json" ? index : lineup }
+        async let offline = ChallengeFiles.sync(PlayerChallenge.self, now: now, in: playerFolder) { _ in throw Offline() }
+        #expect(await lineups?.dates == ["2026-12-31"] && ChallengeFiles.saved("2026-12-31", in: folder)?.quizTeam.name == "Inter")
+        #expect(await offline == nil && ChallengeFiles.savedPlayer("2026-12-31", in: playerFolder)?.name == "Mateo Retegui")
+    }
+
+    @Test func aFileOfTheOtherGameKeepsTheSavedCopy() async throws {
+        let folder = tempFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let index = try index("2026-12-31"), lineup = try published("2026-11-22"), player = try published()
+        for file in [player, lineup] {
+            _ = await ChallengeFiles.sync(PlayerChallenge.self, now: now, in: folder) { $0 == "index.json" ? index : file }
+        }
+        #expect(ChallengeFiles.savedPlayer("2026-12-31", in: folder)?.name == "Mateo Retegui")
+    }
+}
