@@ -3,6 +3,7 @@ import SwiftUI
 /// A footballer's season in numbers, drawn like the site's `.player-card`.
 struct PlayerCard: View {
     let challenge: PlayerChallenge
+    let revealed: Bool
     @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
@@ -46,15 +47,15 @@ struct PlayerCard: View {
         .clipShape(.rect(cornerRadius: 8))
         .overlay { RoundedRectangle(cornerRadius: 8).stroke(Color(hex: "#dce2e9")) }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(challenge.spokenCard)
+        .accessibilityLabel(challenge.spokenCard(revealed: revealed))
     }
 
     @ViewBuilder private var identity: some View {
-        ShirtView(jersey: "?", shirt: nil, goalkeeper: false)
+        ShirtView(jersey: revealed ? challenge.jersey : "?", shirt: revealed ? challenge.shirt : nil, goalkeeper: false)
             // The site's outline, for a white shirt on the white card.
             .shadow(color: .muted, radius: 1)
         VStack(alignment: .leading, spacing: 0) {
-            Text(challenge.role.capitalized).font(.title3.bold()).foregroundStyle(Color.ink)
+            Text(challenge.title(revealed: revealed)).font(.title3.bold()).foregroundStyle(Color.ink)
             Text("Stagione \(challenge.season)")
         }
     }

@@ -36,13 +36,13 @@ struct PlayerTests {
 
     // What is read and heard
 
-    @Test func theCardIsHeardInOneSentence() throws {
-        #expect(try challenge().spokenCard == "Attaccante, stagione 2024-25. 36 presenze, 25 gol di cui 4 su rigore, 8 assist, 2 gialli, 0 rossi, 1 rigore sbagliato. Bonus e malus: più 79, 2,19 a partita.")
+    @Test(arguments: [(false, "Attaccante"), (true, "Mateo Retegui")]) func theCardIsHeardInOneSentence(revealed: Bool, title: String) throws {
+        #expect(try challenge().spokenCard(revealed: revealed) == "\(title), stagione 2024-25. 36 presenze, 25 gol di cui 4 su rigore, 8 assist, 2 gialli, 0 rossi, 1 rigore sbagliato. Bonus e malus: più 79, 2,19 a partita.")
     }
 
     @Test func oneCardOfAKindIsSingular() throws {
         let challenge = try challenge(["yellow_cards": 1, "red_cards": 1, "penalties_scored": 0, "penalties_missed": 0, "bonus": 81.5, "bonus_per_game": 2.26])
-        #expect(challenge.spokenCard == "Attaccante, stagione 2024-25. 36 presenze, 25 gol, 8 assist, 1 giallo, 1 rosso, 0 rigori sbagliati. Bonus e malus: più 81,5, 2,26 a partita.")
+        #expect(challenge.spokenCard(revealed: false) == "Attaccante, stagione 2024-25. 36 presenze, 25 gol, 8 assist, 1 giallo, 1 rosso, 0 rigori sbagliati. Bonus e malus: più 81,5, 2,26 a partita.")
     }
 
     @Test func theCluesGoFromTheVaguestToTheMostPrecise() throws {

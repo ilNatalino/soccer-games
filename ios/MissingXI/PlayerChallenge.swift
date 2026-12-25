@@ -55,8 +55,11 @@ struct PlayerChallenge: Codable {
     var bonusLabel: String { bonus.formatted(.number.sign(strategy: .always()).locale(Self.italian)) }
     var bonusPerGameLabel: String { "\(bonusPerGame.formatted(.number.locale(Self.italian))) a partita" }
 
+    /// The card's title: the role, then the name.
+    func title(revealed: Bool) -> String { revealed ? name : role.capitalized }
+
     /// The whole card for VoiceOver.
-    var spokenCard: String {
+    func spokenCard(revealed: Bool) -> String {
         func count(_ number: Int, _ one: String, _ many: String) -> String { "\(number) \(number == 1 ? one : many)" }
         let numbers = [
             "\(appearances) presenze",
@@ -66,6 +69,6 @@ struct PlayerChallenge: Codable {
             count(redCards, "rosso", "rossi"),
             count(penaltiesMissed, "rigore sbagliato", "rigori sbagliati"),
         ].joined(separator: ", ")
-        return "\(role.capitalized), stagione \(season). \(numbers). Bonus e malus: \(bonusLabel.replacing("+", with: "più ")), \(bonusPerGameLabel)."
+        return "\(title(revealed: revealed)), stagione \(season). \(numbers). Bonus e malus: \(bonusLabel.replacing("+", with: "più ")), \(bonusPerGameLabel)."
     }
 }
