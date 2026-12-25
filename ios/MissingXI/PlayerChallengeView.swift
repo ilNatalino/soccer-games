@@ -1,12 +1,14 @@
 import SwiftUI
 
-/// The footballer of the day: the card, the clues and, while there are attempts left, the bar to write a name.
+/// The footballer of the day: the ball with the clues, the card and, while there are attempts left, the bar to write a name.
 struct PlayerChallengeView: View {
     @State private var game: PlayerGame
     @State private var text = ""
     @State private var editing = false
     /// The text as a name just chosen left it: the suggestions stay away until it changes.
     @State private var chosen = ""
+    /// What card and bar leave to the ball, the same for the whole challenge.
+    @State private var room = CGSize.zero
     /// The room a tried name needs, growing with the text.
     @ScaledMetric private var nameWidth = 150.0
     @AccessibilityFocusState private var fieldFocused: Bool
@@ -23,19 +25,25 @@ struct PlayerChallengeView: View {
 
     private var options: [String] { editing && text != chosen ? suggestions(text, in: game.names) : [] }
     private var validName: String? { matchingName(text, in: game.names) }
+    /// Where the smallest ball would push the numbers out of view.
+    private var cardFirst: Bool { textSize.isAccessibilitySize || room.height < 293 }
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(spacing: 24) {
-                    if game.finished { ending }
-                    PlayerCard(challenge: game.challenge, revealed: game.finished)
-                    clues
-                    if !game.wrongNames.isEmpty { triedNames }
-                    GameLinks(howToPlay: howToPlay).foregroundStyle(Color.mist)
+                VStack(spacing: 0) {
+                    if game.finished { ending.padding([.horizontal, .bottom], 20) }
+                    if cardFirst { card.padding(.top, 4).padding(.bottom, 14) }
+                    if textSize.isAccessibilitySize {
+                        clues
+                    } else {
+                        PlayerBall(clues: game.challenge.clues, discovered: game.discovered, radius: PlayerBall.radius(in: room))
+                    }
+                    if !cardFirst { card.padding(.top, 2) }
+                    if !game.wrongNames.isEmpty { triedNames.padding(.top, 8) }
+                    GameLinks(howToPlay: howToPlay).foregroundStyle(Color.mist).padding(.top, 12)
                 }
-                .padding(.vertical)
-                .padding(.horizontal, 20)
+                .padding(.bottom)
                 .id("top")
                 // Or VoiceOver, touching a suggestion, would find what the list covers.
                 .accessibilityHidden(!options.isEmpty)
@@ -47,6 +55,16 @@ struct PlayerChallengeView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 // Capped, or the largest texts would leave no room for the suggestions above the keyboard.
                 if !game.finished { playBar.dynamicTypeSize(...DynamicTypeSize.accessibility2) }
+            }
+            .background {
+                // Card and bar as they are while playing, with the keyboard closed: the rest is for the ball.
+                VStack(spacing: 0) {
+                    Color.clear.onGeometryChange(for: CGSize.self) { $0.size } action: { room = $0 }
+                    PlayerCard(challenge: game.challenge, revealed: false).padding(.horizontal, 20)
+                    Text("Tentativo").font(.callout).padding(.top, 64).padding(.bottom, 6)
+                }
+                .hidden()
+                .ignoresSafeArea(.keyboard)
             }
             .onChange(of: game.attempts.count) {
                 if game.finished {
@@ -74,32 +92,41 @@ struct PlayerChallengeView: View {
         .accessibilityFocused($endingFocused)
     }
 
+    /// Its place is before the clues, also when it is under the ball.
+    private var card: some View {
+        PlayerCard(challenge: game.challenge, revealed: game.finished).padding(.horizontal, 20).accessibilitySortPriority(1)
+    }
+
+    /// Instead of the ball, when the texts are too large for its panels.
     private var clues: some View {
-        // The value under its name when a very large text would break the words.
-        let row = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout())
-        return VStack(spacing: 0) {
+        VStack(spacing: 0) {
             ForEach(Array(game.challenge.clues.enumerated()), id: \.offset) { index, clue in
                 if index > 0 { Color(hex: "#5b7296").frame(height: 1) }
-                row {
+                VStack(alignment: .leading, spacing: 0) {
                     Text(clue.label)
-                    Spacer()
                     if index < game.discovered {
-                        Text(clue.value)
+                        Text(clue.text)
                             .fontWeight(.bold)
-                            .multilineTextAlignment(textSize.isAccessibilitySize ? .leading : .trailing)
+                            .foregroundStyle(Color.sky)
                             .frame(minHeight: 36)
-                            .transition(TurningTile().animation(reduceMotion ? nil : .easeOut(duration: 0.25)))
+                            .transition(TurningClue(tile: .rect(cornerRadius: 4)).animation(reduceMotion ? nil : .easeOut(duration: 0.25)))
                     } else {
-                        CoveredClue(mark: .navy, tile: .white).transition(.identity)
+                        Text("?")
+                            .fontWeight(.bold)
+                            .foregroundStyle(Color.navy)
+                            .frame(minWidth: 44, minHeight: 36)
+                            .background(.white, in: .rect(cornerRadius: 4))
+                            .transition(.identity)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 8)
                 .id(clue.label)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(index < game.discovered ? "\(clue.label): \(clue.value)" : "\(clue.label): da scoprire")
+                .accessibilityLabel(clue.heard(discovered: index < game.discovered))
             }
         }
+        .padding(.horizontal, 20)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Indizi")
     }
@@ -112,6 +139,7 @@ struct PlayerChallengeView: View {
         }
         .font(.callout)
         .foregroundStyle(Color.mist)
+        .padding(.horizontal, 20)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Nomi già provati")
     }
@@ -208,29 +236,5 @@ struct PlayerChallengeView: View {
         }
         game.submit(name, animated: !reduceMotion)
         text = ""
-    }
-}
-
-/// The tile of a clue still to find.
-struct CoveredClue: View {
-    var mark = Color.white, tile = Feedback.absent.color
-
-    var body: some View {
-        Text("?")
-            .fontWeight(.bold)
-            .foregroundStyle(mark)
-            .frame(minWidth: 44, minHeight: 36)
-            .background(tile, in: .rect(cornerRadius: 4))
-    }
-}
-
-/// The site's `turn-clue`: the tile, seen edge on, turns into the value.
-private struct TurningTile: Transition {
-    func body(content: Content, phase: TransitionPhase) -> some View {
-        content
-            .foregroundStyle(phase.isIdentity ? Color.sky : .navy)
-            .background(.white.opacity(phase.isIdentity ? 0 : 1), in: .rect(cornerRadius: 4))
-            // Not 90: SwiftUI ignores a rotation that leaves nothing to see.
-            .rotation3DEffect(.degrees(phase.isIdentity ? 0 : 89), axis: (x: 1, y: 0, z: 0), perspective: 0)
     }
 }

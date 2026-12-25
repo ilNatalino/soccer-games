@@ -48,7 +48,7 @@ struct PlayerTests {
     @Test func theCluesGoFromTheVaguestToTheMostPrecise() throws {
         let clues = try challenge().clues
         #expect(clues.map(\.label) == ["Piede", "Età", "Nazionalità", "Numero di maglia", "Squadra"])
-        #expect(clues.map(\.value) == ["destro", "25 anni (1999)", "Italia", "32", "Atalanta"])
+        #expect(clues.map(\.text) == ["destro", "25\u{a0}anni (1999)", "Italia", "32", "Atalanta"])
         #expect(clues.map(\.spoken) == ["piede destro", "età 25 anni, nato nel 1999", "nazionalità Italia", "numero di maglia 32", "squadra Atalanta"])
     }
 
@@ -86,6 +86,115 @@ struct PlayerTests {
             // Four numbers a row, and no more than two with the accessibility sizes.
             if textSize <= .xxLarge { #expect(space.height < rows * 1.5, "\(textSize)") }
             if textSize.isAccessibilitySize { #expect(space.height > rows * 2, "\(textSize)") }
+        }
+    }
+
+    // The ball
+
+    /// A picture of a view, and what the view covers of it. The room around is for what would stick out.
+    @MainActor private func drawn(_ view: some View) throws -> (picture: Data, covered: Data) {
+        let renderer = ImageRenderer(content: view.padding(20))
+        renderer.scale = 2
+        let picture = try #require(renderer.cgImage), size = picture.width * picture.height
+        let covered = try #require(CGContext(
+            data: nil, width: picture.width, height: picture.height, bitsPerComponent: 8, bytesPerRow: picture.width,
+            space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue))
+        covered.draw(picture, in: CGRect(x: 0, y: 0, width: picture.width, height: picture.height))
+        return try (#require(picture.dataProvider?.data) as Data, Data(bytes: #require(covered.data), count: size))
+    }
+
+    /// With the smallest and the largest ball, whatever the site's calendar has in store.
+    @Test @MainActor func everyTextStaysInItsPanel() throws {
+        let calendar = URL(filePath: #filePath).appending(path: "../../../src/players/challenges.json").standardized
+        let footballers = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: calendar)) as? [String: [String: Any]]).values
+        let clues = try footballers.map { try challenge($0.merging(["names": []]) { $1 }).clues }
+        for (index, place) in BallPanel.places.enumerated() {
+            let every = Dictionary(clues.map { ($0[index].text, $0[index]) }, uniquingKeysWith: { one, _ in one }).values
+            for radius in [114.0, 145] {
+                func panel(_ clue: PlayerChallenge.Clue, discovered: Bool) throws -> (picture: Data, covered: Data) {
+                    try drawn(BallPanel(place: place, clue: clue, discovered: discovered, radius: radius).background(.white, in: place.outline))
+                }
+                let bare = try panel(.init(label: "", value: "", spoken: ""), discovered: true)
+                for (clue, discovered) in every.map({ ($0, true) }) + [(clues[0][index], false)] {
+                    let panel = try panel(clue, discovered: discovered), inside = panel.covered == bare.covered, written = panel.picture != bare.picture
+                    #expect(inside && written, "\(clue.heard(discovered: discovered)), \(radius)")
+                }
+            }
+        }
+    }
+
+    private static let wrongNames = ["Moise Kean", "Ademola Lookman", "Lautaro Martínez", "Artem Dovbyk", "Paulo Dybala"]
+    /// Where the app saves the attempts of a footballer who does not exist, or the tests, run inside it, would touch the real ones.
+    private static let progress = "giocatore:prova:2024-25:v1"
+
+    /// A challenge with this much space between the calendar and the bar of the games.
+    @MainActor private func open(_ width: Double, _ height: Double, attempts: [String] = [], _ textSize: DynamicTypeSize = .large) throws -> UIWindow {
+        let challenge = try challenge(["player_id": "prova"])
+        defer { UserDefaults.standard.removeObject(forKey: Self.progress) }
+        UserDefaults.standard.set(try JSONSerialization.data(withJSONObject: ["attempts": attempts, "guessed": false]), forKey: Self.progress)
+        let page = UIHostingController(rootView: PlayerChallengeView(challenge: challenge) {}.environment(\.dynamicTypeSize, textSize))
+        let window = UIWindow(windowScene: try #require(UIApplication.shared.connectedScenes.first as? UIWindowScene)), root = UIViewController()
+        window.rootViewController = root
+        window.isHidden = false
+        root.addChild(page)
+        root.view.addSubview(page.view)
+        // Away from the edges that the phone of the tests keeps for itself.
+        page.view.frame = CGRect(x: 0, y: 70, width: width, height: height)
+        window.layoutIfNeeded()
+        return window
+    }
+
+    /// What VoiceOver finds, in the order it reads it, from the top of the page.
+    @MainActor private func read(_ window: UIWindow) -> [(label: String, frame: CGRect)] {
+        func elements(in object: NSObject) -> [NSObject] {
+            if object.isAccessibilityElement { return [object] }
+            return (object.accessibilityElements as? [NSObject] ?? (object as? UIView)?.subviews ?? []).flatMap(elements)
+        }
+        return elements(in: window).map { ($0.accessibilityLabel ?? "", $0.accessibilityFrame.offsetBy(dx: 0, dy: -70)) }
+    }
+
+    /// The table of the spec: iPhone SE, 13 mini, 17e, 18 Pro and 18 Pro Max.
+    @Test(arguments: [(375.0, 458.0, 114.0), (375, 573, 114), (390, 608, 125), (402, 623, 131), (440, 705, 145)])
+    @MainActor func theBallTakesTheRoomLeft(width: Double, height: Double, radius: Double) throws {
+        var radii: [Double] = []
+        for attempts in 0...5 {
+            let page = read(try open(width, height, attempts: Array(Self.wrongNames.prefix(attempts))))
+            let card = page[0].frame, panels = page[1...5], ball = panels.reduce(CGRect.null) { $0.union($1.frame) }
+            let bar = try #require(page.first { $0.label == "Chi è?" }).frame
+            // The numbers come first, also when the ball is above them.
+            #expect(page[0].label.hasPrefix("Attaccante"))
+            #expect(panels.map { String($0.label.prefix { $0 != ":" }) } == ["Piede", "Età", "Nazionalità", "Numero di maglia", "Squadra"])
+            #expect(card.minY >= 0 && card.maxY < bar.minY)
+            #expect(height < 500 ? card.maxY < ball.minY : ball.minY >= 0 && ball.maxY < card.minY)
+            // Only the smallest ball pushes the names under the bar.
+            if attempts > 0, radius > 114 { #expect(page[6].label == Self.wrongNames[0] && page[6].frame.maxY < bar.minY) }
+            // How wide the first panel is, with the tilt of the tile.
+            radii.append(page[1].frame.width / 0.739)
+        }
+        #expect(radii.allSatisfy { abs($0 - radius) < 2 && abs($0 - radii[0]) < 0.5 }, "\(radii)")
+    }
+
+    /// Up to the largest of the normal sizes; then the clues are in rows, one under the other.
+    @Test(arguments: DynamicTypeSize.allCases) @MainActor func theBallStaysUntilTheAccessibilitySizes(textSize: DynamicTypeSize) throws {
+        let clues = read(try open(402, 623, textSize))[1...5].map(\.frame.minX)
+        #expect((Set(clues).count == 1) == textSize.isAccessibilitySize)
+    }
+
+    /// In the little that the keyboard of an iPhone SE leaves, where the ball does not fit whole. And in rows.
+    @Test(arguments: [DynamicTypeSize.large, .accessibility1]) @MainActor func aNewClueComesWholeIntoView(textSize: DynamicTypeSize) async throws {
+        let window = try open(375, 281, textSize)
+        defer { UserDefaults.standard.removeObject(forKey: Self.progress) }
+        func views(in view: UIView) -> [UIView] { [view] + view.subviews.flatMap(views) }
+        let field = try #require(views(in: window).compactMap { $0 as? UITextField }.first)
+        for (index, name) in Self.wrongNames.enumerated() {
+            field.text = name
+            field.sendActions(for: .editingChanged)
+            _ = field.delegate?.textFieldShouldReturn?(field)
+            // The page scrolls with an animation.
+            try await Task.sleep(for: .seconds(0.7))
+            let page = read(window), clue = page[1 + index], bar = try #require(page.first { $0.label == "Chi è?" }).frame.minY - 10
+            #expect(!clue.label.hasSuffix("da scoprire"))
+            #expect(clue.frame.minY >= 0 && clue.frame.maxY <= bar, "\(clue)")
         }
     }
 

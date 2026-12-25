@@ -32,18 +32,25 @@ struct PlayerChallenge: Codable {
         let name: String
     }
 
-    /// What a wrong answer uncovers, for example «Età», «25 anni (1999)» and «età 25 anni, nato nel 1999».
+    /// What a wrong answer uncovers, for example «Età», «25 anni», «(1999)» and «età 25 anni, nato nel 1999».
     struct Clue {
         let label: String
         let value: String
+        /// Smaller, under the value.
+        var note: String?
         let spoken: String
+
+        var text: String { note.map { "\(value) \($0)" } ?? value }
+
+        /// For VoiceOver.
+        func heard(discovered: Bool) -> String { "\(label): \(discovered ? text : "da scoprire")" }
     }
 
     /// In the order they come out.
     var clues: [Clue] {
         [
             Clue(label: "Piede", value: foot, spoken: "piede \(foot)"),
-            Clue(label: "Età", value: "\(age) anni (\(birthYear))", spoken: "età \(age) anni, nato nel \(birthYear)"),
+            Clue(label: "Età", value: "\(age)\u{a0}anni", note: "(\(birthYear))", spoken: "età \(age) anni, nato nel \(birthYear)"),
             Clue(label: "Nazionalità", value: nationality, spoken: "nazionalità \(nationality)"),
             Clue(label: "Numero di maglia", value: jersey, spoken: "numero di maglia \(jersey)"),
             Clue(label: "Squadra", value: team.name, spoken: "squadra \(team.name)"),
