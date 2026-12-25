@@ -1,0 +1,40 @@
+{
+  "names": [
+    "Ademola Lookman",
+    "Charles De Ketelaere",
+    "Lautaro Martínez",
+    "M'Bala Nzola",
+    "Marcus Thuram",
+    "Marko Arnautović",
+    "Mateo Retegui",
+    "Matías Soulé",
+    "Mattia Zaccagni",
+    "Mario Pašalić",
+    "Rafael Leão",
+    "Sergej Milinkovic-Savic"
+  ],
+  "suggestions": [
+    { "text": "ret", "found": ["Mateo Retegui"] },
+    { "text": "de ket", "found": ["Charles De Ketelaere"] },
+    { "text": "savic", "found": ["Sergej Milinkovic-Savic"] },
+    { "text": "mbala", "found": ["M'Bala Nzola"] },
+    { "text": "rafael leao", "found": ["Rafael Leão"] },
+    { "text": "MARTINEZ", "found": ["Lautaro Martínez"] },
+    { "text": " mateo  retegui ", "found": ["Mateo Retegui"] },
+    { "text": "ma", "found": ["Lautaro Martínez", "Marcus Thuram", "Marko Arnautović", "Mateo Retegui", "Matías Soulé"] },
+    { "text": "m", "found": [] },
+    { "text": "etegui", "found": [] },
+    { "text": "xyz", "found": [] },
+    { "text": "-' .", "found": [] }
+  ],
+  "matches": [
+    { "text": "Mateo Retegui", "name": "Mateo Retegui" },
+    { "text": " mateo  retegui ", "name": "Mateo Retegui" },
+    { "text": "rafael leao", "name": "Rafael Leão" },
+    { "text": "mbala nzola", "name": "M'Bala Nzola" },
+    { "text": "sergej milinkovic savic", "name": "Sergej Milinkovic-Savic" },
+    { "text": "retegui", "name": null },
+    { "text": "mateo retegu", "name": null },
+    { "text": "-' .", "name": null }
+  ]
+}

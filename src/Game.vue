@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import type { StrikerMatch } from './strikerapi'
-import { challenge, letters, namePattern } from './challenge'
+import { challenge, namePattern } from './challenge'
+import { letters } from './letters'
 import { evaluateGuess } from './wordle'
 import { cheer, finalWhistle, flips, groan, tac } from './sound'
 
