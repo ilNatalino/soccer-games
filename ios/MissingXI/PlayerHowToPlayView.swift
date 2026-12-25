@@ -17,7 +17,7 @@ struct PlayerHowToPlayView: View {
             HowToPlayStep("Prova a indovinarlo al primo colpo. Hai sei tentativi.") {
                 Image(systemName: "1.circle.fill").howToPlayIcon()
             }
-            HowToPlayStep("A ogni errore scopri un indizio: piede, età, nazionalità, maglia e squadra.") {
+            HowToPlayStep("A ogni errore scopri un indizio: piede, età, nazionalità, numero di maglia e squadra.") {
                 CoveredClue()
             }
             Text("Bonus e malus: gol +3, assist +1, giallo −0,5, rosso −1.")

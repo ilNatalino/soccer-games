@@ -47,9 +47,9 @@ struct PlayerTests {
 
     @Test func theCluesGoFromTheVaguestToTheMostPrecise() throws {
         let clues = try challenge().clues
-        #expect(clues.map(\.label) == ["Piede", "Età", "Nazionalità", "Maglia", "Squadra"])
-        #expect(clues.map(\.value) == ["destro", "25 anni", "Italia", "32", "Atalanta"])
-        #expect(clues.map(\.spoken) == ["piede destro", "età 25 anni", "nazionalità Italia", "maglia numero 32", "squadra Atalanta"])
+        #expect(clues.map(\.label) == ["Piede", "Età", "Nazionalità", "Numero di maglia", "Squadra"])
+        #expect(clues.map(\.value) == ["destro", "25 anni (1999)", "Italia", "32", "Atalanta"])
+        #expect(clues.map(\.spoken) == ["piede destro", "età 25 anni, nato nel 1999", "nazionalità Italia", "numero di maglia 32", "squadra Atalanta"])
     }
 
     /// Like the site's, whatever the language of the phone.

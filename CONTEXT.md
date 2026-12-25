@@ -68,7 +68,7 @@ Il riquadro di Identikit con la stagione di un calciatore: la maglia con il «?�
 _Avoid_: Scheda, che è «Come si gioca».
 
 **Indizio**:
-Un dato sul calciatore che si scopre a ogni errore o «Passa», sempre in quest'ordine: piede, età, nazionalità, maglia, squadra. A sfida conclusa si leggono tutti.
+Un dato sul calciatore che si scopre a ogni errore o «Passa», sempre in quest'ordine: piede, età con l'anno di nascita, nazionalità, numero di maglia, squadra. A sfida conclusa si leggono tutti.
 _Avoid_: Suggerimento, che è un nome proposto mentre si scrive.
 
 **Bonus e malus**:

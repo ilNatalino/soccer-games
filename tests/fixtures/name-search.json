@@ -2,6 +2,8 @@
   "names": [
     "Ademola Lookman",
     "Charles De Ketelaere",
+    "Davide Frattesi",
+    "Jonathan David",
     "Lautaro Martínez",
     "M'Bala Nzola",
     "Marcus Thuram",
@@ -22,6 +24,8 @@
     { "text": "MARTINEZ", "found": ["Lautaro Martínez"] },
     { "text": " mateo  retegui ", "found": ["Mateo Retegui"] },
     { "text": "ma", "found": ["Lautaro Martínez", "Marcus Thuram", "Marko Arnautović", "Mateo Retegui", "Matías Soulé"] },
+    { "text": "davi", "found": ["Davide Frattesi", "Jonathan David"] },
+    { "text": "david", "found": ["Jonathan David", "Davide Frattesi"] },
     { "text": "m", "found": [] },
     { "text": "etegui", "found": [] },
     { "text": "xyz", "found": [] },

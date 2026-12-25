@@ -131,8 +131,28 @@ class RuleTests(unittest.TestCase):
             'player_id': RETEGUI, 'name': 'Mateo Retegui', 'season': '2024-25', 'role': 'attaccante',
             'appearances': 36, 'starts': 32, 'goals': 25, 'penalties_scored': 4, 'assists': 8,
             'yellow_cards': 2, 'red_cards': 0, 'bonus': 82, 'bonus_per_game': 2.28, 'foot': 'destro',
-            'age': 25, 'nationality': 'Italia', 'jersey': '32', 'team': {'team_id': '105', 'name': 'Atalanta'},
+            'age': 25, 'birth_year': 1999, 'nationality': 'Italia', 'jersey': '32',
+            'team': {'team_id': '105', 'name': 'Atalanta'},
         }})
+
+    def test_lists_everyone_who_played(self):
+        seasons = {
+            2023: {'6': player(appearances=1)},
+            2024: {'1': player(), '2': player(appearances=1), '3': player(clubs=('800', '416')),
+                   '4': player(appearances=0), '5': player()},
+        }
+        people = {'1': person(), '2': person(name='Mike Maignan', position='Goalkeeper'),
+                  '3': person(name='Ángel Di María'), '4': person(name='Mai Entrato'), '6': person(name='Kaká')}
+        challenges, names, _ = import_players.build(seasons, people, {})
+        self.assertEqual(list(challenges), ['1:2024-25'])
+        self.assertEqual(names, ['Ángel Di María', 'Kaká', 'Mateo Retegui', 'Mike Maignan'])
+
+    def test_two_names_an_accent_apart_are_one_choice(self):
+        season = {'1': player(), '2': player(appearances=1)}
+        for answer, other in (('Éderson', 'Ederson'), ('Ederson', 'Éderson')):
+            with self.subTest(answer=answer):
+                people = {'1': person(name=answer), '2': person(name=other)}
+                self.assertEqual(import_players.build({2024: season}, people, {})[1], [answer])
 
     def test_half_points(self):
         season = player(goals=15, goal_events=15, assists=0, yellow_cards=3, red_cards=1)
@@ -200,11 +220,12 @@ class RuleTests(unittest.TestCase):
                     import_players.check_overrides(overrides)
 
     def test_plain_letters(self):
-        spelled = ['Rasmus Højlund', 'Rafael Leão', 'Ángel Łukasz Æß', 'Zoe', 'Mateo Retegui']
+        # The last one ends with a mark that cannot be seen.
+        spelled = ['Rasmus Højlund', 'Rafael Leão', 'Ángel Łukasz Æß', 'Zoe', 'Mateo Retegui', 'Nemanja Vidic\u200e']
         season = {str(number): player() for number in range(len(spelled))}
         people = {str(number): person(name=name) for number, name in enumerate(spelled)}
         self.assertEqual(import_players.build({2024: season}, people, {})[1],
-                         ['Ángel Lukasz Aess', 'Mateo Retegui', 'Rafael Leão', 'Rasmus Hojlund', 'Zoe'])
+                         ['Ángel Lukasz Aess', 'Mateo Retegui', 'Nemanja Vidic', 'Rafael Leão', 'Rasmus Hojlund', 'Zoe'])
 
     def test_fills_the_calendar(self):
         challenges = {f'{player}:{season}': {} for player in range(14) for season in ('2023-24', '2024-25')}

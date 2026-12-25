@@ -22,7 +22,7 @@ struct PlayerGameTests {
     @Test func everyMistakeUncoversAClueAndTheSixthEndsTheChallenge() throws {
         let game = try game()
         #expect(game.attempts.isEmpty && game.discovered == 0 && !game.finished)
-        for (index, clue) in ["piede destro", "età 25 anni", "nazionalità Italia", "maglia numero 32", "squadra Atalanta"].enumerated() {
+        for (index, clue) in ["piede destro", "età 25 anni, nato nel 1999", "nazionalità Italia", "numero di maglia 32", "squadra Atalanta"].enumerated() {
             game.submit(wrong[index])
             #expect(game.discovered == index + 1 && !game.finished)
             #expect(game.spokenOutcome == "Non è \(wrong[index]). Indizio: \(clue).")
@@ -59,7 +59,7 @@ struct PlayerGameTests {
         game.submit("Moise Kean")
         game.pass()
         #expect(game.attempts == ["Moise Kean", nil] && game.discovered == 2 && game.wrongNames == ["Moise Kean"])
-        #expect(game.spokenOutcome == "Indizio: età 25 anni.")
+        #expect(game.spokenOutcome == "Indizio: età 25 anni, nato nel 1999.")
         for _ in 0..<4 { game.pass() }
         #expect(game.finished && !game.guessed && game.ending.title == "Ti è sfuggito")
         #expect(cues.played == Array(repeating: flip, count: 5) + [.groan])
@@ -83,7 +83,7 @@ struct PlayerGameTests {
         }
     }
 
-    @Test func aNameAlreadyTriedCostsNothingAndLeavesItsPlaceToAnother() throws {
+    @MainActor @Test func aNameAlreadyTriedCostsNothingAndLeavesItsPlaceToAnother() throws {
         let game = try game(), five = suggestions("ma", in: game.names)
         game.submit(five[0])
         game.submit(five[0])
@@ -170,7 +170,7 @@ struct NameSearchTests {
     }
 
     /// The cases shared with the site's Playwright test, read straight from the repository.
-    @Test func matchesTheSharedCases() throws {
+    @MainActor @Test func matchesTheSharedCases() throws {
         let file = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "tests/fixtures/name-search.json")
         let cases = try JSONDecoder().decode(Cases.self, from: Data(contentsOf: file))

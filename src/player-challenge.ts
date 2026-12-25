@@ -18,6 +18,7 @@ export interface PlayerChallenge {
   bonus_per_game: number
   foot: string
   age: number
+  birth_year: number
   nationality: string
   jersey: string
   team: { team_id: string; name: string }

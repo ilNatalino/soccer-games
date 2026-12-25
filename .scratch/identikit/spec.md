@@ -36,9 +36,9 @@ Sarebbe un fallimento pubblicare un numero o un ruolo sbagliato: un tifoso lo no
   │ Bonus e malus    +82 · 2,28 a partita│
   └──────────────────────────────────────┘
     Piede                         destro      1° errore
-    Età                          25 anni      2° errore
+    Età                   25 anni (1999)      2° errore
     Nazionalità                        ?      3° errore
-    Maglia                             ?      4° errore
+    Numero di maglia                   ?      4° errore
     Squadra                            ?      5° errore
 
     × Moise Kean   × Ademola Lookman
@@ -61,10 +61,10 @@ A fine sfida la figurina si scopre: la maglia prende i colori e il numero del ca
 ## Come si gioca
 
 - C'è una sfida al giorno, uguale per tutti, che cambia alla mezzanotte italiana. Si può giocare quella di oggi e quelle dei sette giorni prima, come in Missing XI. Una data senza file mostra «Sfida non disponibile».
-- Si hanno sei tentativi. Ogni errore scopre un indizio, sempre in quest'ordine: piede, età, nazionalità, maglia, squadra. Vanno dal più vago al più preciso.
+- Si hanno sei tentativi. Ogni errore scopre un indizio, sempre in quest'ordine: piede, età con l'anno di nascita, nazionalità, numero di maglia, squadra. Vanno dal più vago al più preciso.
 - Al sesto errore la sfida finisce e il nome viene rivelato.
-- Il nome si sceglie da un elenco:
-  - i suggerimenti compaiono dalla seconda lettera, al massimo cinque, in ordine alfabetico;
+- Il nome si sceglie da un elenco con tutti i calciatori scesi in campo in Serie A nelle stagioni del gioco, portieri compresi:
+  - i suggerimenti compaiono dalla seconda lettera, al massimo cinque: prima chi ha proprio il cognome scritto, poi gli altri, in ordine alfabetico. Così `david` mostra subito Jonathan David e non cinque Davide;
   - si cerca dall'inizio di ogni parola, senza badare a maiuscole e accenti. Spazi, trattini e apostrofi separano le parole ma non contano nel confronto: `ret` trova Mateo Retegui, `de ket` Charles De Ketelaere, `savic` Sergej Milinkovic-Savic, `mbala` M'Bala Nzola;
   - sul telefono si aprono sopra il campo, così la tastiera non li copre;
   - i nomi già provati non si ripropongono;
@@ -161,6 +161,7 @@ Il sito pubblica `/giocatore/index.json`, con lo stesso formato dell'[indice del
   "bonus_per_game": 2.28,
   "foot": "destro",
   "age": 25,
+  "birth_year": 1999,
   "nationality": "Italia",
   "jersey": "32",
   "team": { "team_id": "105", "name": "Atalanta" },
@@ -169,7 +170,7 @@ Il sito pubblica `/giocatore/index.json`, con lo stesso formato dell'[indice del
 }
 ```
 
-- `names` è l'elenco dei suggerimenti: i primi 100 di ogni stagione per bonus a partita, 555 nomi in tutto. Sta in ogni file, così risposta ed elenco non possono disallinearsi. Pesa meno di 10 KB.
+- `names` è l'elenco dei suggerimenti: chi ha almeno una presenza in Serie A dal 2013-14 al 2025-26, 2.561 nomi in tutto. Sta in ogni file, così risposta ed elenco non possono disallinearsi. Pesa circa 45 KB, meno di 20 compressi. Due nomi diversi solo per un accento, come Ederson ed Éderson, sono uno solo: scriverli è la stessa cosa.
 - `shirt` ha la forma di quella di Missing XI ed è `null` per le squadre senza colori, che hanno la maglia grigia.
 - `bonus` può avere mezzi punti, per esempio 48.5. La media è già arrotondata nel file, così sito e app mostrano la stessa cifra.
 - Le lettere che non si riducono da sole a una lettera semplice, come la `ø` di Højlund, diventano semplici già nei dati. Altrimenti `hojlund` non troverebbe nessuno.
@@ -206,7 +207,8 @@ Il nome tecnico, `giocatore`, è diverso da quello che si vede. Così il nome de
         Hai sei tentativi.
 
   [↻]   A ogni errore scopri un indizio: piede,
-        età, nazionalità, maglia e squadra.
+        età, nazionalità, numero di maglia
+        e squadra.
 
   Bonus e malus: gol +3, assist +1, giallo −0,5,
   rosso −1.
@@ -217,7 +219,7 @@ Il nome tecnico, `giocatore`, è diverso da quello che si vede. Così il nome de
 ## Accessibilità
 
 - VoiceOver e gli altri lettori di schermo leggono la figurina in una frase: «Attaccante, stagione 2024-25. 36 presenze, 25 gol di cui 4 su rigore, 8 assist, 2 gialli, 0 rossi, 32 partite da titolare. Bonus e malus: più 82, 2,28 a partita.»
-- Un indizio coperto si legge «Età: da scoprire». Dopo un errore si sente l'esito con il nuovo indizio: «Non è Moise Kean. Indizio: età 25 anni.»
+- Un indizio coperto si legge «Età: da scoprire». Dopo un errore si sente l'esito con il nuovo indizio: «Non è Moise Kean. Indizio: età 25 anni, nato nel 1999.»
 - I nomi sbagliati hanno la ×, non solo un colore.
 - Con il testo molto grande i numeri della figurina vanno in colonna.
 - Con «Riduci movimento» gli indizi compaiono senza girare.

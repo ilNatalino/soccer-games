@@ -19,6 +19,7 @@ struct PlayerChallenge: Codable {
     let bonusPerGame: Double
     let foot: String
     let age: Int
+    let birthYear: Int
     let nationality: String
     let jersey: String
     let team: Team
@@ -31,7 +32,7 @@ struct PlayerChallenge: Codable {
         let name: String
     }
 
-    /// What a wrong answer uncovers, for example «Età», «25 anni» and «età 25 anni».
+    /// What a wrong answer uncovers, for example «Età», «25 anni (1999)» and «età 25 anni, nato nel 1999».
     struct Clue {
         let label: String
         let value: String
@@ -42,9 +43,9 @@ struct PlayerChallenge: Codable {
     var clues: [Clue] {
         [
             Clue(label: "Piede", value: foot, spoken: "piede \(foot)"),
-            Clue(label: "Età", value: "\(age) anni", spoken: "età \(age) anni"),
+            Clue(label: "Età", value: "\(age) anni (\(birthYear))", spoken: "età \(age) anni, nato nel \(birthYear)"),
             Clue(label: "Nazionalità", value: nationality, spoken: "nazionalità \(nationality)"),
-            Clue(label: "Maglia", value: jersey, spoken: "maglia numero \(jersey)"),
+            Clue(label: "Numero di maglia", value: jersey, spoken: "numero di maglia \(jersey)"),
             Clue(label: "Squadra", value: team.name, spoken: "squadra \(team.name)"),
         ]
     }

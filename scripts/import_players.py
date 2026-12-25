@@ -24,7 +24,6 @@ PUBLIC = REPO / 'src' / 'players'
 FIRST_SEASON = 2013
 SEASON_GAMES = 380
 PLAYERS_PER_SEASON = 20
-NAMES_PER_SEASON = 100
 MIN_GAMES = 20
 ROLES = {'Defender': 'difensore', 'Midfield': 'centrocampista', 'Attack': 'attaccante'}
 FEET = {'right': 'destro', 'left': 'mancino', 'both': 'ambidestro'}
@@ -59,6 +58,8 @@ COUNTRIES = {
 PLAIN_LETTERS = str.maketrans({
     'ø': 'o', 'Ø': 'O', 'đ': 'd', 'Đ': 'D', 'ð': 'd', 'Ð': 'D', 'ł': 'l', 'Ł': 'L', 'ı': 'i',
     'æ': 'ae', 'Æ': 'Ae', 'œ': 'oe', 'Œ': 'Oe', 'þ': 'th', 'Þ': 'Th', 'ß': 'ss', 'ẞ': 'Ss',
+    # An invisible mark at the end of a name.
+    '\u200e': '',
 })
 NUMBERS = ('appearances', 'starts', 'goals', 'penalties_scored', 'assists', 'yellow_cards', 'red_cards')
 OVERRIDES = {
@@ -209,10 +210,10 @@ def build(seasons, people, overrides):
     challenges, review, names = {}, {}, set()
     for season, players in sorted(seasons.items()):
         label = f'{season}-{(season + 1) % 100:02d}'
-        best = select_players(players, people, NAMES_PER_SEASON)
-        # The answers come from the same ranking, so they are always among the suggestions.
-        names.update(map(name_of, best))
-        for player_id in best[:PLAYERS_PER_SEASON]:
+        # Everyone who played, goalkeepers too: the answers are among them.
+        names.update(name_of(player_id) for player_id, player in players.items()
+                     if player['numbers']['appearances'] and player_id in people)
+        for player_id in select_players(players, people, PLAYERS_PER_SEASON):
             key = f'{player_id}:{label}'
             facts, doubts = derive(players[player_id], people[player_id])
             for field, value in {**overrides.get(player_id, {}), **overrides.get(key, {})}.items():
@@ -224,13 +225,16 @@ def build(seasons, people, overrides):
             bonus = 3 * facts['goals'] + facts['assists'] - 0.5 * facts['yellow_cards'] - facts['red_cards']
             # Not round(), which makes 0.72 of 14.5 / 20: a person with a calculator reads 0.725.
             average = (Decimal(bonus) / facts['appearances']).quantize(Decimal('0.01'), ROUND_HALF_UP)
-            age = season - facts.pop('birth_year')
+            age = season - facts['birth_year']
             challenges[key] = {
                 **facts, 'player_id': player_id, 'name': name_of(player_id), 'season': label, 'age': age,
                 'bonus': int(bonus) if bonus == int(bonus) else bonus,
                 'bonus_per_game': float(average),
             }
-    return challenges, sorted(names, key=lambda name: (without_accents(name), name)), review
+    # Accents do not count for who types: two names that differ only by those are one, spelled like the answer.
+    spellings = {without_accents(name): name
+                 for name in [*sorted(names), *(challenge['name'] for challenge in challenges.values())]}
+    return challenges, [name for _, name in sorted(spellings.items())], review
 
 
 def fill_calendar(calendar, challenges, today):

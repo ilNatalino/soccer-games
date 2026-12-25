@@ -79,7 +79,7 @@ Ci mette una decina di secondi. Prende le stagioni di Serie A dal 2013-14, la pr
 | File | Contenuto | Chi lo scrive |
 |---|---|---|
 | [src/players/challenges.json](src/players/challenges.json) | Le sfide complete | lo script, con `--rebuild` |
-| [src/players/names.json](src/players/names.json) | I nomi dell’elenco da cui si sceglie | lo script, con `--rebuild` |
+| [src/players/names.json](src/players/names.json) | I nomi dell’elenco da cui si sceglie: tutti i calciatori con almeno una presenza | lo script, con `--rebuild` |
 | [src/players/review.json](src/players/review.json) | I dubbi ancora aperti | lo script, con `--rebuild` |
 | [src/players/calendar.json](src/players/calendar.json) | La sfida di ogni data | lo script |
 | [src/players/overrides.json](src/players/overrides.json) | Le correzioni | tu, a mano |

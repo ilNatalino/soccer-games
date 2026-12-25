@@ -17,6 +17,7 @@ const retegui = {
   bonus_per_game: 2.28,
   foot: 'destro',
   age: 25,
+  birth_year: 1999,
   nationality: 'Italia',
   jersey: '32',
   team: { team_id: '105', name: 'Atalanta' },
@@ -48,8 +49,8 @@ const files = {
   ],
 }
 const wrong = ['Moise Kean', 'Ademola Lookman', 'Marcus Thuram', 'Rafael Leão', 'Matías Soulé', 'Mattia Zaccagni']
-const clues = ['Piede', 'Età', 'Nazionalità', 'Maglia', 'Squadra']
-const values = ['destro', '25 anni', 'Italia', '32', 'Atalanta']
+const clues = ['Piede', 'Età', 'Nazionalità', 'Numero di maglia', 'Squadra']
+const values = ['destro', '25 anni (1999)', 'Italia', '32', 'Atalanta']
 const saveKey = 'giocatore:554903:2024-25:v1'
 
 test.use({ timezoneId: 'America/New_York' })
@@ -124,7 +125,7 @@ test('mostra la regola, la figurina e i cinque indizi coperti', async ({ page, i
   for (const [index, clue] of clues.entries()) {
     await expect(list.getByRole('img').nth(index)).toHaveAccessibleName(`${clue}: da scoprire`)
   }
-  expect(await page.getByRole('main').innerHTML()).not.toMatch(/Retegui|destro|25 anni|Italia|32|Atalanta/)
+  expect(await page.getByRole('main').innerHTML()).not.toMatch(/Retegui|destro|25 anni|1999|Italia|32|Atalanta/)
 
   const card = (await playerCard(page).boundingBox())!
   const { x, y } = (await list.boundingBox())!
@@ -524,18 +525,18 @@ test('un lettore di schermo sente l’esito di ogni tentativo e rilegge indizi e
   await guess(page, 'Moise Kean')
   await expect(outcome).toHaveText('Non è Moise Kean. Indizio: piede destro.')
   await button(page, 'Passa').click()
-  await expect(outcome).toHaveText('Indizio: età 25 anni.')
+  await expect(outcome).toHaveText('Indizio: età 25 anni, nato nel 1999.')
   await button(page, 'Passa').click()
   await expect(outcome).toHaveText('Indizio: nazionalità Italia.')
   await guess(page, 'Rafael Leão')
-  await expect(outcome).toHaveText('Non è Rafael Leão. Indizio: maglia numero 32.')
+  await expect(outcome).toHaveText('Non è Rafael Leão. Indizio: numero di maglia 32.')
 
   await expect(page.getByRole('main')).toMatchAriaSnapshot(`
     - list "Indizi":
       - listitem: Piede destro
-      - listitem: Età 25 anni
+      - listitem: Età 25 anni (1999)
       - listitem: Nazionalità Italia
-      - listitem: Maglia 32
+      - listitem: Numero di maglia 32
       - listitem:
         - 'img "Squadra: da scoprire"'
     - list "Nomi già provati":
@@ -849,7 +850,7 @@ test('con il testo molto grande i numeri della figurina vanno in colonna e nient
   expect(await cut()).toEqual([])
 
   await guess(page, oneOfEach.name)
-  await expect(clueRows(page)).toHaveText(['Piede destro', 'Età 25 anni', 'Nazionalità Bosnia ed Erzegovina', 'Maglia 33', 'Squadra Venezia'], { useInnerText: true })
+  await expect(clueRows(page)).toHaveText(['Piede destro', 'Età 25 anni (1999)', 'Nazionalità Bosnia ed Erzegovina', 'Numero di maglia 33', 'Squadra Venezia'], { useInnerText: true })
   expect(await cut()).toEqual([])
   expect(await fitsTheScreen(page)).toBe(true)
 })

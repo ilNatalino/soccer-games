@@ -12,9 +12,9 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 const progressKey = `giocatore:${challenge.player_id}:${challenge.season}:v1`
 const clues = [
   { label: 'Piede', value: challenge.foot },
-  { label: 'Età', value: `${challenge.age} anni` },
+  { label: 'Età', value: `${challenge.age} anni (${challenge.birth_year})`, spoken: `${challenge.age} anni, nato nel ${challenge.birth_year}` },
   { label: 'Nazionalità', value: challenge.nationality },
-  { label: 'Maglia', value: challenge.jersey, spoken: `numero ${challenge.jersey}` },
+  { label: 'Numero di maglia', value: challenge.jersey },
   { label: 'Squadra', value: challenge.team.name },
 ]
 
