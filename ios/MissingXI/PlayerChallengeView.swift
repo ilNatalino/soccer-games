@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The footballer of the day: the ball with the clues, the card and, while there are attempts left, the bar to write a name.
+/// The footballer of the day: the ball with the clues, the card and the bar to write a name, where the ending goes too.
 struct PlayerChallengeView: View {
     @State private var game: PlayerGame
     @State private var text = ""
@@ -32,12 +32,11 @@ struct PlayerChallengeView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 0) {
-                    if game.finished { ending.padding([.horizontal, .bottom], 20) }
                     if cardFirst { card.padding(.top, 4).padding(.bottom, 14) }
                     if textSize.isAccessibilitySize {
                         clues
                     } else {
-                        PlayerBall(clues: game.challenge.clues, discovered: game.discovered, radius: PlayerBall.radius(in: room))
+                        PlayerBall(game: game, radius: PlayerBall.radius(in: room))
                     }
                     if !cardFirst { card.padding(.top, 2) }
                     if !game.wrongNames.isEmpty { triedNames.padding(.top, 8) }
@@ -53,8 +52,14 @@ struct PlayerChallengeView: View {
                 if !options.isEmpty { suggestionList.dynamicTypeSize(...DynamicTypeSize.accessibility2) }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                // Capped, or the largest texts would leave no room for the suggestions above the keyboard.
-                if !game.finished { playBar.dynamicTypeSize(...DynamicTypeSize.accessibility2) }
+                Group { if game.finished { ending } else { playBar } }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 10)
+                    .padding(.bottom, 6)
+                    // Down to the edge of the screen: nothing shows through around the tab bar and the keyboard.
+                    .background { Color.navy.ignoresSafeArea(edges: .bottom) }
+                    // Capped, or the largest texts would leave no room for the suggestions above the keyboard.
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             }
             .background {
                 // Card and bar as they are while playing, with the keyboard closed: the rest is for the ball.
@@ -82,11 +87,12 @@ struct PlayerChallengeView: View {
     }
 
     private var ending: some View {
-        VStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 2) {
             Text(game.ending.title).font(.title.weight(.heavy)).tracking(-0.8)
             Text(game.ending.sentence).foregroundStyle(Color.mist)
         }
-        .multilineTextAlignment(.center)
+        // As high as field and counter, whose place it takes.
+        .frame(maxWidth: .infinity, minHeight: 74, alignment: .topLeading)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
         .accessibilityFocused($endingFocused)
@@ -215,11 +221,6 @@ struct PlayerChallengeView: View {
             }
             Text("Tentativo \(game.attempts.count + 1) di \(PlayerGame.maxAttempts)").font(.callout).frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 10)
-        .padding(.bottom, 6)
-        // Down to the edge of the screen: nothing shows through around the tab bar and the keyboard.
-        .background { Color.navy.ignoresSafeArea(edges: .bottom) }
     }
 
     private func choose(_ name: String) {

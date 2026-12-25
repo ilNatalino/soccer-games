@@ -123,15 +123,25 @@ struct PlayerTests {
         }
     }
 
+    /// With the five clues uncovered, the last attempt changes nothing else in the ball.
+    @Test @MainActor func theShirtComesOnlyAtTheEnd() throws {
+        let game = PlayerGame(challenge: try challenge(), defaults: UserDefaults(suiteName: UUID().uuidString)!, play: { _ in })
+        for name in Self.wrongNames { game.submit(name) }
+        let ball = PlayerBall(game: game, radius: 114).frame(width: 375), before = try drawn(ball).picture
+        #expect(try drawn(ball).picture == before)
+        game.submit("Romelu Lukaku")
+        #expect(try drawn(ball).picture != before)
+    }
+
     private static let wrongNames = ["Moise Kean", "Ademola Lookman", "Lautaro Martínez", "Artem Dovbyk", "Paulo Dybala"]
     /// Where the app saves the attempts of a footballer who does not exist, or the tests, run inside it, would touch the real ones.
     private static let progress = "giocatore:prova:2024-25:v1"
 
     /// A challenge with this much space between the calendar and the bar of the games.
-    @MainActor private func open(_ width: Double, _ height: Double, attempts: [String] = [], _ textSize: DynamicTypeSize = .large) throws -> UIWindow {
-        let challenge = try challenge(["player_id": "prova"])
+    @MainActor private func open(_ width: Double, _ height: Double, name: String = "Mateo Retegui", attempts: [String] = [], _ textSize: DynamicTypeSize = .large) throws -> UIWindow {
+        let challenge = try challenge(["player_id": "prova", "name": name])
         defer { UserDefaults.standard.removeObject(forKey: Self.progress) }
-        UserDefaults.standard.set(try JSONSerialization.data(withJSONObject: ["attempts": attempts, "guessed": false]), forKey: Self.progress)
+        UserDefaults.standard.set(try JSONSerialization.data(withJSONObject: ["attempts": attempts, "guessed": attempts.last == name]), forKey: Self.progress)
         let page = UIHostingController(rootView: PlayerChallengeView(challenge: challenge) {}.environment(\.dynamicTypeSize, textSize))
         let window = UIWindow(windowScene: try #require(UIApplication.shared.connectedScenes.first as? UIWindowScene)), root = UIViewController()
         window.rootViewController = root
@@ -186,15 +196,49 @@ struct PlayerTests {
         defer { UserDefaults.standard.removeObject(forKey: Self.progress) }
         func views(in view: UIView) -> [UIView] { [view] + view.subviews.flatMap(views) }
         let field = try #require(views(in: window).compactMap { $0 as? UITextField }.first)
-        for (index, name) in Self.wrongNames.enumerated() {
+        func send(_ name: String) async throws {
             field.text = name
             field.sendActions(for: .editingChanged)
             _ = field.delegate?.textFieldShouldReturn?(field)
             // The page scrolls with an animation.
             try await Task.sleep(for: .seconds(0.7))
+        }
+        for (index, name) in Self.wrongNames.enumerated() {
+            try await send(name)
             let page = read(window), clue = page[1 + index], bar = try #require(page.first { $0.label == "Chi è?" }).frame.minY - 10
             #expect(!clue.label.hasSuffix("da scoprire"))
             #expect(clue.frame.minY >= 0 && clue.frame.maxY <= bar, "\(clue)")
+        }
+        // The last mistake ends the challenge, and the page goes back to its top.
+        try await send("Romelu Lukaku")
+        let page = read(window)
+        #expect(page[0].label.hasPrefix("Mateo Retegui") && page[0].frame.minY >= 0 && page.last?.label == "Ti è sfuggito, Era Mateo Retegui.")
+    }
+
+    /// Where the field was, also on an iPhone SE. The ball keeps its size, also when a long name sends the season to another line.
+    @Test(arguments: [(375.0, 458.0), (402, 623)]) @MainActor func theEndingTakesThePlaceOfTheField(width: Double, height: Double) throws {
+        let name = "Sergej Milinković-Savić", playing = read(try open(width, height, name: name))
+        for (attempts, ending) in [
+            ([name], "Al primo colpo!, Ti sono bastati i numeri."),
+            (["Moise Kean", "Ademola Lookman", name], "Occhio da osservatore, Indovinato al 3° tentativo."),
+            (Self.wrongNames + [name], "Ci sei arrivato, Indovinato al 6° tentativo."),
+            (Self.wrongNames + ["Romelu Lukaku"], "Ti è sfuggito, Era Sergej Milinković-Savić."),
+        ] {
+            let page = read(try open(width, height, name: name, attempts: attempts)), last = try #require(page.last)
+            #expect(last.label == ending && last.frame.minY >= height - 90 && last.frame.maxY <= height, "\(last)")
+            #expect(page[0].label.hasPrefix(name))
+            #expect(page[1...5].map(\.label) == ["Piede: destro", "Età: 25\u{a0}anni (1999)", "Nazionalità: Italia", "Numero di maglia: 32", "Squadra: Atalanta"])
+            // The shirt too has the number, but the clue has said it already.
+            #expect(!page.contains { ["Chi è?", "Invia", "32"].contains($0.label) })
+            #expect(abs(page[1].frame.width - playing[1].frame.width) < 0.1)
+        }
+    }
+
+    /// With the largest texts too the ending is all in view, and leaves room to scroll the rest.
+    @Test @MainActor func theEndingFitsWithTheLargestTexts() throws {
+        for attempts in [["Moise Kean", "Sergej Milinković-Savić"], Self.wrongNames + ["Romelu Lukaku"]] {
+            let ending = try #require(read(try open(375, 458, name: "Sergej Milinković-Savić", attempts: attempts, .accessibility5)).last)
+            #expect(ending.frame.minY > 200 && ending.frame.maxY <= 458, "\(ending)")
         }
     }
 

@@ -3,8 +3,7 @@ import SwiftUI
 /// The icon's tile seen up close, like the site's `.player-ball`: the five panels of its ball are the clues.
 /// Lengths are in radii of the ball (see .scratch/identikit-grafica/spec.md, «Le forme»).
 struct PlayerBall: View {
-    let clues: [PlayerChallenge.Clue]
-    let discovered: Int
+    let game: PlayerGame
     let radius: Double
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -30,8 +29,16 @@ struct PlayerBall: View {
     }
 
     private var ball: some View {
-        ZStack {
+        let clues = game.challenge.clues, discovered = game.discovered
+        return ZStack {
             Circle().fill(Color.navy)
+            if game.finished {
+                ShirtView(jersey: game.challenge.jersey, shirt: game.challenge.shirt, goalkeeper: false)
+                    .scaleEffect(0.4 * radius / 52)
+                    .shadow(color: .white, radius: 1)
+                    // The clues have said club and number already.
+                    .accessibilityHidden(true)
+            }
             ForEach(Array(clues.enumerated()), id: \.offset) { index, clue in
                 let place = BallPanel.places[index], panel = BallPanel(place: place, clue: clue, discovered: index < discovered, radius: radius)
                 // Not a Group: the panel would turn on the axis of the whole ball.
