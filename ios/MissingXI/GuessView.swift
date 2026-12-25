@@ -84,7 +84,14 @@ struct GuessView: View {
                 }
             }
             HStack(spacing: 8) {
-                GuessField(text: $input) { send(player) }
+                GuessField(text: $input) { field in
+                    field.autocapitalizationType = .allCharacters
+                    field.keyboardType = .asciiCapable
+                    field.returnKeyType = .go
+                    field.defaultTextAttributes = [.font: UIFont.systemFont(ofSize: 18), .kern: 3.6, .foregroundColor: UIColor(Color.ink)]
+                    // No placeholder on screen, but VoiceOver still names the field.
+                    field.accessibilityLabel = "Il tuo tentativo"
+                } onSubmit: { send(player) }
                     .onChange(of: input) {
                         state.edit(player, to: input)
                         input = state.draft(of: player)
@@ -125,24 +132,22 @@ struct GuessView: View {
 }
 
 /// A UIKit field: SwiftUI's ends the editing on Return, so the keyboard dropped and came back after every guess.
-private struct GuessField: UIViewRepresentable {
+struct GuessField: UIViewRepresentable {
     @Binding var text: String
+    var editing: Binding<Bool> = .constant(false)
+    /// What each game's field has of its own.
+    let setUp: (KeepFocusField) -> Void
     let onSubmit: () -> Void
 
     func makeUIView(context: Context) -> KeepFocusField {
         let field = KeepFocusField()
         field.delegate = context.coordinator
         field.addTarget(context.coordinator, action: #selector(Coordinator.changed), for: .editingChanged)
-        field.autocapitalizationType = .allCharacters
         field.autocorrectionType = .no
         field.spellCheckingType = .no
-        field.keyboardType = .asciiCapable
-        field.returnKeyType = .go
-        field.defaultTextAttributes = [.font: UIFont.systemFont(ofSize: 18), .kern: 3.6, .foregroundColor: UIColor(Color.ink)]
-        // No placeholder on screen, but VoiceOver still names the field.
-        field.accessibilityLabel = "Il tuo tentativo"
         // SwiftUI sets the control's isEnabled from .disabled only later, so read it here for the first focus.
         field.focusOnShow = context.environment.isEnabled
+        setUp(field)
         return field
     }
 
@@ -158,6 +163,9 @@ private struct GuessField: UIViewRepresentable {
         init(parent: GuessField) { self.parent = parent }
 
         @objc func changed(_ field: UITextField) { parent.text = field.text ?? "" }
+
+        func textFieldDidBeginEditing(_ field: UITextField) { parent.editing.wrappedValue = true }
+        func textFieldDidEndEditing(_ field: UITextField) { parent.editing.wrappedValue = false }
 
         // Send but keep editing, so the keyboard stays up.
         func textFieldShouldReturn(_ field: UITextField) -> Bool {
