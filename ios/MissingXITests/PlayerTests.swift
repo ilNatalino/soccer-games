@@ -67,9 +67,9 @@ struct PlayerTests {
             .sizeThatFits(in: CGSize(width: screen - 40, height: 10_000))
     }
 
-    /// The ball gets what they leave: in rows as high as the drawing's, on the phone it was made for.
+    /// The ball gets what they leave: in rows as high as the drawing's, with the season next to the longest role from an iPhone 17e up.
     @Test @MainActor func theEightNumbersAreInTwoLowRows() throws {
-        #expect(try abs(space(challenge(), on: 402).height - 170) < 4)
+        #expect(try abs(space(challenge(["role": "centrocampista", "season": "2008-09"]), on: 390).height - 170) < 4)
     }
 
     /// From an iPhone SE to an 18 Pro Max, with the widest values of the calendar and every size of the text.
@@ -145,7 +145,8 @@ struct PlayerTests {
     /// A challenge with this much space between the calendar and the bar of the games.
     @MainActor private func open(_ width: Double, _ height: Double, name: String = "Mateo Retegui", attempts: [String] = [], _ textSize: DynamicTypeSize = .large) async throws -> UIWindow {
         try #require(Self.accessibility != nil)
-        let challenge = try challenge(["player_id": "prova", "name": name])
+        // The longest role: next to it there is no room for the season on an iPhone SE or 13 mini.
+        let challenge = try challenge(["player_id": "prova", "name": name, "role": "centrocampista"])
         let saved = try JSONSerialization.data(withJSONObject: ["attempts": attempts, "guessed": attempts.last == name])
         defer { UserDefaults.standard.removeObject(forKey: Self.progress) }
         // Once, but for the first page of all: the switch takes a moment, and a page opened before stays incomplete.
@@ -185,7 +186,7 @@ struct PlayerTests {
             let card = page[0].frame, panels = page[1...5], ball = panels.reduce(CGRect.null) { $0.union($1.frame) }
             let bar = try #require(page.first { $0.label == "Chi è?" }).frame
             // The numbers come first, also when the ball is above them.
-            #expect(page[0].label.hasPrefix("Attaccante"))
+            #expect(page[0].label.hasPrefix("Centrocampista"))
             #expect(panels.map { String($0.label.prefix { $0 != ":" }) } == ["Piede", "Età", "Nazionalità", "Numero di maglia", "Squadra"])
             #expect(card.minY >= 0 && card.maxY < bar.minY)
             #expect(height < 500 ? card.maxY < ball.minY : ball.minY >= 0 && ball.maxY < card.minY)

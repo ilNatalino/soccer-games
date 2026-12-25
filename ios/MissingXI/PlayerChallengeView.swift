@@ -65,7 +65,7 @@ struct PlayerChallengeView: View {
                 // Card and bar as they are while playing, with the keyboard closed: the rest is for the ball.
                 VStack(spacing: 0) {
                     Color.clear.onGeometryChange(for: CGSize.self) { $0.size } action: { room = $0 }
-                    PlayerCard(challenge: game.challenge, revealed: false).padding(.horizontal, 20)
+                    PlayerCard(challenge: game.challenge, revealed: false, onOneLine: true).padding(.horizontal, 20)
                     Text("Tentativo").font(.callout).padding(.top, 64).padding(.bottom, 6)
                 }
                 .hidden()

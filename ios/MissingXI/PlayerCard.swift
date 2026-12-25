@@ -4,6 +4,8 @@ import SwiftUI
 struct PlayerCard: View {
     let challenge: PlayerChallenge
     let revealed: Bool
+    /// The season next to the title in any case: the size of the ball must not depend on the role.
+    var onOneLine = false
     @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
@@ -12,12 +14,14 @@ struct PlayerCard: View {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
                     title.fixedSize()
-                    Spacer(minLength: 12)
-                    season
+                    Spacer(minLength: 8)
+                    season.lineLimit(1)
                 }
-                VStack(alignment: .leading, spacing: 2) {
-                    title
-                    season
+                if !onOneLine {
+                    VStack(alignment: .leading, spacing: 2) {
+                        title
+                        season
+                    }
                 }
             }
             // The largest numbers that fit. With the accessibility sizes they are in two columns, or in one when the labels are too wide.
