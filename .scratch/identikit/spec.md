@@ -263,7 +263,7 @@ Il nome tecnico, `giocatore`, è diverso da quello che si vede. Così il nome de
 ## Fuori da questa versione
 
 - Streak, jolly, trofei e promemoria di Identikit. Quelli di oggi restano di Missing XI, come deciso nelle spec della [streak](../streak/spec.md) e dei [trofei](../trofei/spec.md).
-- Android, che segue la [sua spec](../app-android/spec.md). I file pubblicati sono già adatti.
+- Android, che ha una spec a parte. I file pubblicati sono già adatti.
 - Portieri, stagione in corso, foto dei calciatori e stemmi.
 - Condivisione del risultato, fila delle ultime sette sfide e immagine di anteprima propria per i link.
 
