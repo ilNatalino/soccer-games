@@ -102,6 +102,8 @@ struct PlayerTests {
     @Test @MainActor func aTapOnTheNoticeOpensMissingXI() throws {
         let empty = try NSKeyedArchiver.archivedData(withRootObject: "", requiringSecureCoding: true)
         let response = try #require(UNNotificationResponse(coder: NSKeyedUnarchiver(forReadingFrom: empty)))
+        let last = UserDefaults.standard.string(forKey: "ultimo-gioco")
+        defer { UserDefaults.standard.set(last, forKey: "ultimo-gioco") }
         UserDefaults.standard.set("giocatore", forKey: "ultimo-gioco")
         NoticeTap.shared.userNotificationCenter(.current(), didReceive: response) {}
         #expect(UserDefaults.standard.string(forKey: "ultimo-gioco") == "missing-xi")

@@ -65,6 +65,24 @@ struct PlayerGameTests {
         #expect(cues.played == Array(repeating: flip, count: 5) + [.groan])
     }
 
+    @Test func withReducedMotionOnlyTheEndingsPlay() throws {
+        let endings: [([String?], Cue)] = [
+            (["Mateo Retegui"], .whistle(perfect: true)),
+            (["Moise Kean", nil, "Mateo Retegui"], .cheer),
+            (["Moise Kean", nil, nil, nil, nil, nil], .groan),
+        ]
+        for (attempts, cue) in endings {
+            defaults.removeObject(forKey: key)
+            let game = try game()
+            for name in attempts {
+                #expect(cues.played.isEmpty)
+                if let name { game.submit(name, animated: false) } else { game.pass(animated: false) }
+            }
+            #expect(game.finished && cues.played == [cue])
+            cues.played = []
+        }
+    }
+
     @Test func aNameAlreadyTriedCostsNothingAndLeavesItsPlaceToAnother() throws {
         let game = try game(), five = suggestions("ma", in: game.names)
         game.submit(five[0])

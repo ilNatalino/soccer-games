@@ -64,21 +64,24 @@ import Observation
         return "\(name.map { "Non è \($0). " } ?? "")Indizio: \(challenge.clues[attempts.count - 1].spoken)."
     }
 
-    func submit(_ name: String) {
-        if !attempts.contains(name) { attempt(name) }
+    /// `animated` is false with «Riduci movimento», as in Missing XI: then a clue makes no sound.
+    func submit(_ name: String, animated: Bool = true) {
+        if !attempts.contains(name) { attempt(name, animated: animated) }
     }
 
-    func pass() { attempt(nil) }
+    func pass(animated: Bool = true) { attempt(nil, animated: animated) }
 
-    private func attempt(_ name: String?) {
+    private func attempt(_ name: String?, animated: Bool) {
         guard !finished else { return }
         attempts.append(name)
         guessed = name == challenge.name
         save()
         if guessed {
             play(attempts.count == 1 ? .whistle(perfect: true) : .cheer)
-        } else {
-            play(finished ? .groan : .flips([.absent], stagger: 0))
+        } else if finished {
+            play(.groan)
+        } else if animated {
+            play(.flips([.absent], stagger: 0))
         }
     }
 }

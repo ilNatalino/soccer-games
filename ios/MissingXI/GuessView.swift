@@ -108,7 +108,7 @@ struct GuessView: View {
                         .font(.system(size: 20, weight: .bold))
                         .foregroundStyle(.white)
                         .frame(width: 48, height: 48)
-                        .background(state.canSubmit(player) ? Color(hex: "#234e9d") : Color.muted.opacity(0.35), in: .rect(cornerRadius: 4))
+                        .background(state.canSubmit(player) ? Color.action : Color.muted.opacity(0.35), in: .rect(cornerRadius: 4))
                 }
                 .disabled(!state.canSubmit(player))
                 .accessibilityLabel("Invia")

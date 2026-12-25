@@ -185,7 +185,7 @@ struct PlayerChallengeView: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 14)
                         .frame(minWidth: 80, minHeight: 48)
-                        .background(validName == nil ? Color.muted.opacity(0.35) : Color(hex: "#234e9d"), in: .rect(cornerRadius: 4))
+                        .background(validName == nil ? Color.muted.opacity(0.35) : Color.action, in: .rect(cornerRadius: 4))
                 }
                 .disabled(validName == nil)
             }
@@ -223,7 +223,7 @@ struct PlayerChallengeView: View {
         if lastAttempt || name == game.challenge.name {
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         }
-        if let name { game.submit(name) } else { game.pass() }
+        if let name { game.submit(name, animated: !reduceMotion) } else { game.pass(animated: !reduceMotion) }
         text = ""
     }
 }

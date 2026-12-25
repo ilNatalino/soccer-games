@@ -25,13 +25,13 @@ private final class Fixtures {}
         #expect(!HowToPlayView.isNeeded(defaults))
     }
 
-    @Test func identikitComesUpUntilItIsClosed() {
+    @Test func playerPanelComesUpUntilItIsClosed() {
         #expect(PlayerHowToPlayView.isNeeded(defaults))
         PlayerHowToPlayView.markSeen(defaults)
         #expect(!PlayerHowToPlayView.isNeeded(defaults))
     }
 
-    @Test func identikitStaysAwayOnceAnAttemptIsMade() throws {
+    @Test func playerPanelStaysAwayOnceAnAttemptIsMade() throws {
         let url = try #require(Bundle(for: Fixtures.self).url(forResource: "giocatore", withExtension: "json"))
         let game = PlayerGame(challenge: try ChallengeFiles.decode(Data(contentsOf: url)), defaults: defaults, play: { _ in })
         game.pass()
