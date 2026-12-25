@@ -5,6 +5,7 @@ import unicodedata
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from random import Random
 from urllib.parse import urlencode
@@ -170,7 +171,7 @@ def match_wikidata(players, wikidata):
     } for item in sorted(items.get(match_key(player['name']), ()))] for player in players}
 
 
-def import_season(key, season):
+def import_season(key, season, careers):
     path = DATA / f'{season}.json'
     record = read_json(path, {'season': season, 'profiles': {}, 'shots': {}, 'lineups': {}})
     cost = missing_cost(record)
@@ -191,8 +192,9 @@ def import_season(key, season):
     for player in players:
         player_id = player['player_id']
         if player_id not in record['profiles']:
-            rows = fetch('get_player', player_id=player_id)['seasons']
-            record['profiles'][player_id] = [row for row in rows if row['season'] == season]
+            if player_id not in careers:
+                careers[player_id] = fetch('get_player', player_id=player_id)['seasons']
+            record['profiles'][player_id] = [row for row in careers[player_id] if row['season'] == season]
             save_json(path, record)
         if player_id not in record['shots']:
             shot_map = fetch('get_shot_map', player=player_id, season=season)
@@ -206,10 +208,12 @@ def import_season(key, season):
         if game_id is None:
             break
         try:
-            match = fetch('get_lineups', game_id=game_id)
+            answer = request_data('get_lineups', key, game_id=game_id)
         except ValueError:
+            # It does not exist. A broken answer stops the import instead, and is asked for again.
             record['lineups'][game_id] = None
         else:
+            match = json.loads(answer)['data']
             record['lineups'][game_id] = {
                 'teams': {team['team_id']: team['name'] for team in (match['game']['home'], match['game']['away'])},
                 'jerseys': {
@@ -229,6 +233,10 @@ def import_season(key, season):
 
 def check_overrides(overrides):
     for key, fields in overrides.items():
+        if not re.fullmatch(r'[0-9]+(:[0-9]{4}-[0-9]{2})?', key):
+            raise ValueError(f'correzione non ammessa: la chiave {key!r} deve essere player_id o player_id:2024-25')
+        if not isinstance(fields, dict):
+            raise ValueError(f'correzione non ammessa per {key}: {fields!r} non è un oggetto')
         for field, value in fields.items():
             if field not in OVERRIDES or not OVERRIDES[field](value):
                 raise ValueError(f'correzione non ammessa per {key}: {field} = {value!r}')
@@ -332,11 +340,13 @@ def build(records, overrides):
                 continue
             bonus = (3 * facts['goals'] + facts['assists'] - 0.5 * facts['yellow_cards']
                      - facts['red_cards'] - 3 * facts['penalties_missed'])
+            # Not round(), which makes 0.72 of 14.5 / 20: a person with a calculator reads 0.725.
+            average = (Decimal(bonus) / facts['appearances']).quantize(Decimal('0.01'), ROUND_HALF_UP)
             age = season - facts.pop('birth_year')
             challenges[key] = {
                 **facts, 'player_id': player_id, 'name': names[player_id], 'season': label, 'age': age,
                 'bonus': int(bonus) if bonus == int(bonus) else bonus,
-                'bonus_per_game': round(bonus / facts['appearances'], 2),
+                'bonus_per_game': float(average),
             }
     return challenges, sorted(set(names.values()), key=lambda name: (without_accents(name), name)), review
 
@@ -361,6 +371,7 @@ def fill_calendar(calendar, challenges, today):
 
 
 def publish(today, overrides):
+    """Save the published files and return the days, from today on, with no challenge to play."""
     records = {int(path.stem): read_json(path, None) for path in DATA.glob('*.json')}
     records = {season: record for season, record in records.items() if 'wikidata' in record}
     challenges, names, review = build(records, overrides)
@@ -369,6 +380,8 @@ def publish(today, overrides):
     for name, content in (('challenges', challenges), ('names', names), ('review', review), ('calendar', calendar)):
         save_json(PUBLIC / f'{name}.json', content)
     print(f'{len(challenges)} sfide complete, {len(review)} con dubbi in review.json.')
+    days = [(today + timedelta(days=offset)).isoformat() for offset in range(9)]
+    return [day for day in days if calendar.get(day) not in challenges]
 
 
 def main():
@@ -386,9 +399,16 @@ def main():
     try:
         overrides = read_json(PUBLIC / 'overrides.json', {})
         check_overrides(overrides)
-        for season in args.seasons:
-            import_season(key, season)
-        publish(today, overrides)
+        # Every season of the players already asked for: a profile is paid for once.
+        careers = {}
+        try:
+            for season in args.seasons:
+                import_season(key, season, careers)
+        finally:
+            # Also when the import stops: the seasons already finished are paid for.
+            empty = publish(today, overrides)
+        if empty:
+            raise ValueError(f'nessuna sfida per {", ".join(empty)}')
     except (AttributeError, KeyError, TypeError, ValueError, RuntimeError, OSError) as error:
         parser.exit(1, f'Importazione calciatori fallita: {error}\n')
     return 0

@@ -56,6 +56,19 @@ def retegui_record(position='Center Left Forward', rows=None, shots=None, wikida
     }
 
 
+def season_of(count):
+    """As many footballers, each with a complete challenge."""
+    ids = [str(number) for number in range(count)]
+    return {
+        'goals': [row(player_id, 25) for player_id in ids],
+        'assists': [row(player_id, 8) for player_id in ids],
+        'profiles': dict.fromkeys(ids, [profile()]),
+        'shots': dict.fromkeys(ids, [shot('right_foot', 'goal')] * 25),
+        'lineups': {'712483': {'teams': {'105': 'Atalanta'}, 'jerseys': dict.fromkeys(ids, '9')}},
+        'wikidata': dict.fromkeys(ids, [candidate(nationalities=['Italia'])]),
+    }
+
+
 def build(record, overrides=FIXES):
     return import_players.build({2024: record}, overrides)
 
@@ -88,6 +101,12 @@ class RuleTests(unittest.TestCase):
                                 shots=[*[shot('right_foot', 'goal')] * 15])
         self.assertEqual(build(record)[0][KEY]['bonus'], 43.5)
 
+    def test_rounds_the_average_like_a_person(self):
+        record = retegui_record(rows=[profile(appearances=20, goals=5, assists=0, yellow_cards=1)],
+                                shots=[shot('right_foot', 'goal')] * 5)
+        challenge = build(record)[0][KEY]
+        self.assertEqual((challenge['bonus'], challenge['bonus_per_game']), (14.5, 0.73))
+
     def test_leaves_doubts_empty_and_says_why(self):
         cases = [
             ('role', dict(position='Center Left Midfielder'), 'Center Left Midfielder'),
@@ -100,6 +119,7 @@ class RuleTests(unittest.TestCase):
             ('birth_year', dict(wikidata=[candidate(), candidate(id='Q2', birth_years=[2001])]), '2 omonimi'),
             ('birth_year', dict(wikidata=[candidate(birth_years=[1999, 2000])]), '1999, 2000'),
             ('jersey', dict(jersey=None), 'non trovato'),
+            ('team', dict(shots=[]), 'non trovata'),
             ('penalties_scored', dict(rows=[profile(goals=26)]), 'tiri 25, profilo 26'),
             ('appearances', dict(rows=[]), '0 righe'),
             ('appearances', dict(rows=[profile(), profile()]), '2 righe'),
@@ -206,7 +226,9 @@ class CommandTests(unittest.TestCase):
         self.public = root / 'public'
         self.calls = []
         self.credits = 2000
+        self.seasons = (2024,)
         self.failing = None
+        self.broken_lineup = None
         for patcher in (
             patch.multiple(import_players, DATA=self.data, PUBLIC=self.public),
             patch.object(import_players, 'request_data', side_effect=self.api),
@@ -222,16 +244,19 @@ class CommandTests(unittest.TestCase):
             raise RuntimeError(f'StrikerAPI: HTTP 500 per {tool}.')
         self.calls.append(tool)
         if tool == 'get_leaders':
-            self.assertEqual((params['season'], params['min_games'], params['limit']), (2024, 20, 100))
+            self.assertIn(params['season'], self.seasons)
+            self.assertEqual((params['min_games'], params['limit']), (20, 100))
             value = 25 if params['stat'] == 'goals' else 8
             data = {'leaders': [row(RETEGUI, value, name='Mateo Retegui'), row('2', 1, name='Due')]}
         elif tool == 'get_player':
             data = {'seasons': [profile(), profile(season=2023)]}
         elif tool == 'get_shot_map':
-            self.assertEqual(params['season'], 2024)
+            self.assertIn(params['season'], self.seasons)
             game_id = 'missing' if params['player'] == '2' else '712483'
             data = {'shots': [{**one, 'game_id': game_id} for one in retegui_shots()],
                     'unlocated_shots': None if params['player'] == '2' else 4}
+        elif self.broken_lineup:
+            return self.broken_lineup
         elif params['game_id'] == 'missing':
             raise ValueError('formazione non disponibile')
         else:
@@ -248,18 +273,26 @@ class CommandTests(unittest.TestCase):
 
     def run_command(self, *arguments):
         output, errors = StringIO(), StringIO()
-        with patch('sys.argv', ['import_players.py', *arguments]), redirect_stdout(output), redirect_stderr(errors):
+        with patch('sys.argv', ['import_players.py', *arguments]), redirect_stdout(output), redirect_stderr(errors), \
+                patch.object(import_players, 'datetime') as clock:
+            clock.now.return_value.date.return_value = TODAY
             try:
                 code = import_players.main()
             except SystemExit as stop:
                 code = stop.code
         return code, output.getvalue() + errors.getvalue()
 
+    def run_to_the_end(self, *arguments):
+        """All goes well: the only complaint is about the empty days, which one challenge or none cannot fill."""
+        code, output = self.run_command(*arguments)
+        self.assertEqual(code, 1)
+        self.assertIn('Importazione calciatori fallita: nessuna sfida per ', output)
+
     def read(self, name):
         return json.loads((self.public / name).read_bytes())
 
     def test_a_finished_season_costs_nothing_again(self):
-        self.assertEqual(self.run_command('--seasons', '2024')[0], 0)
+        self.run_to_the_end('--seasons', '2024')
         self.assertEqual(sorted(self.calls), sorted([
             *['get_leaders'] * 2, *['get_player'] * 2, *['get_shot_map'] * 2, *['get_lineups'] * 2,
         ]))
@@ -270,7 +303,7 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(self.read('names.json'), ['Due', 'Mateo Retegui'])
         self.calls.clear()
         self.credits = 0
-        self.assertEqual(self.run_command('--seasons', '2024')[0], 0)
+        self.run_to_the_end('--seasons', '2024')
         self.assertEqual(self.calls, [])
 
     def test_resumes_after_an_error(self):
@@ -279,13 +312,64 @@ class CommandTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn('HTTP 500', output)
         self.assertEqual(sorted(self.calls), ['get_leaders', 'get_leaders', 'get_player'])
-        self.assertEqual(self.run_command()[0], 0)
+        self.run_to_the_end()
         self.assertEqual(self.read('review.json'), {})
         self.calls.clear()
         self.failing = None
-        self.assertEqual(self.run_command('--seasons', '2024')[0], 0)
+        self.run_to_the_end('--seasons', '2024')
         self.assertEqual(sorted(self.calls),
                          ['get_lineups', 'get_lineups', 'get_player', 'get_shot_map', 'get_shot_map'])
+
+    def test_asks_again_for_a_lineup_that_came_broken(self):
+        for answer in (b'{"data": {"game": {"home"', b'{"data": {}}'):
+            with self.subTest(answer=answer):
+                self.broken_lineup = answer
+                code, output = self.run_command('--seasons', '2024')
+                self.assertEqual(code, 1)
+                self.assertNotIn('nessuna sfida per', output)
+                self.assertEqual(json.loads((self.data / '2024.json').read_bytes())['lineups'], {})
+        self.broken_lineup = None
+        self.calls.clear()
+        self.run_to_the_end('--seasons', '2024')
+        self.assertEqual(self.calls, ['get_lineups', 'get_lineups'])
+
+    def test_pays_once_for_a_player_of_more_seasons(self):
+        self.seasons = (2024, 2023)
+        self.run_to_the_end('--seasons', '2024', '2023')
+        self.assertEqual(self.calls.count('get_player'), 2)
+        for season in self.seasons:
+            record = json.loads((self.data / f'{season}.json').read_bytes())
+            self.assertEqual(record['profiles'], dict.fromkeys((RETEGUI, '2'), [profile(season=season)]))
+
+    def test_publishes_the_finished_seasons_when_the_import_stops(self):
+        self.public.mkdir()
+        (self.public / 'overrides.json').write_text(json.dumps(FIXES))
+        with patch.object(import_players, 'credits_remaining', side_effect=[910, 860]):
+            code, output = self.run_command('--seasons', '2024', '2023')
+        self.assertEqual(code, 1)
+        self.assertIn('Importazione calciatori fallita: saldo di 860 crediti', output)
+        self.assertNotIn('nessuna sfida per', output)
+        self.assertEqual(list(self.read('challenges.json')), [KEY])
+
+    def test_fails_when_a_day_from_today_on_has_no_challenge(self):
+        self.data.mkdir()
+        self.public.mkdir()
+        gone = 'sparita:2023-24'
+        for challenges, calendar, empty in (
+            (16, {}, None),
+            (14, {}, '2027-01-11, 2027-01-12'),
+            (16, {'2027-01-03': gone}, None),
+            (16, {'2027-01-04': gone, '2027-01-12': gone}, '2027-01-04, 2027-01-12'),
+        ):
+            with self.subTest(challenges=challenges, calendar=calendar):
+                (self.data / '2024.json').write_text(json.dumps(season_of(challenges)))
+                (self.public / 'calendar.json').write_text(json.dumps(calendar))
+                code, output = self.run_command()
+                self.assertEqual(code, 1 if empty else 0)
+                if empty:
+                    self.assertIn(f'Importazione calciatori fallita: nessuna sfida per {empty}\n', output)
+                self.assertEqual(len(self.read('challenges.json')), challenges)
+                self.assertEqual(len(self.read('calendar.json')), challenges)
 
     def test_does_not_start_below_the_reserve(self):
         self.credits = 909
@@ -294,7 +378,7 @@ class CommandTests(unittest.TestCase):
         self.assertIn('500', output)
         self.assertEqual(self.calls, [])
         self.credits = 910
-        self.assertEqual(self.run_command('--seasons', '2024')[0], 0)
+        self.run_to_the_end('--seasons', '2024')
 
     def test_rejects_unfinished_seasons(self):
         for season in ('2011', '2999'):
@@ -303,11 +387,18 @@ class CommandTests(unittest.TestCase):
 
     def test_stops_on_a_wrong_override_before_spending(self):
         self.public.mkdir()
-        (self.public / 'overrides.json').write_text(json.dumps({RETEGUI: {'role': 'portiere'}}))
-        code, output = self.run_command('--seasons', '2024')
-        self.assertEqual(code, 1)
-        self.assertIn('role', output)
-        self.assertEqual(self.calls, [])
+        for overrides, reason in (
+            ({RETEGUI: {'role': 'portiere'}}, 'role'),
+            ({RETEGUI: 'destro'}, f"per {RETEGUI}: 'destro' non è un oggetto"),
+            ({f'{RETEGUI}:2024': {'foot': 'destro'}}, f"la chiave '{RETEGUI}:2024' deve essere"),
+            ({f'{KEY} ': {'foot': 'destro'}}, f"la chiave '{KEY} ' deve essere"),
+        ):
+            with self.subTest(overrides=overrides):
+                (self.public / 'overrides.json').write_text(json.dumps(overrides))
+                code, output = self.run_command('--seasons', '2024')
+                self.assertEqual(code, 1)
+                self.assertIn(reason, output)
+                self.assertEqual(self.calls, [])
 
     def test_without_seasons_needs_no_key_and_no_network(self):
         self.data.mkdir()
@@ -319,7 +410,7 @@ class CommandTests(unittest.TestCase):
                 patch.object(import_players, 'request_data', side_effect=refuse), \
                 patch.object(import_players, 'fetch_wikidata', side_effect=refuse), \
                 patch.object(import_players, 'urlopen', side_effect=refuse):
-            self.assertEqual(self.run_command()[0], 0)
+            self.run_to_the_end()
         self.assertEqual(list(self.read('challenges.json')), [KEY])
         self.assertEqual(list(self.read('calendar.json').values()), [KEY])
         self.assertEqual(self.read('names.json'), ['Mateo Retegui'])
