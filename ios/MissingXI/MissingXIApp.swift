@@ -20,7 +20,10 @@ struct RootView: View {
     @State private var missingXI = GameDay { ChallengeFiles.saved($0) }
     @State private var player = GameDay { ChallengeFiles.savedPlayer($0) }
     @State private var splash = true
+    // Not `!splash`, which turns true while the animation is still fading out.
+    @State private var opened = false
     @State private var explaining = false
+    @State private var explainingPlayer = false
 
     var body: some View {
         TabView(selection: $game) {
@@ -30,7 +33,7 @@ struct RootView: View {
             .tabItem { Label("Missing XI", systemImage: "tshirt.fill") }
             .tag(Game.missingXI)
             GameScreen(name: "Identikit", wordmark: ("IDENTI", "KIT"), leading: EmptyView(), today: today, day: $player) { challenge in
-                PlayerChallengeView(challenge: challenge).id(challenge.date)
+                PlayerChallengeView(challenge: challenge) { explainingPlayer = true }.id(challenge.date)
             }
             .tabItem { Label("Identikit", systemImage: "person.fill.questionmark") }
             .tag(Game.player)
@@ -38,12 +41,17 @@ struct RootView: View {
         .overlay {
             if splash {
                 SplashView {
-                    withAnimation(.easeOut(duration: 0.25).delay(0.4)) { splash = false } completion: { explaining = HowToPlayView.isNeeded() }
+                    withAnimation(.easeOut(duration: 0.25).delay(0.4)) { splash = false } completion: {
+                        opened = true
+                        explainIfNeeded()
+                    }
                 }
             }
         }
         // Seen once closed, also by dragging it down.
         .sheet(isPresented: $explaining, onDismiss: { HowToPlayView.markSeen() }) { HowToPlayView() }
+        .sheet(isPresented: $explainingPlayer, onDismiss: { PlayerHowToPlayView.markSeen() }) { PlayerHowToPlayView() }
+        .onChange(of: game) { if opened { explainIfNeeded() } }
         // On every opening and return to the foreground: a new day, then the saved file at once, then the download.
         .task(id: scenePhase) {
             guard scenePhase == .active else { return }
@@ -70,11 +78,20 @@ struct RootView: View {
         .onChange(of: NoticeTap.shared.count) {
             missingXI.selected = nil
             explaining = false
+            explainingPlayer = false
         }
         // While the app stays open, «Oggi» moves on at Rome's midnight.
         .task(id: today) {
             try? await Task.sleep(for: .seconds(ChallengeFiles.nextMidnight().timeIntervalSinceNow))
             refreshToday()
+        }
+    }
+
+    /// The panel of the game on screen, if its player has never closed it.
+    private func explainIfNeeded() {
+        switch game {
+        case .missingXI: explaining = HowToPlayView.isNeeded()
+        case .player: explainingPlayer = PlayerHowToPlayView.isNeeded()
         }
     }
 
@@ -162,6 +179,8 @@ struct CalendarView: View {
 
 extension Color {
     static let navy = Color(hex: "#112238")
+    /// The blue of the main button.
+    static let action = Color(hex: "#234e9d")
     static let ink = Color(hex: "#172333")
     static let muted = Color(hex: "#53647a")
     static let page = Color(hex: "#f4f6f8")

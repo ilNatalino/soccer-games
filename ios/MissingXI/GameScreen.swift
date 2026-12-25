@@ -110,7 +110,7 @@ struct GameScreen<T, Leading: View, Content: View>: View {
 
 /// The links at the bottom of every game, in a column when large text leaves no room for the row.
 struct GameLinks: View {
-    var howToPlay: (() -> Void)?
+    let howToPlay: () -> Void
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
@@ -123,7 +123,7 @@ struct GameLinks: View {
 
     // App Review wants the privacy policy reachable from inside the app.
     @ViewBuilder private var links: some View {
-        if let howToPlay { Button("Come si gioca", action: howToPlay) }
+        Button("Come si gioca", action: howToPlay)
         Link("Supporto", destination: ChallengeFiles.baseURL.appending(path: "supporto.html"))
         Link("Privacy", destination: ChallengeFiles.baseURL.appending(path: "privacy.html"))
     }

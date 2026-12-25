@@ -16,7 +16,12 @@ struct PlayerChallengeView: View {
 
     private static let line = Color(hex: "#dce2e9"), border = Color(hex: "#8898ac")
 
-    init(challenge: PlayerChallenge) { _game = State(initialValue: PlayerGame(challenge: challenge)) }
+    let howToPlay: () -> Void
+
+    init(challenge: PlayerChallenge, howToPlay: @escaping () -> Void) {
+        _game = State(initialValue: PlayerGame(challenge: challenge))
+        self.howToPlay = howToPlay
+    }
 
     private var options: [String] { editing && text != chosen ? suggestions(text, in: game.names) : [] }
     private var validName: String? { matchingName(text, in: game.names) }
@@ -30,7 +35,7 @@ struct PlayerChallengeView: View {
                     PlayerCard(challenge: game.challenge, revealed: game.finished)
                     clues
                     if !game.wrongNames.isEmpty { triedNames }
-                    GameLinks()
+                    GameLinks(howToPlay: howToPlay)
                 }
                 .padding()
                 .id("top")
@@ -87,12 +92,7 @@ struct PlayerChallengeView: View {
                             .frame(minHeight: 36)
                             .transition(TurningTile().animation(reduceMotion ? nil : .easeOut(duration: 0.25)))
                     } else {
-                        Text("?")
-                            .fontWeight(.bold)
-                            .foregroundStyle(.white)
-                            .frame(minWidth: 44, minHeight: 36)
-                            .background(Feedback.absent.color, in: .rect(cornerRadius: 4))
-                            .transition(.identity)
+                        CoveredClue().transition(.identity)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -225,6 +225,17 @@ struct PlayerChallengeView: View {
         }
         if let name { game.submit(name) } else { game.pass() }
         text = ""
+    }
+}
+
+/// The tile of a clue still to find.
+struct CoveredClue: View {
+    var body: some View {
+        Text("?")
+            .fontWeight(.bold)
+            .foregroundStyle(.white)
+            .frame(minWidth: 44, minHeight: 36)
+            .background(Feedback.absent.color, in: .rect(cornerRadius: 4))
     }
 }
 
