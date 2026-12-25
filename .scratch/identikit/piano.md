@@ -221,10 +221,11 @@ export function shirtStyle(palette: ShirtPalette | undefined): Record<string, st
 **Interfaccia usata:** `suggestions`, `matchingName`, `playerNames`; da `sound.ts` `flips`, `cheer`, `groan`, `finalWhistle`.
 
 - Il campo ha etichetta visibile «Chi è?» e segue il modello ARIA «combobox» con elenco: `role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`, opzioni con `role="option"`. L'aspetto maiuscolo e spaziato degli `input` di Missing XI qui non serve.
-- L'elenco si apre sotto il campo sul computer e sopra il campo sotto i 760px, sovrapposto al resto della pagina.
+- Sul computer la zona per giocare (campo, «Invia», tentativo, «Passa») sta in cima alla colonna destra, sopra gli indizi, e l'elenco si apre sotto il campo. Sotto i 760px resta attaccata in fondo allo schermo mentre la pagina scorre, e l'elenco si apre sopra il campo. In tutti e due i casi l'elenco si sovrappone al resto della pagina.
+- A sfida conclusa titolo e frase prendono il posto della zona per giocare. Sotto i 760px stanno invece in cima, sopra la figurina scoperta.
 - Dopo un errore il campo si svuota e resta attivo, e una regione `aria-live="polite"` dice «Non è Moise Kean. Indizio: età 25 anni.». Dopo un «Passa» dice solo l'indizio. Le parole degli indizi sono: «piede destro», «età 25 anni», «nazionalità Italia», «maglia numero 32», «squadra Atalanta».
 - Suoni: indizio scoperto `flips(['absent'], 0)`; indovinato al primo tentativo `finalWhistle(true)`, più tardi `cheer()`; nome rivelato `groan()`.
-- A sfida conclusa il titolo riceve il fuoco, come in Missing XI, e al posto del campo ci sono titolo e frase. Gli indizi sono tutti scoperti.
+- A sfida conclusa il titolo riceve il fuoco, come in Missing XI, e gli indizi sono tutti scoperti.
 - Un salvataggio illeggibile o di forma sbagliata si ignora, e un browser che non permette di salvare non ferma il gioco.
 
 **Passi**
