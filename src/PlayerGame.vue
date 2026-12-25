@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onScopeDispose, ref, useTemplateRef, watch } from 'vue'
+import PlayerBall from './PlayerBall.vue'
 import PlayerCard from './PlayerCard.vue'
 import { matchingName, suggestions } from './name-search'
 import { playerNames, type PlayerChallenge } from './player-challenge'
@@ -13,7 +14,8 @@ const twoColumns = window.matchMedia('(min-width: 761px)')
 const progressKey = `giocatore:${challenge.player_id}:${challenge.season}:v1`
 const clues = [
   { label: 'Piede', value: challenge.foot },
-  { label: 'Età', value: `${challenge.age} anni (${challenge.birth_year})`, spoken: `${challenge.age} anni, nato nel ${challenge.birth_year}` },
+  // On one line of its panel, with the year below.
+  { label: 'Età', value: `${challenge.age}\u00a0anni`, note: `(${challenge.birth_year})`, spoken: `${challenge.age} anni, nato nel ${challenge.birth_year}` },
   { label: 'Nazionalità', value: challenge.nationality },
   { label: 'Numero di maglia', value: challenge.jersey },
   { label: 'Squadra', value: challenge.team.name },
@@ -44,7 +46,7 @@ const validName = computed(() => matchingName(text.value, names.value))
 const playArea = useTemplateRef<HTMLFormElement>('playArea')
 const field = useTemplateRef<HTMLInputElement>('field')
 const heading = useTemplateRef<HTMLHeadingElement>('heading')
-const clueList = useTemplateRef<HTMLUListElement>('clueList')
+const ball = useTemplateRef<InstanceType<typeof PlayerBall>>('ball')
 const optionList = useTemplateRef<HTMLUListElement>('optionList')
 
 // On a computer the suggestions open under the field, and in a low window they would end out of sight.
@@ -52,6 +54,21 @@ watch(options, async () => {
   await nextTick()
   if (twoColumns.matches) optionList.value?.scrollIntoView({ block: 'nearest' })
 })
+
+// A phone's keyboard covers the end of the window, and only the visual viewport knows: the play area stays above it.
+const keyboard = ref(0)
+const covered = ref(0)
+function measureKeyboard() {
+  const { offsetTop, height, scale } = window.visualViewport!
+  // A page enlarged with the fingers is not covered: it only shows a part of itself.
+  keyboard.value = scale > 1 ? 0 : Math.max(0, document.documentElement.clientHeight - height)
+  // While the keyboard goes down, Safari gives a negative offset.
+  covered.value = Math.max(0, keyboard.value - Math.max(0, offsetTop))
+}
+for (const event of ['resize', 'scroll']) {
+  window.visualViewport!.addEventListener(event, measureKeyboard)
+  onScopeDispose(() => window.visualViewport!.removeEventListener(event, measureKeyboard))
+}
 
 function restoreProgress() {
   try {
@@ -130,18 +147,17 @@ async function play(name: string) {
   }
   await nextTick()
   heading.value?.focus({ preventScroll: true })
-  const news = heading.value ?? clueList.value!.children[discovered.value - 1]
-  news.scrollIntoView({ block: 'nearest' })
-  // On a phone the play area can still cover the clue: scrollIntoView ignores it, and in Safari the keyboard under it too.
+  const news = heading.value ?? ball.value!.$el.querySelectorAll('li')[discovered.value - 1]
+  // On a phone the play area can cover the clue: scrollIntoView ignores it, and in Safari the keyboard under it too.
   if (playArea.value && getComputedStyle(playArea.value).position === 'sticky') {
-    const hidden = news.getBoundingClientRect().bottom - playArea.value.getBoundingClientRect().top
-    if (hidden > 0) window.scrollBy(0, hidden)
+    window.scrollBy(0, Math.max(0, news.getBoundingClientRect().bottom - playArea.value.getBoundingClientRect().top))
   }
+  news.scrollIntoView({ block: 'nearest' })
 }
 </script>
 
 <template>
-  <div class="game-layout player-layout">
+  <div class="game-layout player-layout" :style="{ '--keyboard': `${keyboard}px`, '--covered': `${covered}px` }">
     <PlayerCard :challenge="challenge" :revealed="finished" />
 
     <div v-if="finished" class="player-ending">
@@ -186,13 +202,7 @@ async function play(name: string) {
       <p class="visually-hidden" aria-live="polite">{{ outcome }}</p>
     </form>
 
-    <ul ref="clueList" class="clues" aria-label="Indizi">
-      <li v-for="({ label, value }, index) in clues" :key="label">
-        <span :aria-hidden="index >= discovered || undefined">{{ label }}</span>
-        <span v-if="index < discovered" class="clue-value" :class="{ turning: index >= discoveredBefore }">{{ value }}</span>
-        <span v-else class="letter absent" role="img" :aria-label="`${label}: da scoprire`">?</span>
-      </li>
-    </ul>
+    <PlayerBall ref="ball" :clues="clues" :discovered="discovered" :known="discoveredBefore" />
     <!-- Without bullets, Safari needs the role to read the name of the list. -->
     <ul v-if="wrongNames.length" class="tried-names" role="list" aria-label="Nomi già provati">
       <li v-for="name in wrongNames" :key="name"><span aria-hidden="true">×</span> {{ name }}</li>

@@ -71,6 +71,10 @@ _Avoid_: Scheda, che è «Come si gioca».
 Un dato sul calciatore che si scopre a ogni errore, sempre in quest'ordine: piede, età con l'anno di nascita, nazionalità, numero di maglia, squadra. A sfida conclusa si leggono tutti.
 _Avoid_: Suggerimento, che è un nome proposto mentre si scrive.
 
+**Pannello**:
+Una delle cinque parti del pallone di Identikit, ognuna con un indizio: bianca con il «?» finché è da scoprire, azzurra dopo. Con il testo molto grande al posto del pallone ci sono cinque righe.
+_Avoid_: Casella, che è il quadrato bianco dietro il pallone.
+
 **Bonus e malus**:
 Il totale della stagione sulla figurina: gol +3, anche su rigore, assist +1, cartellino giallo −0,5, cartellino rosso −1. La doppia ammonizione vale un rosso. Sulla figurina si legge anche la media a partita.
 _Avoid_: Fantamedia, voto.

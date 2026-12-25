@@ -5,11 +5,11 @@
 .challenge-picker a:hover { background: #ffffff1f; }
 .challenge-picker a[aria-current] { color: #112238; border-color: #8fb7ff; background: #8fb7ff; font-weight: 700; }
 .challenge-unavailable { margin-top: 32px; text-align: center; }
-/* The clues on the left and the rest on the right, centred in the height that the header and the calendar leave.
+/* The ball on the left and the rest on the right, centred in the height that the header and the calendar leave.
    The names already tried have room for two lines from the start: when they arrive, the field stays where it is. */
 .player-layout { grid-template-rows: 1fr auto auto minmax(calc(2.75rem + 16px), auto) 1fr; min-height: calc(100svh - 196px); margin-top: 0; }
 .player-layout > * { grid-column: 2; }
-.player-layout .clues { grid-area: 1 / 1 / -1; align-self: center; }
+.player-layout .player-ball { grid-area: 1 / 1 / -1; align-self: center; }
 .player-card { --largest: 3.5rem; --largest-title: 2.5rem; --gap: 18px; grid-row: 2; container-type: inline-size; color: #c9d5e6; }
 :is(.player-play, .player-ending) { grid-row: 3; margin-top: 36px; }
 .tried-names { grid-row: 4; margin-top: 16px; }
@@ -46,16 +46,60 @@
 }
 .player-bookings i + i { color: white; background: #ce2b37; }
 .player-bookings .double { font-size: calc(var(--number) * .46); }
+/* The five panels of the ball in the app's icon are the clues. Everything in the scene is measured in --r, the radius:
+   the numbers are those of .scratch/identikit-grafica/spec.md. */
+.player-ball { --r: clamp(114px, (100svh - 196px) / 2.52, min(200px, 19.5vw)); container-type: inline-size; }
 .clues { margin: 0; padding: 0; list-style: none; }
-.clues li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; padding: 8px 0; }
-.clues li + li { border-top: 1px solid #5b7296; }
-.clues li > :last-child { margin-left: auto; }
-.clues .letter { flex: none; width: 2.75rem; height: 2.25rem; border: 0; color: #112238; background: white; }
-/* As tall as the tile it replaces. */
-.clue-value { padding: .375rem 0; color: #8fb7ff; font-weight: 700; text-align: right; }
-.clue-value.turning { animation: turn-clue 250ms ease-out; }
+.clues li:nth-child(1) { --x: -.757; --y: -.88; --w: .729; --h: .734; --middle: -.385; --centre: -.54; --room: .62; --tallest: .165; --outline: polygon(54.9% 100%, 8.3% 85%, 0 49.4%, 5.7% 41.7%, 13% 33.4%, 21.1% 25.7%, 29.9% 18.8%, 39.2% 12.6%, 49.1% 7.4%, 59.4% 3%, 68.5% 0, 100% 18.9%, 100% 67.5%); }
+.clues li:nth-child(2) { --x: .028; --y: -.88; --w: .729; --h: .734; --middle: .37; --centre: -.5; --room: .62; --tallest: .155; --outline: polygon(45.1% 100%, 91.7% 85%, 100% 49.4%, 94.3% 41.7%, 87% 33.4%, 78.9% 25.7%, 70.1% 18.8%, 60.8% 12.6%, 50.9% 7.4%, 40.6% 3%, 31.5% 0, 0 18.9%, 0 67.5%); }
+.clues li:nth-child(3) { --x: .248; --y: -.202; --w: .668; --h: .786; --middle: .58; --centre: .18; --room: .56; --tallest: .15; --outline: polygon(18.8% 14%, 69.7% 0, 100% 22.4%, 100% 31.3%, 98.9% 41.6%, 96.7% 51.8%, 93.4% 61.8%, 89.1% 71.6%, 83.8% 80.9%, 77.6% 89.9%, 71.4% 97.1%, 31.4% 100%, 0 63.2%); }
+.clues li:nth-child(4) { --x: -.413; --y: .327; --w: .826; --h: .59; --middle: 0; --centre: .64; --room: .5; --tallest: .21; --outline: polygon(74.6% 0, 100% 49%, 87.4% 90.8%, 79.3% 94.5%, 69.7% 97.5%, 59.9% 99.4%, 50% 100%, 40.1% 99.4%, 30.3% 97.5%, 20.7% 94.5%, 12.6% 90.8%, 0 49%, 25.4% 0); }
+.clues li:nth-child(5) { --x: -.916; --y: -.202; --w: .668; --h: .786; --middle: -.58; --centre: .18; --room: .56; --tallest: .15; --outline: polygon(81.2% 14%, 30.3% 0, 0 22.4%, 0 31.3%, 1.1% 41.6%, 3.3% 51.8%, 6.6% 61.8%, 10.9% 71.6%, 16.2% 80.9%, 22.4% 89.9%, 28.6% 97.1%, 68.6% 100%, 100% 63.2%); }
+.clue-value, .clue-cover { font-weight: 800; }
 @keyframes turn-clue {
   from { transform: rotateX(90deg); border-radius: 4px; color: #112238; background: white; }
+}
+@container (width >= 19rem) {
+  .scene { position: relative; height: calc(var(--r) * 2.52); overflow-x: clip; }
+  .tile, .scene::before, .scene::after {
+    position: absolute;
+    top: calc(var(--r) * .06);
+    left: calc(50% - var(--r) * 1.1);
+    width: calc(var(--r) * 2.2);
+    height: calc(var(--r) * 2.2);
+    border-radius: calc(var(--r) * .36);
+    background: white;
+    box-shadow: 0 calc(var(--r) * .19) #c9d2de;
+    transform: rotate(3deg);
+  }
+  .scene::before { background: #009246; box-shadow: 0 calc(var(--r) * .19) #006b33; transform: translateX(calc(var(--r) * -2.4)) rotate(-6deg); }
+  .scene::after { background: #ce2b37; box-shadow: 0 calc(var(--r) * .19) #9e1f29; transform: translateX(calc(var(--r) * 2.4)) rotate(-4deg); }
+  .clues { position: absolute; inset: calc(var(--r) * .1); border-radius: 50%; background: #112238; }
+  .clues li { position: absolute; top: calc(var(--r) * (1 + var(--y))); left: calc(var(--r) * (1 + var(--x))); width: calc(var(--r) * var(--w)); height: calc(var(--r) * var(--h)); }
+  /* Each line is as tall as its capitals, which lie in its middle: the gaps are between the letters. */
+  .panel { display: grid; place-content: center; row-gap: calc(var(--r) * .04); height: 100%; clip-path: var(--outline); color: #112238; background: white; font-size: max(11px, var(--r) * .093); font-weight: 500; line-height: .705; text-align: center; white-space: nowrap; }
+  .panel.discovered { background: #8fb7ff; }
+  .panel.turning { animation: turn-clue 250ms ease-out; }
+  .panel > * { position: relative; top: calc(var(--r) * (var(--centre) - var(--y) - var(--h) / 2)); left: calc(var(--r) * (var(--middle) - var(--x) - var(--w) / 2)); }
+  .panel > * > * { display: block; }
+  .panel span + span { margin-top: .37em; }
+  .clues li:nth-child(3) .clue-label { --middle: .605; }
+  .clues li:nth-child(5) .clue-label { --middle: -.605; }
+  .clue-cover { font-size: calc(var(--r) * .25); }
+  .clue-value { font-size: calc(var(--r) * min(var(--tallest), var(--room) / var(--width))); letter-spacing: -.03em; }
+  .clue-value.halved { --room: .51; --tallest: .11; }
+  .clue-value small { margin-top: calc(var(--r) * .04); font-size: max(11px, var(--r) * .093); font-weight: 500; letter-spacing: normal; }
+}
+/* With a very large text the clues are in rows. */
+@container (width < 19rem) {
+  .clues li + li { border-top: 1px solid #5b7296; }
+  .panel { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; padding: 8px 0; }
+  .panel > :last-child { margin-left: auto; }
+  .clue-cover { display: grid; place-items: center; width: 2.75rem; height: 2.25rem; border-radius: 4px; color: #112238; background: white; }
+  /* As tall as the tile it replaces. */
+  .clue-value { padding: .375rem 0; color: #8fb7ff; text-align: right; }
+  .clue-value small { font-size: inherit; }
+  .turning .clue-value { animation: turn-clue 250ms ease-out; }
 }
 .tried-names { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 0; padding: 0; color: #c9d5e6; line-height: 1.25; list-style: none; }
 .tried-names span { color: #ff9d9d; font-weight: 800; }
@@ -85,7 +129,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .clue-value.turning { animation: none; }
+  .panel.turning, .turning .clue-value { animation: none; }
 }
 @media (max-width: 760px) {
   main { padding: 0 20px; }
@@ -96,11 +140,21 @@
   /* A sticky grid item would never leave its own row. */
   .player-layout { display: flex; flex-direction: column; min-height: calc(100svh - 110px); }
   .player-layout > * { width: min(100%, 480px); margin-inline: auto; }
-  .player-layout .clues { align-self: auto; margin-top: 14px; }
-  .player-card { --largest: 2.625rem; --largest-title: 1.75rem; --gap: 12px; margin-top: 4px; }
+  /* As wide as the screen, which cuts the tiles at the sides. */
+  .player-layout .player-ball { --r: clamp(114px, (100svh - 184px - 13.625rem) / 2.52, min(145px, 37.2vw)); order: -1; align-self: stretch; width: auto; margin: 0 -20px; }
+  .scene::before, .scene::after { content: ''; }
+  @container (width < 19rem) {
+    .clues { padding: 0 max(20px, (100% - 480px) / 2); }
+  }
+  .player-card { --largest: 2.625rem; --largest-title: 1.75rem; --gap: 12px; margin-top: 2px; }
+  /* In a low window the numbers would end under the play area: they go first. And before the rows of a very large text. */
+  @media (height < 41.3rem), (width < 19rem) {
+    .player-layout .player-ball { order: 0; margin-top: 14px; }
+    .player-card { margin-top: 4px; }
+  }
   .player-ending { order: -1; margin-top: 8px; text-align: center; }
   .player-ending h2 { margin-inline: auto; }
-  .tried-names { margin-top: 8px; }
+  .tried-names { margin: 8px auto 4px; }
   /* At the bottom, as wide as the screen. */
   .player-layout .player-play { order: 1; align-self: stretch; width: auto; margin: auto -20px 0; padding: 8px max(20px, (100% - 440px) / 2) 6px; background: #112238; }
   /* The names get the whole width, the one of «Invia» included. */
@@ -113,7 +167,10 @@
 }
 /* Not in a lower window, as with a strong zoom, where it would cover most of the page. */
 @media (max-width: 760px) and (min-height: 20rem) {
-  .player-layout .player-play { position: sticky; bottom: 0; }
+  .player-layout .player-play { position: sticky; bottom: var(--covered); }
+  /* Nothing shows between the play area and the keyboard, and the page is long enough to scroll all of it above. */
+  .player-play::after { content: ''; position: absolute; inset: 100% 0 auto; height: var(--covered); background: inherit; }
+  .player-layout::after { content: ''; flex: none; order: 1; height: var(--keyboard); }
 }
 @container (width < 20rem) {
   .player-title { font-size: .9375rem; }

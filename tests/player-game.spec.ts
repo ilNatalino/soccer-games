@@ -109,9 +109,16 @@ const clueRows = (page: Page) => page.getByRole('list', { name: 'Indizi' }).getB
 const clueTexts = (discovered: number) => clues.map((clue, index) => `${clue} ${index < discovered ? values[index] : '?'}`)
 const triedNames = (page: Page) => page.getByRole('list', { name: 'Nomi già provati' }).getByRole('listitem')
 const turningClues = (page: Page) => clueRows(page).evaluateAll(rows => rows.flatMap(row =>
-  Array.from(row.children, child => getComputedStyle(child))
+  Array.from(row.querySelectorAll('*'), element => getComputedStyle(element))
     .filter(style => style.animationName !== 'none')
-    .map(style => ({ clue: row.firstElementChild!.textContent, seconds: parseFloat(style.animationDuration) }))))
+    .map(style => ({ clue: row.querySelector('span')!.textContent, seconds: parseFloat(style.animationDuration) }))))
+const ball = (page: Page) => page.getByRole('list', { name: 'Indizi' })
+// Twice the radius: the bounding box would count the tilt too.
+const ballSize = (page: Page) => ball(page).first().evaluate(list => (list as HTMLElement).offsetWidth)
+// The text of the whole browser, as a reader sets it: a style on the page would leave the media queries as they are.
+async function setTextSize(page: Page, percent: number) {
+  await (await page.context().newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: 16 * percent / 100 } })
+}
 const playerCard = (page: Page) => page.getByRole('img', { name: /, stagione 2024-25\./ })
 const fitsTheScreen = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
 // The texts of the game with a contrast under 4.5 with what lies behind them.
@@ -150,9 +157,107 @@ test('mostra la figurina e i cinque indizi coperti', async ({ page, isMobile }) 
   expect(await page.getByRole('main').innerHTML()).not.toMatch(/Retegui|destro|25 anni|1999|Italia|32|Atalanta/)
 
   const card = (await playerCard(page).boundingBox())!
-  const { x, y } = (await list.boundingBox())!
-  if (isMobile) expect(y).toBeGreaterThan(card.y + card.height)
-  else expect(x).toBeLessThan(card.x)
+  const { x, y, width, height } = (await list.boundingBox())!
+  if (isMobile) expect(y + height).toBeLessThan(card.y)
+  else expect(x + width).toBeLessThan(card.x)
+})
+
+test('ogni errore colora un pannello del pallone, in senso orario dall’alto a sinistra', async ({ page }) => {
+  await open(page)
+  const { x, y, width, height } = (await ball(page).boundingBox())!
+  const turns: number[] = []
+  for (const panel of await clueRows(page).all()) {
+    const box = (await panel.boundingBox())!
+    // Clockwise, from straight up on the left of the first panel.
+    const angle = Math.atan2(box.y + box.height / 2 - y - height / 2, box.x + box.width / 2 - x - width / 2) * 180 / Math.PI
+    turns.push(Math.round((angle + 180) % 360))
+  }
+  expect(turns).toEqual([...turns].sort((a, b) => a - b))
+  expect(turns[0]).toBeGreaterThan(30)
+  expect(turns[0]).toBeLessThan(80)
+
+  const colors = () => clueRows(page).evaluateAll(panels => panels.map(panel => getComputedStyle(panel.firstElementChild!).backgroundColor))
+  const [white, blue] = ['rgb(255, 255, 255)', 'rgb(143, 183, 255)']
+  expect(await colors()).toEqual(Array(5).fill(white))
+  for (const [index, name] of wrong.slice(0, 5).entries()) {
+    await guess(page, name)
+    await expect.poll(colors).toEqual(clues.map((_, clue) => clue <= index ? blue : white))
+  }
+})
+
+test('ogni scritta sta nel suo pannello, con il pallone più piccolo e con il più grande', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Le misure provate sono le stesse')
+  await open(page)
+  const all = Object.values(everyChallenge)
+  const every = [
+    all.map(({ foot }) => foot), all.map(({ age }) => `${age}\u00a0anni`), all.map(({ nationality }) => nationality),
+    all.map(({ jersey }) => jersey), all.map(({ team }) => team.name),
+  ].map(list => [...new Set(list)])
+  const balls = Array.from({ length: Math.max(...every.map(list => list.length)) }, (_, index) => ({
+    clues: clues.map((label, clue) => ({ label, value: every[clue]![index % every[clue]!.length], note: label === 'Età' ? '(1999)' : undefined })),
+    discovered: 5,
+    known: 5,
+  }))
+  await mountAll(page, '/src/PlayerBall.vue', [...balls, { ...balls[0]!, discovered: 0 }])
+  await expect(page.locator('.player-ball')).toHaveCount(balls.length + 2)
+  await page.addStyleTag({ content: '.tile { transform: none !important }' })
+
+  for (const [width, height, radius] of [[320, 568, 114], [430, 932, 145], [1280, 800, 200]] as const) {
+    await page.setViewportSize({ width, height })
+    expect(await ballSize(page)).toBe(radius * 2)
+    const texts = await page.locator('.player-ball').evaluateAll(balls => balls.slice(1).flatMap(ball => {
+      ball.scrollIntoView({ block: 'center' })
+      return Array.from(ball.querySelectorAll('.panel'), panel => Array.from(panel.querySelectorAll('span, b, small')).filter(text => !text.children.length).flatMap(text => {
+        const size = parseFloat(getComputedStyle(text).fontSize)
+        const range = document.createRange()
+        range.selectNodeContents(text)
+        return Array.from(range.getClientRects(), ({ left, right, top, bottom }) => ({
+          text: text.textContent,
+          size,
+          // A point out of the outline of the panel does not belong to it. The capitals are a little lower than .72 of the text.
+          inside: [left, right].every(x => [-.36, .36].every(side => document.elementsFromPoint(x, (top + bottom) / 2 + side * size).some(element => panel.contains(element)))),
+        }))
+      })).flat()
+    }))
+    expect(texts.length).toBeGreaterThan(balls.length * 10)
+    expect(texts.filter(({ inside }) => !inside), `raggio ${radius}`).toEqual([])
+    expect(Math.min(...texts.map(({ size }) => size))).toBeGreaterThan(10.5)
+  }
+})
+
+for (const [width, height, radius] of [[390, 664, 114], [402, 714, 124]] as const) {
+  test(`a ${width}×${height} il pallone e gli otto numeri si vedono insieme, senza scorrere`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await open(page)
+    expect(await ballSize(page) / 2).toBeCloseTo(radius, 0)
+    const tile = (await page.locator('.tile').boundingBox())!
+    const card = (await playerCard(page).boundingBox())!
+    expect(tile.y).toBeGreaterThan(0)
+    expect(tile.y + tile.height).toBeLessThan(card.y)
+    expect(card.y + card.height).toBeLessThanOrEqual((await page.locator('form').boundingBox())!.y)
+    expect(await fitsTheScreen(page)).toBe(true)
+  })
+}
+
+test('in uno schermo basso i numeri stanno sopra il pallone, a 14 punti', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 553 })
+  await open(page)
+  expect(await ballSize(page)).toBe(228)
+  const card = (await playerCard(page).boundingBox())!
+  expect((await page.locator('.scene').boundingBox())!.y - card.y - card.height).toBeCloseTo(14, 0)
+  expect(card.y + card.height).toBeLessThan((await page.locator('form').boundingBox())!.y)
+})
+
+test('a 1280×800 tutto sta nella finestra e il pallone non cambia misura', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await open(page)
+  for (const name of [undefined, ...wrong.slice(0, 5)]) {
+    if (name) await guess(page, name)
+    expect(await ballSize(page)).toBe(400)
+    for (const part of [page.locator('.tile'), playerCard(page), page.locator('form')]) await expect(part).toBeInViewport({ ratio: 1 })
+  }
+  await expect(triedNames(page).last()).toBeInViewport({ ratio: 1 })
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(800)
 })
 
 test('la figurina ha sempre otto numeri, con la virgola nei decimali e senza la maglia', async ({ page }) => {
@@ -696,7 +801,7 @@ for (const [width, height] of [[412, 915], [375, 812], [320, 640]] as const) {
     await open(page)
     const playArea = page.locator('form')
     const position = await playArea.boundingBox()
-    const { height: cluesHeight } = (await page.getByRole('list', { name: 'Indizi' }).boundingBox())!
+    const size = await ballSize(page)
     for (const [index, name] of wrong.slice(0, 5).entries()) {
       await guess(page, name)
       await expect(attempt(page, index + 2)).toBeVisible()
@@ -704,7 +809,7 @@ for (const [width, height] of [[412, 915], [375, 812], [320, 640]] as const) {
       expect(clue.y).toBeGreaterThanOrEqual(0)
       expect(clue.y + clue.height).toBeLessThan(position!.y + 1)
     }
-    expect((await page.getByRole('list', { name: 'Indizi' }).boundingBox())!.height).toBe(cluesHeight)
+    expect(await ballSize(page)).toBe(size)
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
     const lastName = (await triedNames(page).last().boundingBox())!
     expect(lastName.y + lastName.height).toBeLessThanOrEqual(position!.y)
@@ -713,18 +818,35 @@ for (const [width, height] of [[412, 915], [375, 812], [320, 640]] as const) {
   })
 }
 
-test('con la tastiera dell’iPhone aperta ogni indizio appena scoperto resta sopra la zona per giocare', async ({ page }) => {
+test('con la tastiera aperta la zona per giocare le sta sopra e ogni indizio appena scoperto si vede', async ({ page }) => {
+  // The keyboard covers the end of the window, and only the visual viewport knows.
+  await page.addInitScript(() => Object.defineProperty(window, 'visualViewport', {
+    value: Object.assign(new EventTarget(), { offsetTop: 0, height: 874, scale: 1 }),
+  }))
+  const showPart = (height: number, offsetTop = 0) => page.evaluate(part => {
+    Object.assign(window.visualViewport!, part).dispatchEvent(new Event('resize'))
+  }, { height, offsetTop })
+  const playArea = async () => (await page.locator('form').boundingBox())!
   await page.setViewportSize({ width: 402, height: 874 })
   await open(page)
-  // Safari lifts the play area above the keyboard, but still scrolls as if the keyboard were not there.
-  await page.addStyleTag({ content: 'body { padding-bottom: 401px } .player-play { bottom: 401px }' })
+  await showPart(473)
   for (const [index, name] of wrong.slice(0, 5).entries()) {
     await guess(page, name)
     await expect(attempt(page, index + 2)).toBeVisible()
     const clue = (await clueRows(page).nth(index).boundingBox())!
+    const { y, height } = await playArea()
+    expect(y + height).toBeCloseTo(473, 0)
     expect(clue.y).toBeGreaterThanOrEqual(0)
-    expect(clue.y + clue.height).toBeLessThan((await page.locator('form').boundingBox())!.y + 1)
+    expect(clue.y + clue.height).toBeLessThan(y + 1)
   }
+  // The page ends where the names already tried touch the play area.
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  const names = (await page.getByRole('list', { name: 'Nomi già provati' }).boundingBox())!
+  expect(names.y + names.height).toBeCloseTo((await playArea()).y - 4, 0)
+  // While the keyboard goes down, Safari gives for an instant a negative offset.
+  await showPart(874, -140)
+  const { y, height } = await playArea()
+  expect(y + height).toBeCloseTo(874, 0)
 })
 
 // A window of 1280×800 zoomed in to 300% and to 400%.
@@ -918,15 +1040,22 @@ for (const width of [320, 375]) {
   })
 }
 
-test('con il testo molto grande i numeri della figurina vanno su due colonne e niente resta tagliato', async ({ page }) => {
+test('con il testo molto grande ci sono le righe al posto del pallone, i numeri su due colonne e niente resta tagliato', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await open(page, '/identikit/?giorno=2026-11-21')
   const columns = () => page.locator('.player-stats > *').evaluateAll(stats =>
     new Set(stats.map(stat => stat.getBoundingClientRect().x)).size)
   expect(await columns()).toBe(4)
 
-  await page.addStyleTag({ content: ':root { font-size: 200% }' })
+  await setTextSize(page, 200)
   expect(await columns()).toBe(2)
+  const card = (await playerCard(page).boundingBox())!
+  const rows = await Promise.all((await clueRows(page).all()).map(row => row.boundingBox()))
+  for (const [index, row] of rows.entries()) {
+    expect(row!.x).toBe(card.x)
+    expect(row!.width).toBe(card.width)
+    expect(row!.y).toBeGreaterThan(index ? rows[index - 1]!.y : card.y + card.height)
+  }
   expect(await fitsTheScreen(page)).toBe(true)
   // The lines of the card are lower than their letters, which do not touch each other all the same.
   const cut = () => page.locator('.player-card, .player-card *, .clues, .clues *, form, form *:not(.visually-hidden)').evaluateAll(boxes =>
