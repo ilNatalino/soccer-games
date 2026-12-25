@@ -135,7 +135,7 @@ Una sfida con un dato vuoto non entra nel calendario. Il valore giusto si scrive
 Cento sfide costano circa 1.600 crediti StrikerAPI: 50 di classifiche, 300 di profili, 1.000 di tiri e 200 circa di formazioni. La prima stagione, 2024-25, ne è costata 345: 10 di classifiche, 100 di profili, 200 di tiri e 35 di formazioni. Il 25 dicembre 2026 ne restano 1.861, e l'aggiornamento del sabato di Missing XI usa gli stessi.
 
 - Per realizzare e provare il gioco si è importato solo il 2024-25: 20 sfide.
-- Le altre 80 si importano con un comando, quando dai il via. Chi torna in più stagioni si paga una volta sola, se sono nello stesso comando. Con il saldo di oggi l'ultima delle quattro potrebbe non entrarci.
+- Le altre 80 si importano con un comando, quando dai il via. Il profilo di chi torna in più stagioni si paga una volta sola, se sono nello stesso comando. Con il saldo di oggi l'ultima delle quattro potrebbe non entrarci.
 - Prima di ogni stagione il comando controlla il saldo, e non comincia se rischia di lasciare meno di 500 crediti.
 - Se si interrompe riprende da dove era arrivato, senza ripagare i dati già presi. Le stagioni già complete escono lo stesso.
 
