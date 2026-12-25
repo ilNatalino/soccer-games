@@ -161,18 +161,22 @@ struct PlayerChallengeView: View {
                     field.focusOnShow = false
                     // Or a long text would widen the field, and the whole page with it.
                     field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+                    // The space at the sides is inside the field, so that a tap there opens the keyboard too.
+                    field.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 12, height: 0))
+                    field.leftView?.isUserInteractionEnabled = false
+                    field.leftViewMode = .always
+                    field.rightView = UIView(frame: CGRect(x: 0, y: 0, width: 12, height: 0))
+                    field.rightView?.isUserInteractionEnabled = false
+                    field.rightViewMode = .always
                 } onSubmit: {
                     if let validName { play(validName) } else if options.count == 1 { choose(options[0]) }
                 }
                 .accessibilityFocused($fieldFocused)
-                // A UIKit field would take all the height left.
-                .fixedSize(horizontal: false, vertical: true)
+                .frame(height: 48)
                 // Not the field's own placeholder, which VoiceOver would say after the same name.
                 .background(alignment: .leading) {
-                    if text.isEmpty { Text("Chi è?").foregroundStyle(Color.muted).accessibilityHidden(true) }
+                    if text.isEmpty { Text("Chi è?").foregroundStyle(Color.muted).padding(.leading, 12).accessibilityHidden(true) }
                 }
-                .padding(.horizontal, 12)
-                .frame(maxWidth: .infinity, minHeight: 48)
                 .background(.white, in: .rect(cornerRadius: 4))
                 .overlay { RoundedRectangle(cornerRadius: 4).stroke(Self.border) }
                 Button { if let validName { play(validName) } } label: {
