@@ -13,6 +13,9 @@ _Avoid_: Partita, quando si parla del quiz.
 **Tentativo**:
 In Missing XI è una risposta completa inviata per la maglia selezionata, in Identikit un nome inviato oppure un «Passa». Correggere quello che si scrive prima dell'invio non consuma un tentativo.
 
+**Maglia**:
+In Missing XI è il posto sul campo che corrisponde a un singolo titolare da indovinare. In Identikit è invece il numero di maglia del calciatore, uno degli indizi.
+
 ### Missing XI
 
 **Partita storica**:
@@ -22,9 +25,6 @@ _Avoid_: Sfida, quando si parla dell'incontro reale.
 **Formazione da indovinare**:
 Gli undici calciatori titolari di una delle due squadre nella partita storica scelta.
 _Avoid_: Rosa, convocati.
-
-**Maglia**:
-In Missing XI è il posto sul campo che corrisponde a un singolo titolare da indovinare. In Identikit è invece il numero di maglia del calciatore, uno degli indizi.
 
 **Marcatore**:
 Un calciatore a cui è attribuito almeno un gol nella partita storica.
@@ -72,7 +72,7 @@ Un dato sul calciatore che si scopre a ogni errore o «Passa», sempre in quest'
 _Avoid_: Suggerimento, che è un nome proposto mentre si scrive.
 
 **Bonus e malus**:
-Il totale della stagione sulla figurina: gol +3, anche su rigore, assist +1, cartellino giallo −0,5, cartellino rosso −1, rigore sbagliato −3. Si legge anche a partita.
+Il totale della stagione sulla figurina: gol +3, anche su rigore, assist +1, cartellino giallo −0,5, cartellino rosso −1, rigore sbagliato −3. Sulla figurina si legge anche la media a partita.
 _Avoid_: Fantamedia, voto.
 
 **Passa**:

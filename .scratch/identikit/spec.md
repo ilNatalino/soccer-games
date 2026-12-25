@@ -103,7 +103,7 @@ Anche così resta un dubbio vero. Nel 2024-25 Lookman ha 31 presenze, 15 gol e 5
 - Restano fuori i portieri, che avrebbero bisogno di altri numeri, e chi nella stagione ha giocato con due squadre di Serie A, che avrebbe due maglie.
 - Lo stesso calciatore può tornare con un'altra stagione, ma non prima di 14 giorni.
 - Il ruolo è uno di tre, come nel fantacalcio: difensore, centrocampista, attaccante.
-- L'aggiornamento del sabato riempie anche questo calendario, senza usare crediti. Quando restano meno di 30 sfide da assegnare lo segnala.
+- L'aggiornamento del sabato riempie anche questo calendario, senza usare crediti. Quando restano meno di 30 sfide da assegnare lo segnala. Se un giorno da oggi a otto giorni dopo resta senza sfida il comando fallisce, dopo aver salvato tutto: così il run diventa rosso prima che finiscano.
 
 ## I dati
 
@@ -132,12 +132,12 @@ Una sfida con un dato vuoto non entra nel calendario. Il valore giusto si scrive
 
 ### Crediti
 
-Cento sfide costano circa 1.600 crediti StrikerAPI: 50 di classifiche, 300 di profili, 1.000 di tiri e 200 circa di formazioni. Oggi ne restano 2.206 e l'aggiornamento del sabato di Missing XI usa gli stessi.
+Cento sfide costano circa 1.600 crediti StrikerAPI: 50 di classifiche, 300 di profili, 1.000 di tiri e 200 circa di formazioni. La prima stagione, 2024-25, ne è costata 345: 10 di classifiche, 100 di profili, 200 di tiri e 35 di formazioni. Il 25 dicembre 2026 ne restano 1.861, e l'aggiornamento del sabato di Missing XI usa gli stessi.
 
-- Per realizzare e provare il gioco si importa solo il 2024-25: 20 sfide, circa 350 crediti.
-- Le altre 80 si importano con un comando, quando dai il via.
+- Per realizzare e provare il gioco si è importato solo il 2024-25: 20 sfide.
+- Le altre 80 si importano con un comando, quando dai il via. Chi torna in più stagioni si paga una volta sola, se sono nello stesso comando. Con il saldo di oggi l'ultima delle quattro potrebbe non entrarci.
 - Prima di ogni stagione il comando controlla il saldo, e non comincia se rischia di lasciare meno di 500 crediti.
-- Se si interrompe riprende da dove era arrivato, senza ripagare i dati già presi.
+- Se si interrompe riprende da dove era arrivato, senza ripagare i dati già presi. Le stagioni già complete escono lo stesso.
 
 ## I file pubblicati
 
@@ -272,9 +272,9 @@ Il nome tecnico, `giocatore`, è diverso da quello che si vede. Così il nome de
 Il branch non pubblica niente. Prima di unirlo a `main`, che aggiorna subito il sito:
 
 1. Chiedere a StrikerAPI se i file pubblici sono ammessi. È la domanda già aperta per Missing XI nel ticket [nome, marchi e licenze](../app-ios-versione-finale/issues/03-nome-marchi-e-licenze.md) e vale anche per questi.
-2. Importare le altre stagioni e risolvere i dubbi segnalati.
+2. Importare le altre stagioni, risolvere i dubbi segnalati e confrontare i rigori sbagliati con un'altra fonte.
 3. Provare le prime sfide con qualche amico tifoso, per capire se la difficoltà è giusta.
-4. Svuotare il calendario di prova e riempirlo di nuovo, così nessuna sfida va sprecata nei giorni prima dell'uscita.
+4. Il giorno dell'uscita svuotare il calendario di prova e riempirlo di nuovo, così le sfide usate per le prove tornano disponibili.
 5. Pubblicare prima il sito e poi l'app, che scarica i file dal sito. Per l'app servono anche numero di versione, descrizione e schermate dell'App Store.
 
 ## Verifiche

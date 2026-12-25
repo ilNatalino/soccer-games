@@ -67,7 +67,7 @@ Per importare altre stagioni indica l’anno d’inizio di ognuna. Sono ammesse 
 python3 scripts/import_players.py --seasons 2023 2022
 ```
 
-La prima stagione, 2024-25, è costata 345 crediti. Prima di una stagione nuova lo script ne mette in conto al massimo 410 e vuole che ne restino 500: con un saldo sotto 910 non la comincia. Salva dopo ogni chiamata, quindi un’importazione interrotta riprende da dove era arrivata, senza ripagare i dati già presi: rilancia lo stesso comando.
+La prima stagione, 2024-25, è costata 345 crediti. Prima di una stagione nuova lo script ne mette in conto al massimo 410 e vuole che ne restino 500: con un saldo sotto 910 non la comincia. Il profilo di un calciatore che torna in più stagioni si paga una volta sola, se sono nello stesso comando. Salva dopo ogni chiamata, quindi un’importazione interrotta riprende da dove era arrivata, senza ripagare i dati già presi: rilancia lo stesso comando. Le stagioni già complete escono anche quando il comando si ferma.
 
 | File | Contenuto | Chi lo scrive |
 |---|---|---|
@@ -101,7 +101,9 @@ La chiave di una correzione è `player_id`, se vale per tutte le stagioni, oppur
 | `jersey` | da una a tre cifre, tra virgolette |
 | `penalties_scored`, `penalties_missed` | numero intero, da 0 in su |
 
-I dubbi `appearances` (profilo mancante o incompleto) e `team` (squadra non trovata) non hanno una correzione: quella sfida resta fuori.
+Il dubbio su `penalties_scored` segnala che i gol della mappa dei tiri non coincidono con quelli del profilo: controlla e scrivi i rigori segnati e sbagliati.
+
+I dubbi `appearances` (profilo mancante, doppio o incompleto) e `team` (squadra non trovata) non hanno una correzione: quella sfida resta fuori.
 
 ## Provare e pubblicare i calendari da GitHub
 
@@ -110,7 +112,7 @@ I dubbi `appearances` (profilo mancante o incompleto) e `team` (squadra non trov
 3. Per la prova lascia `publish` disattivato. Scarica il risultato da **Artifacts → calendario-sfide-test**.
 4. Per provare la pubblicazione, avvia il workflow da `main` con `publish` attivato. Controlla se su `main` compare il commit `Update daily challenge calendar` e cerca il deploy associato nella scheda **Deployments** di Vercel. Il progetto Vercel deve essere collegato al repository con `main` come branch di produzione. [Deploy da Git su Vercel](https://vercel.com/docs/git)
 
-Il workflow parte anche da solo ogni sabato alle 3, ora italiana. Dopo le partite esegue `python3 scripts/import_players.py`, anche se l’importazione delle partite è fallita: non ha la chiave e non usa crediti. Riempie il calendario di Identikit e, quando restano meno di 30 sfide da assegnare, lo segnala con un avviso nel run.
+Il workflow parte anche da solo ogni sabato alle 3, ora italiana. Dopo le partite esegue `python3 scripts/import_players.py`, anche se l’importazione delle partite è fallita: non ha la chiave e non usa crediti. Riempie il calendario di Identikit e, quando restano meno di 30 sfide da assegnare, lo segnala con un avviso nel run. Se un giorno da oggi a otto giorni dopo resta senza sfida il run fallisce, dopo aver salvato tutto: è il momento di importare un’altra stagione.
 
 In modalità pubblicazione il workflow committa e pusha su `main` solo le modifiche al calendario di Missing XI, ai JSON `game-*.json`, ai nomi da rivedere, alle stagioni salvate e alla cartella `src/players` di Identikit. Li pubblica anche quando l’importazione si interrompe con un errore, che resta comunque segnalato nel run. Il push richiede che il token di GitHub Actions possa scrivere sul branch. Vercel gestisce build e deploy tramite l’integrazione Git.
 
@@ -130,9 +132,9 @@ I test Playwright richiedono Google Chrome installato e avviano automaticamente 
 Il branch `feature/identikit` non pubblica niente. Prima di unirlo a `main`, che aggiorna subito il sito:
 
 1. Chiedi a StrikerAPI se i file pubblici sono ammessi. È la domanda già aperta per Missing XI nel ticket [nome, marchi e licenze](.scratch/app-ios-versione-finale/issues/03-nome-marchi-e-licenze.md) e vale anche per questi.
-2. Importa le altre stagioni e risolvi i dubbi segnalati.
+2. Importa le altre stagioni, dal 2021-22 al 2025-26, con `python3 scripts/import_players.py --seasons 2025 2023 2022 2021`, e risolvi i dubbi segnalati. Se il saldo non basta per l’ultima il comando si ferma: le altre escono lo stesso, e quella la importi quando avrai altri crediti. Per ogni stagione nuova confronta i rigori sbagliati con un’altra fonte: sono l’unico numero della figurina che nessun controllo può smentire, e ognuno pesa −3.
 3. Prova le prime sfide con qualche amico tifoso, per capire se la difficoltà è giusta.
-4. Svuota il calendario di prova e riempilo di nuovo, così nessuna sfida va sprecata nei giorni prima dell’uscita. Poi salva il risultato con un commit.
+4. Il giorno dell’uscita svuota il calendario di prova e riempilo di nuovo, così le sfide usate per le prove tornano disponibili. Poi salva il risultato con un commit.
 
    ```sh
    echo '{}' > src/players/calendar.json
