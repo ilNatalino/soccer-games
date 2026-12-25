@@ -45,6 +45,7 @@ const validName = computed(() => matchingName(text.value, names.value))
 
 const playArea = useTemplateRef<HTMLFormElement>('playArea')
 const field = useTemplateRef<HTMLInputElement>('field')
+const result = useTemplateRef<HTMLDivElement>('result')
 const heading = useTemplateRef<HTMLHeadingElement>('heading')
 const ball = useTemplateRef<InstanceType<typeof PlayerBall>>('ball')
 const optionList = useTemplateRef<HTMLUListElement>('optionList')
@@ -146,13 +147,19 @@ async function play(name: string) {
     }
   }
   await nextTick()
-  heading.value?.focus({ preventScroll: true })
-  const news = heading.value ?? ball.value!.$el.querySelectorAll('li')[discovered.value - 1]
-  // On a phone the play area can cover the clue: scrollIntoView ignores it, and in Safari the keyboard under it too.
-  if (playArea.value && getComputedStyle(playArea.value).position === 'sticky') {
-    window.scrollBy(0, Math.max(0, news.getBoundingClientRect().bottom - playArea.value.getBoundingClientRect().top))
+  // On a phone the play area, and then the result, stay at the bottom of the screen.
+  const bar = playArea.value ?? result.value!
+  const fixed = getComputedStyle(bar).position === 'sticky'
+  if (finished.value) {
+    heading.value!.focus({ preventScroll: true })
+    if (fixed) window.scrollTo(0, 0)
+    else bar.scrollIntoView({ block: 'nearest' })
+    return
   }
-  news.scrollIntoView({ block: 'nearest' })
+  const clue = ball.value!.$el.querySelectorAll('li')[discovered.value - 1]
+  // scrollIntoView ignores the play area over the clue, and in Safari the keyboard under it too.
+  if (fixed) window.scrollBy(0, Math.max(0, clue.getBoundingClientRect().bottom - bar.getBoundingClientRect().top))
+  clue.scrollIntoView({ block: 'nearest' })
 }
 </script>
 
@@ -160,7 +167,7 @@ async function play(name: string) {
   <div class="game-layout player-layout" :style="{ '--keyboard': `${keyboard}px`, '--covered': `${covered}px` }">
     <PlayerCard :challenge="challenge" :revealed="finished" />
 
-    <div v-if="finished" class="player-ending">
+    <div v-if="finished" ref="result" class="player-ending">
       <h2 ref="heading" tabindex="-1" aria-describedby="ending">{{ ending.title }}</h2>
       <p id="ending">{{ ending.sentence }}</p>
     </div>
@@ -202,7 +209,7 @@ async function play(name: string) {
       <p class="visually-hidden" aria-live="polite">{{ outcome }}</p>
     </form>
 
-    <PlayerBall ref="ball" :clues="clues" :discovered="discovered" :known="discoveredBefore" />
+    <PlayerBall ref="ball" :clues="clues" :discovered="discovered" :known="discoveredBefore" :shirt="finished ? challenge : undefined" />
     <!-- Without bullets, Safari needs the role to read the name of the list. -->
     <ul v-if="wrongNames.length" class="tried-names" role="list" aria-label="Nomi già provati">
       <li v-for="name in wrongNames" :key="name"><span aria-hidden="true">×</span> {{ name }}</li>

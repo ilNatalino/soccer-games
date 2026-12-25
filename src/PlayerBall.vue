@@ -1,12 +1,18 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import type { PlayerChallenge } from './player-challenge'
+import { shirtStyle, teamColors } from './team-colors'
 
-const { clues, discovered, known } = defineProps<{
+const { clues, discovered, known, shirt } = defineProps<{
   clues: { label: string; value: string; note?: string }[]
   discovered: number
   // Already discovered when the page was opened: these do not turn.
   known: number
+  // In the middle of the ball, when the challenge is over.
+  shirt?: Pick<PlayerChallenge, 'team' | 'jersey'>
 }>()
+
+const palette = computed(() => shirt && teamColors.get(shirt.team.team_id))
 
 // Apple's letters are wider when small: measured at 14px, a text never comes out wider than this.
 const ruler = document.createElement('canvas').getContext('2d')!
@@ -41,6 +47,9 @@ const values = computed(() => clues.slice(0, discovered).map(({ value }) => inLi
             </div>
           </li>
         </ul>
+        <div v-if="shirt" class="final-shirt" aria-hidden="true">
+          <span class="shirt" :data-pattern="palette?.pattern" :style="shirtStyle(palette)">{{ shirt.jersey }}</span>
+        </div>
       </div>
     </div>
   </div>

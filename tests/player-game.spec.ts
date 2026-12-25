@@ -560,6 +560,33 @@ test('al sesto errore la sfida finisce e il nome viene rivelato', async ({ page 
   expect(await sounds()).toEqual([...Array<unknown>(5).fill(['flips', ['absent'], 0]), ['groan']])
 })
 
+test('la maglia della squadra compare al centro del pallone, ma solo a sfida finita e senza che un lettore di schermo la legga', async ({ page }) => {
+  await open(page)
+  await guess(page, ...wrong.slice(0, 5))
+  await expect(attempt(page, 6)).toBeVisible()
+  // Every clue is discovered, but one attempt is left.
+  const shirt = page.locator('.shirt')
+  await expect(shirt).toHaveCount(0)
+
+  await guess(page, retegui.name)
+  await expect(shirt).toHaveText('32')
+  await expect(shirt).toHaveCSS('background-color', 'rgb(17, 87, 191)')
+  await expect(shirt).toHaveAttribute('data-pattern', 'stripes')
+  expect(await shirt.evaluate(shirt => shirt.closest('[aria-hidden]') !== null)).toBe(true)
+  expect(await shirt.evaluate(shirt => (shirt as HTMLElement).offsetWidth) / await ballSize(page)).toBeCloseTo(.2, 2)
+  const [middle, center] = await Promise.all([shirt, ball(page)].map(async part => {
+    const { x, y, width, height } = (await part.boundingBox())!
+    return { x: x + width / 2, y: y + height / 2 }
+  }))
+  expect(middle!.x).toBeCloseTo(center!.x, 0)
+  expect(middle!.y).toBeCloseTo(center!.y, 0)
+
+  await open(page, '/identikit/?giorno=2026-11-21')
+  await guess(page, oneOfEach.name)
+  await expect(shirt).toHaveText('33')
+  await expect(shirt).toHaveCSS('background-color', 'rgb(83, 97, 118)')
+})
+
 test('una sfida iniziata riprende da dove era rimasta, in silenzio', async ({ page }) => {
   const sounds = await noteSounds(page)
   await open(page)
@@ -588,6 +615,7 @@ test('una sfida conclusa resta conclusa e si riapre in silenzio', async ({ page 
   await expect(page.getByText('Indovinato al 2° tentativo.', { exact: true })).toBeVisible()
   await expect(playerCard(page)).toHaveAccessibleName(/^Mateo Retegui, /)
   await expect(clueRows(page)).toHaveText(clueTexts(5), { useInnerText: true })
+  await expect(page.locator('.shirt')).toBeVisible()
   await expect(triedNames(page)).toHaveText(['× Moise Kean'])
   await expect(field(page)).toHaveCount(0)
   expect(await turningClues(page)).toEqual([])
@@ -742,6 +770,18 @@ test('un indizio appena scoperto gira, ma non con il movimento ridotto', async (
   expect(await turningClues(page)).toEqual([])
 })
 
+test('alla fine girano insieme i pannelli rimasti, e solo quelli', async ({ page }) => {
+  await open(page)
+  await guess(page, 'Moise Kean', 'Ademola Lookman')
+  await page.reload()
+  await guess(page, retegui.name)
+  await expect(page.locator('h2')).toBeFocused()
+  expect((await turningClues(page)).map(({ clue }) => clue)).toEqual(clues.slice(2))
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  expect(await turningClues(page)).toEqual([])
+})
+
 test('con il movimento ridotto un indizio scoperto non suona, la fine della sfida sì', async ({ page }) => {
   const sounds = await noteSounds(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -867,42 +907,73 @@ for (const [width, height] of [[426, 266], [320, 200]] as const) {
   })
 }
 
-for (const [width, height] of [[375, 812], [320, 640]] as const) {
-  test(`a ${width}×${height} la fine si legge dal titolo in giù, anche partendo dal fondo della pagina`, async ({ page }) => {
+for (const [width, height] of [[375, 664], [320, 640]] as const) {
+  test(`a ${width}×${height} alla fine la pagina torna in cima, con il risultato in fondo allo schermo`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await open(page)
+    const size = await ballSize(page)
     await guess(page, ...wrong.slice(0, 5))
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    const scrollToEnd = () => page.evaluate(() => { window.scrollTo(0, document.documentElement.scrollHeight); return window.scrollY })
+    expect(await scrollToEnd()).toBeGreaterThan(0)
     await guess(page, wrong[5]!)
     const heading = page.getByRole('heading', { name: 'Ti è sfuggito' })
     await expect(heading).toBeFocused()
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+    expect(await ballSize(page)).toBe(size)
+
+    const ending = (await page.locator('.player-ending').boundingBox())!
     const title = (await heading.boundingBox())!
     const sentence = (await page.getByText('Era Mateo Retegui.', { exact: true }).boundingBox())!
-    // Room for the focus ring, which is 7px wide with its gap.
-    expect(title.y).toBeGreaterThanOrEqual(7)
-    await expect(page.getByText('Era Mateo Retegui.', { exact: true })).toBeInViewport({ ratio: 1 })
-    expect(sentence.y - title.y - title.height).toBeGreaterThanOrEqual(7)
+    expect(ending).toMatchObject({ x: 0, width })
+    expect(ending.y + ending.height).toBe(height)
+    expect(title.y).toBeGreaterThan(ending.y)
+    expect(sentence.y).toBeGreaterThan(title.y)
+    expect(sentence.y + sentence.height).toBeLessThanOrEqual(height)
+    // The title takes the focus for who listens to the page: it is not a control, and has no outline.
+    await expect(heading).toHaveCSS('outline-style', 'none')
+
+    await scrollToEnd()
+    await expect(triedNames(page)).toHaveCount(6)
+    const lastName = (await triedNames(page).last().boundingBox())!
+    expect(lastName.y + lastName.height).toBeLessThanOrEqual(ending.y)
+    // What scrolls under the ending does not show through.
+    expect(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)!.closest('.player-ending'), { x: width / 2, y: ending.y + 4 })).toBe(true)
   })
 }
 
-test('titolo e frase stanno in cima sul telefono, e al posto della zona per giocare sul computer', async ({ page }) => {
+test('un nome che manda a capo la stagione non cambia la misura del pallone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await open(page)
+  const [size, card] = [await ballSize(page), (await playerCard(page).boundingBox())!]
+  await guess(page, retegui.name)
+  await expect(page.locator('h2')).toBeFocused()
+  // The season goes under the name.
+  expect((await playerCard(page).boundingBox())!.height).toBeGreaterThan(card.height)
+  expect(await ballSize(page)).toBe(size)
+})
+
+// Where the ending is not fixed at the bottom.
+for (const [width, height] of [[426, 266], [1280, 400]] as const) {
+  test(`a ${width}×${height} alla fine la pagina si ferma dove il risultato si vede`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await open(page)
+    await guess(page, ...wrong)
+    await expect(page.locator('h2')).toBeFocused()
+    await expect(page.locator('h2')).toBeInViewport({ ratio: 1 })
+    await expect(page.getByText('Era Mateo Retegui.', { exact: true })).toBeInViewport({ ratio: 1 })
+  })
+}
+
+test('titolo e frase prendono il posto di campo, «Invia» e contatore, su telefono e computer', async ({ page }) => {
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 800 })
     await open(page)
     await page.evaluate(() => localStorage.clear())
     await page.reload()
-    const playArea = (await page.locator('form').boundingBox())!
+    const playArea = await page.locator('form').boundingBox()
     await guess(page, retegui.name)
-    const heading = page.getByRole('heading', { name: 'Al primo colpo!' })
-    await expect(heading).toBeInViewport({ ratio: 1 })
-    const title = (await heading.boundingBox())!
-    const card = (await playerCard(page).boundingBox())!
-    if (width === 375) expect(title.y + title.height).toBeLessThan(card.y)
-    else {
-      expect(playArea.y).toBeGreaterThan(card.y + card.height)
-      expect(title.x).toBeCloseTo(playArea.x, 0)
-      expect(title.y).toBeCloseTo(playArea.y, 0)
-    }
+    await expect(page.getByRole('heading', { name: 'Al primo colpo!' })).toBeInViewport({ ratio: 1 })
+    expect(await page.locator('.player-ending').boundingBox()).toEqual(playArea)
   }
 })
 
@@ -1058,7 +1129,7 @@ test('con il testo molto grande ci sono le righe al posto del pallone, i numeri 
   }
   expect(await fitsTheScreen(page)).toBe(true)
   // The lines of the card are lower than their letters, which do not touch each other all the same.
-  const cut = () => page.locator('.player-card, .player-card *, .clues, .clues *, form, form *:not(.visually-hidden)').evaluateAll(boxes =>
+  const cut = () => page.locator('.player-card, .player-card *, .clues, .clues *, form, form *:not(.visually-hidden), .player-ending, .player-ending *').evaluateAll(boxes =>
     boxes.filter(box => box.scrollWidth > box.clientWidth || !box.closest('.player-card') && box.scrollHeight > box.clientHeight).map(box => box.outerHTML))
   expect(await cut()).toEqual([])
   await field(page).fill('ma')
@@ -1066,8 +1137,11 @@ test('con il testo molto grande ci sono le righe al posto del pallone, i numeri 
   await expect(suggested(page).first()).toBeInViewport({ ratio: 1 })
   expect(await cut()).toEqual([])
 
-  await guess(page, oneOfEach.name)
+  // The longest word of the four titles is in the one of the second attempt.
+  await guess(page, 'Moise Kean', oneOfEach.name)
+  await expect(page.getByRole('heading', { name: 'Occhio da osservatore' })).toBeFocused()
   await expect(clueRows(page)).toHaveText(['Piede destro', 'Età 25 anni (1999)', 'Nazionalità Bosnia ed Erzegovina', 'Numero di maglia 33', 'Squadra Venezia'], { useInnerText: true })
+  await expect(page.locator('.shirt')).toBeHidden()
   expect(await cut()).toEqual([])
   expect(await fitsTheScreen(page)).toBe(true)
 })
