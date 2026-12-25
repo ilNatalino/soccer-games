@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import everyChallenge from '../src/players/challenges.json' with { type: 'json' }
 
 const retegui = {
   player_id: '554903',
@@ -113,12 +114,33 @@ const turningClues = (page: Page) => clueRows(page).evaluateAll(rows => rows.fla
     .map(style => ({ clue: row.firstElementChild!.textContent, seconds: parseFloat(style.animationDuration) }))))
 const playerCard = (page: Page) => page.getByRole('img', { name: /, stagione 2024-25\./ })
 const fitsTheScreen = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+// The texts of the game with a contrast under 4.5 with what lies behind them.
+const faintTexts = (page: Page) => page.getByRole('main').locator('*:visible:not(.visually-hidden)').evaluateAll(elements => {
+  const light = (color: string) => {
+    const [red, green, blue] = color.match(/[\d.]+/g)!.map(part => (Number(part) / 255 + .055) / 1.055).map(part => part ** 2.4)
+    return .2126 * red! + .7152 * green! + .0722 * blue! + .05
+  }
+  return elements.filter(element => {
+    if (![...element.childNodes].some(node => node.nodeType === Node.TEXT_NODE && node.textContent!.trim())) return false
+    let behind = element
+    while (getComputedStyle(behind).backgroundColor === 'rgba(0, 0, 0, 0)' && behind.parentElement) behind = behind.parentElement
+    const [dark, bright] = [light(getComputedStyle(element).color), light(getComputedStyle(behind).backgroundColor)].sort((a, b) => a - b)
+    return bright! / dark! < 4.5
+  }).map(element => element.textContent)
+})
 
-test('mostra la regola, la figurina e i cinque indizi coperti', async ({ page, isMobile }) => {
+// The real component, once for each set of properties, at the end of the page.
+const mountAll = (page: Page, file: string, all: object[]) => page.evaluate(async ([file, all]) => {
+  const source = await (await fetch(file)).text()
+  const { createApp } = await import(source.match(/"([^"]*\/deps\/vue\.js[^"]*)"/)![1]!)
+  const { default: component } = await import(file)
+  for (const properties of all) createApp(component, properties).mount(document.body.appendChild(document.createElement('div')))
+}, [file, all] as const)
+
+test('mostra la figurina e i cinque indizi coperti', async ({ page, isMobile }) => {
   await open(page)
   await expect(page).toHaveTitle('Identikit')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Identikit')
-  await expect(page.getByText('Indovina il calciatore dai numeri della sua stagione. A ogni errore arriva un indizio.', { exact: true })).toBeVisible()
 
   const list = page.getByRole('list', { name: 'Indizi' })
   await expect(list.getByRole('listitem')).toHaveText(clues.map(clue => `${clue} ?`), { useInnerText: true })
@@ -130,17 +152,114 @@ test('mostra la regola, la figurina e i cinque indizi coperti', async ({ page, i
   const card = (await playerCard(page).boundingBox())!
   const { x, y } = (await list.boundingBox())!
   if (isMobile) expect(y).toBeGreaterThan(card.y + card.height)
-  else expect(x).toBeGreaterThan(card.x + card.width)
+  else expect(x).toBeLessThan(card.x)
 })
 
-test('la figurina ha la virgola nei mezzi punti e i rigori segnati solo se ce ne sono', async ({ page }) => {
+test('la figurina ha sempre otto numeri, con la virgola nei decimali e senza la maglia', async ({ page }) => {
   await open(page)
   const card = playerCard(page)
-  await expect(card).toHaveText('? Attaccante Stagione 2024-25 36 presenze 25 gol 4 su rigore 8 assist 2 gialli 0 rossi 34 da titolare Bonus e malus +82 · 2,28 a partita', { useInnerText: true })
-  await expect(card.locator('.shirt')).toHaveCSS('background-color', 'rgb(83, 97, 118)')
+  await expect(card).toHaveText('Attaccante Stagione 2024-25 36 presenze 34 da titolare 25 gol 4 su rigore 8 assist 2 0 gialli rossi +82 bonus 2,28 a partita', { useInnerText: true })
+  await expect(card.getByText('2', { exact: true })).toHaveCSS('background-color', 'rgb(255, 207, 51)')
+  await expect(card.getByText('0', { exact: true })).toHaveCSS('background-color', 'rgb(206, 43, 55)')
+  await expect(page.locator('.shirt')).toHaveCount(0)
 
   await open(page, '/identikit/?giorno=2026-11-21')
-  await expect(card).toHaveText('? Centrocampista Stagione 2024-25 25 presenze 1 gol 1 assist 1 gialli 1 rossi 1 da titolare Bonus e malus +2,5 · 0,1 a partita', { useInnerText: true })
+  await expect(card).toHaveText('Centrocampista Stagione 2024-25 25 presenze 1 da titolare 1 gol 0 su rigore 1 assist 1 1 gialli rossi +2,5 bonus 0,1 a partita', { useInnerText: true })
+})
+
+test('i numeri di ogni sfida stanno nella loro colonna, anche con il testo al 200%', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Le larghezze provate sono le stesse')
+  await open(page)
+  await mountAll(page, '/src/PlayerCard.vue', Object.values(everyChallenge).map(challenge => ({ challenge, revealed: false })))
+  await expect(page.locator('.player-card')).toHaveCount(Object.keys(everyChallenge).length + 1)
+
+  const sticking = () => page.locator('.player-card').evaluateAll(([shown, ...cards]) => {
+    const { width } = shown!.getBoundingClientRect()
+    for (const card of cards) (card as HTMLElement).style.width = `${width}px`
+    return cards.filter(card => card.scrollWidth > card.clientWidth).map(card => card.getAttribute('aria-label'))
+  })
+  for (const [size, widths] of [['100%', [320, 359, 360, 375, 390, 520, 760, 761, 800, 979, 980, 1280]], ['200%', [320, 390, 760, 761, 1280]]] as const) {
+    await page.addStyleTag({ content: `:root { font-size: ${size} }` })
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 800 })
+      expect(await sticking(), `${width}, testo al ${size}`).toEqual([])
+    }
+  }
+})
+
+test('tra 520 e 760 punti dati, nomi e campo stanno in una colonna di 480, al centro', async ({ page }) => {
+  await page.setViewportSize({ width: 700, height: 900 })
+  await open(page)
+  await guess(page, 'Moise Kean')
+  const names = page.getByRole('list', { name: 'Nomi già provati' })
+  const card = (await playerCard(page).boundingBox())!
+  expect(card.width).toBe(480)
+  expect(card.x + 240).toBeCloseTo(await page.evaluate(() => document.documentElement.clientWidth / 2), 0)
+  expect((await names.boundingBox())!.x).toBe(card.x)
+  expect((await field(page).boundingBox())!.x).toBe(card.x)
+  const send = (await button(page, 'Invia').boundingBox())!
+  expect(send.x + send.width).toBeCloseTo(card.x + 480, 0)
+})
+
+test('la regola la sente solo un lettore di schermo, e al primo tentativo c’è un promemoria accanto al contatore', async ({ page }) => {
+  await open(page)
+  await expect(page.getByRole('main')).toMatchAriaSnapshot(`
+    - paragraph: Indovina il calciatore dai numeri della sua stagione. A ogni errore arriva un indizio.
+  `)
+  const { width, height } = (await page.getByText('Indovina il calciatore').boundingBox())!
+  expect([width, height]).toEqual([1, 1])
+
+  const hint = page.getByText('A ogni errore un indizio', { exact: true })
+  for (const width of [320, 375]) {
+    await page.setViewportSize({ width, height: 640 })
+    const [counter, beside] = [(await attempt(page, 1).boundingBox())!, (await hint.boundingBox())!]
+    expect(beside.y).toBe(counter.y)
+    expect(beside.x).toBeGreaterThan(counter.x + counter.width)
+  }
+  await guess(page, 'Moise Kean')
+  await expect(attempt(page, 2)).toBeVisible()
+  await expect(hint).toHaveCount(0)
+})
+
+test('ogni testo si legge sul fondo blu', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page, '/identikit/?giorno=2026-11-19')
+  await expect(page.getByRole('heading', { name: 'Sfida non disponibile' })).toBeVisible()
+  expect(await faintTexts(page)).toEqual([])
+  await open(page)
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(17, 34, 56)')
+  await expect(field(page)).toHaveAttribute('placeholder', 'Chi è?')
+  await guess(page, 'Moise Kean')
+  await expect(triedNames(page)).toHaveCount(1)
+  await field(page).fill('ma')
+  await field(page).press('ArrowDown')
+  await expect(highlighted(page)).toHaveCount(1)
+  expect(await faintTexts(page)).toEqual([])
+  await guess(page, retegui.name)
+  await expect(page.locator('h2')).toBeFocused()
+  expect(await faintTexts(page)).toEqual([])
+})
+
+test('con la tastiera il contorno dell’elemento scelto è azzurro ovunque, anche nell’intestazione', async ({ page }) => {
+  await open(page)
+  const controls = await page.locator('a[href]:visible, button:enabled, input').count()
+  for (let index = 0; index <= controls; index++) {
+    // The last one is «Invia», which goes on with a valid name.
+    if (index === controls) await page.keyboard.type('moise kean')
+    await page.keyboard.press('Tab')
+    await expect(page.locator(':focus')).toHaveCSS('outline', '3px solid rgb(143, 183, 255)')
+    await expect(page.locator(':focus')).toHaveCSS('outline-offset', '4px')
+  }
+  await expect(button(page, 'Invia')).toBeFocused()
+})
+
+test('Missing XI ha i colori di prima', async ({ page }) => {
+  await open(page, '/')
+  await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(244, 246, 248)')
+  await expect(page.locator('html')).toHaveCSS('color', 'rgb(23, 35, 51)')
+  await expect(page.locator('.challenge-picker [aria-current]')).toHaveCSS('background-color', 'rgb(17, 34, 56)')
+  await page.keyboard.press('Tab')
+  await expect(page.locator(':focus')).toHaveCSS('outline-color', 'rgb(36, 95, 210)')
 })
 
 test('un lettore di schermo sente la figurina in una frase, con i singolari giusti', async ({ page }) => {
@@ -151,20 +270,11 @@ test('un lettore di schermo sente la figurina in una frase, con i singolari gius
   await expect(playerCard(page)).toHaveAccessibleName('Centrocampista, stagione 2024-25. 25 presenze, 1 gol, 1 assist, 1 giallo, 1 rosso, 1 partita da titolare. Bonus e malus: più 2,5, 0,1 a partita.')
 })
 
-test('la figurina scoperta ha il nome, il numero e i colori della squadra', async ({ page }) => {
+test('nella figurina scoperta il nome prende il posto del ruolo', async ({ page }) => {
   await open(page)
   await guess(page, retegui.name)
-  const card = playerCard(page)
-  const shirt = card.locator('.shirt')
-  await expect(card).toContainText('32 Mateo Retegui Stagione 2024-25 36 presenze', { useInnerText: true })
-  await expect(card).toHaveAccessibleName(/^Mateo Retegui, stagione 2024-25\. 36 presenze, /)
-  await expect(shirt).toHaveCSS('background-color', 'rgb(17, 87, 191)')
-  await expect(shirt).toHaveAttribute('data-pattern', 'stripes')
-
-  await open(page, '/identikit/?giorno=2026-11-21')
-  await guess(page, oneOfEach.name)
-  await expect(shirt).toHaveText('33')
-  await expect(shirt).toHaveCSS('background-color', 'rgb(83, 97, 118)')
+  await expect(playerCard(page)).toContainText('Mateo Retegui Stagione 2024-25 36 presenze', { useInnerText: true })
+  await expect(playerCard(page)).toHaveAccessibleName(/^Mateo Retegui, stagione 2024-25\. 36 presenze, /)
 })
 
 test('i suggerimenti compaiono dalla seconda lettera e toccandone uno il nome va nel campo', async ({ page, isMobile }) => {
@@ -557,10 +667,12 @@ test('scegliere un nome e Invia non chiudono la tastiera del telefono', async ({
   await expect(field(page)).not.toHaveAttribute('data-left')
 })
 
-for (const [width, height] of [[375, 812], [320, 640]] as const) {
-  test(`a ${width}×${height} il campo si vede senza scorrere e l’elenco si apre sopra, dentro lo schermo`, async ({ page }) => {
+for (const [width, height] of [[412, 915], [375, 812], [320, 640]] as const) {
+  test(`a ${width}×${height} il campo sta in fondo allo schermo e l’elenco si apre sopra`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await open(page)
+    const playArea = (await page.locator('form').boundingBox())!
+    expect(playArea.y + playArea.height).toBeCloseTo(height, 0)
     const position = await field(page).boundingBox()
     for (const control of [field(page), button(page, 'Invia'), attempt(page, 1)]) {
       await expect(control).toBeInViewport({ ratio: 1 })
@@ -646,7 +758,7 @@ for (const [width, height] of [[375, 812], [320, 640]] as const) {
     const sentence = (await page.getByText('Era Mateo Retegui.', { exact: true }).boundingBox())!
     // Room for the focus ring, which is 7px wide with its gap.
     expect(title.y).toBeGreaterThanOrEqual(7)
-    expect(title.y).toBeLessThan(40)
+    await expect(page.getByText('Era Mateo Retegui.', { exact: true })).toBeInViewport({ ratio: 1 })
     expect(sentence.y - title.y - title.height).toBeGreaterThanOrEqual(7)
   })
 }
@@ -665,28 +777,45 @@ test('titolo e frase stanno in cima sul telefono, e al posto della zona per gioc
     const card = (await playerCard(page).boundingBox())!
     if (width === 375) expect(title.y + title.height).toBeLessThan(card.y)
     else {
-      expect(playArea.x).toBeGreaterThan(card.x + card.width)
-      expect(playArea.y).toBeCloseTo(card.y, 0)
-      expect(title.x).toBeGreaterThan(card.x + card.width)
-      expect(title.y).toBeLessThan((await page.getByRole('list', { name: 'Indizi' }).boundingBox())!.y)
+      expect(playArea.y).toBeGreaterThan(card.y + card.height)
+      expect(title.x).toBeCloseTo(playArea.x, 0)
+      expect(title.y).toBeCloseTo(playArea.y, 0)
     }
   }
 })
 
-test('sul computer l’elenco si apre sotto il campo e copre gli indizi senza spostarli', async ({ page }) => {
+test('sul computer l’elenco e i nomi già provati si aprono sotto il campo, senza spostarlo', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await open(page)
-  const list = page.getByRole('list', { name: 'Indizi' })
-  const position = (await list.boundingBox())!
-  await field(page).pressSequentially('ma')
   const input = (await field(page).boundingBox())!
+  await guess(page, 'Moise Kean')
+  await field(page).pressSequentially('ma')
+  const names = (await triedNames(page).first().boundingBox())!
   const first = (await suggested(page).first().boundingBox())!
   const last = (await suggested(page).last().boundingBox())!
   expect(first.y).toBeGreaterThanOrEqual(input.y + input.height)
-  expect(last.y + last.height).toBeGreaterThan(position.y)
-  expect(await list.boundingBox()).toEqual(position)
+  expect(names.y).toBeGreaterThan(input.y + input.height)
+  expect(last.y).toBeGreaterThan(names.y)
+  expect(await field(page).boundingBox()).toEqual(input)
   await suggested(page).last().click()
   await expect(field(page)).toHaveValue('Matías Soulé')
+  await guess(page, ...wrong.slice(1, 5))
+  await expect(triedNames(page)).toHaveCount(5)
+  expect(await field(page).boundingBox()).toEqual(input)
+})
+
+test('sul computer i cinque suggerimenti si vedono tutti, anche in una finestra bassa', async ({ page }) => {
+  await open(page)
+  for (const height of [800, 640]) {
+    await page.setViewportSize({ width: 1280, height })
+    await field(page).fill('')
+    await field(page).pressSequentially('ma')
+    await expect(suggested(page)).toHaveCount(5)
+    await expect(suggested(page).last()).toBeInViewport({ ratio: 1 })
+    await expect(field(page)).toBeInViewport({ ratio: 1 })
+    // At the usual height the page has no reason to move.
+    if (height === 800) expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  }
 })
 
 // Vercel also serves the page without the final slash.
@@ -789,18 +918,19 @@ for (const width of [320, 375]) {
   })
 }
 
-test('con il testo molto grande i numeri della figurina vanno in colonna e niente resta tagliato', async ({ page }) => {
+test('con il testo molto grande i numeri della figurina vanno su due colonne e niente resta tagliato', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await open(page, '/identikit/?giorno=2026-11-21')
   const columns = () => page.locator('.player-stats > *').evaluateAll(stats =>
     new Set(stats.map(stat => stat.getBoundingClientRect().x)).size)
-  expect(await columns()).toBe(3)
+  expect(await columns()).toBe(4)
 
   await page.addStyleTag({ content: ':root { font-size: 200% }' })
-  expect(await columns()).toBe(1)
+  expect(await columns()).toBe(2)
   expect(await fitsTheScreen(page)).toBe(true)
-  const cut = () => page.locator('.player-card, .clues, .clues *, form, form *:not(.visually-hidden)').evaluateAll(boxes =>
-    boxes.filter(box => box.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight).map(box => box.outerHTML))
+  // The lines of the card are lower than their letters, which do not touch each other all the same.
+  const cut = () => page.locator('.player-card, .player-card *, .clues, .clues *, form, form *:not(.visually-hidden)').evaluateAll(boxes =>
+    boxes.filter(box => box.scrollWidth > box.clientWidth || !box.closest('.player-card') && box.scrollHeight > box.clientHeight).map(box => box.outerHTML))
   expect(await cut()).toEqual([])
   await field(page).fill('ma')
   await expect(suggested(page)).toHaveCount(5)

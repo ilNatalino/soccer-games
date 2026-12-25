@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import PlayerCard from './PlayerCard.vue'
 import { matchingName, suggestions } from './name-search'
 import { playerNames, type PlayerChallenge } from './player-challenge'
@@ -9,6 +9,7 @@ const { challenge } = defineProps<{ challenge: PlayerChallenge }>()
 
 const maxAttempts = 6
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+const twoColumns = window.matchMedia('(min-width: 761px)')
 const progressKey = `giocatore:${challenge.player_id}:${challenge.season}:v1`
 const clues = [
   { label: 'Piede', value: challenge.foot },
@@ -44,6 +45,13 @@ const playArea = useTemplateRef<HTMLFormElement>('playArea')
 const field = useTemplateRef<HTMLInputElement>('field')
 const heading = useTemplateRef<HTMLHeadingElement>('heading')
 const clueList = useTemplateRef<HTMLUListElement>('clueList')
+const optionList = useTemplateRef<HTMLUListElement>('optionList')
+
+// On a computer the suggestions open under the field, and in a low window they would end out of sight.
+watch(options, async () => {
+  await nextTick()
+  if (twoColumns.matches) optionList.value?.scrollIntoView({ block: 'nearest' })
+})
 
 function restoreProgress() {
   try {
@@ -142,14 +150,14 @@ async function play(name: string) {
     </div>
     <!-- A press on a button or a suggestion leaves the focus in the field, so a phone keeps its keyboard open. -->
     <form v-else ref="playArea" class="player-play" @submit.prevent="submitGuess" @mousedown="$event.target !== field && $event.preventDefault()">
-      <label for="guess">Chi è?</label>
       <div class="player-row">
         <div class="player-field">
           <input
-            id="guess"
             ref="field"
             :value="text"
             type="text"
+            placeholder="Chi è?"
+            aria-label="Chi è?"
             role="combobox"
             aria-autocomplete="list"
             aria-controls="suggestions"
@@ -165,13 +173,16 @@ async function play(name: string) {
             @focus="openList"
             @blur="listOpen = false"
           />
-          <ul v-show="options.length" id="suggestions" role="listbox" aria-label="Suggerimenti">
+          <ul v-show="options.length" id="suggestions" ref="optionList" role="listbox" aria-label="Suggerimenti">
             <li v-for="(name, index) in options" :id="`suggestion-${index}`" :key="name" role="option" :aria-selected="index === highlighted" @click="choose(name)">{{ name }}</li>
           </ul>
         </div>
         <button class="submit" :disabled="!validName">Invia</button>
       </div>
-      <p>Tentativo {{ attempts.length + 1 }} di {{ maxAttempts }}</p>
+      <p class="player-count">
+        <span>Tentativo {{ attempts.length + 1 }} di {{ maxAttempts }}</span>
+        <span v-if="!attempts.length">A ogni errore un indizio</span>
+      </p>
       <p class="visually-hidden" aria-live="polite">{{ outcome }}</p>
     </form>
 

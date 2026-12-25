@@ -20,36 +20,11 @@ Sarebbe un fallimento pubblicare un numero o un ruolo sbagliato: un tifoso lo no
 
 ## Cosa si vede
 
-```
-  MISSING XI   IDENTIKIT                🔊      sul sito i due giochi stanno in alto,
-  ‹              Oggi                    ›      nell'app in una barra in basso
+L'aspetto è nella [spec della nuova grafica](../identikit-grafica/spec.md): il disegno, tutti gli stati, le misure e i colori. Sul sito i due giochi si scelgono in alto, nell'app in una barra in basso.
 
-  ┌──────────────────────────────────────┐
-  │ [?]  Attaccante                      │
-  │      Stagione 2024-25                │
-  │                                      │
-  │    36            25            8     │
-  │ presenze        gol          assist  │
-  │              4 su rigore             │
-  │    2             0            32     │
-  │  gialli        rossi     da titolare │
-  │ Bonus e malus    +82 · 2,28 a partita│
-  └──────────────────────────────────────┘
-    Piede                         destro      1° errore
-    Età                   25 anni (1999)      2° errore
-    Nazionalità                        ?      3° errore
-    Numero di maglia                   ?      4° errore
-    Squadra                            ?      5° errore
+Ogni sfida mostra la **figurina**, cioè ruolo, stagione e numeri, poi i cinque indizi, coperti finché non arriva il loro errore, e i nomi già provati.
 
-    × Moise Kean   × Ademola Lookman
-
-  [ Chi è?                      ] [ Invia ]
-    Tentativo 3 di 6
-```
-
-Il riquadro in alto è la **figurina**: maglia con il «?», ruolo, stagione e numeri. Sotto ci sono i cinque indizi, coperti finché non arriva il loro errore, e i nomi già provati.
-
-A fine sfida la figurina si scopre: la maglia prende i colori e il numero del calciatore, al posto del ruolo c'è il nome e si leggono tutti gli indizi. Il campo di testo sparisce e compaiono titolo e frase:
+A fine sfida al posto del ruolo c'è il nome, si leggono tutti gli indizi e compare la maglia del calciatore. Il campo di testo sparisce e lascia il posto a titolo e frase:
 
 | Com'è andata | Titolo | Frase |
 |---|---|---|
@@ -220,7 +195,7 @@ Il nome tecnico, `giocatore`, è diverso da quello che si vede. Così il nome de
 - VoiceOver e gli altri lettori di schermo leggono la figurina in una frase: «Attaccante, stagione 2024-25. 36 presenze, 25 gol di cui 4 su rigore, 8 assist, 2 gialli, 0 rossi, 32 partite da titolare. Bonus e malus: più 82, 2,28 a partita.»
 - Un indizio coperto si legge «Età: da scoprire». Dopo un errore si sente l'esito con il nuovo indizio: «Non è Moise Kean. Indizio: età 25 anni, nato nel 1999.»
 - I nomi sbagliati hanno la ×, non solo un colore.
-- Con il testo molto grande i numeri della figurina vanno in colonna.
+- Con il testo molto grande i numeri della figurina vanno su due colonne.
 - Con «Riduci movimento» gli indizi compaiono senza girare.
 - Sul sito i suggerimenti si scorrono con le frecce, si scelgono con invio e si chiudono con esc.
 

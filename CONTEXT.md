@@ -64,7 +64,7 @@ _Avoid_: Trofeo.
 ### Identikit
 
 **Figurina**:
-Il riquadro di Identikit con la stagione di un calciatore: la maglia con il «?», il ruolo, la stagione, i numeri e il totale di bonus e malus. A sfida conclusa si scopre, con la maglia del calciatore e il nome al posto del ruolo.
+I dati di una stagione di un calciatore, in Identikit: il ruolo, la stagione e otto numeri, compresi i due cartellini e il totale di bonus e malus. Stanno direttamente sul fondo, senza un riquadro. A sfida conclusa il nome prende il posto del ruolo.
 _Avoid_: Scheda, che è «Come si gioca».
 
 **Indizio**:

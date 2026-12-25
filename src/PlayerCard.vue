@@ -1,20 +1,17 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { PlayerChallenge } from './player-challenge'
-import { shirtStyle, teamColors } from './team-colors'
 
 const { challenge, revealed } = defineProps<{ challenge: PlayerChallenge; revealed: boolean }>()
 
 const title = computed(() => revealed ? challenge.name : challenge.role[0].toUpperCase() + challenge.role.slice(1))
-const palette = computed(() => revealed ? teamColors.get(challenge.team.team_id) : undefined)
-const onPenalties = challenge.penalties_scored > 0 ? `${challenge.penalties_scored} su rigore` : ''
 const bonus = new Intl.NumberFormat('it-IT', { signDisplay: 'always' }).format(challenge.bonus)
-const perGame = `${new Intl.NumberFormat('it-IT').format(challenge.bonus_per_game)} a partita`
+const perGame = new Intl.NumberFormat('it-IT').format(challenge.bonus_per_game)
 
 const count = (number: number, one: string, many: string) => `${number} ${number === 1 ? one : many}`
 const spokenNumbers = [
   `${challenge.appearances} presenze`,
-  `${challenge.goals} gol${onPenalties && ` di cui ${onPenalties}`}`,
+  `${challenge.goals} gol${challenge.penalties_scored > 0 ? ` di cui ${challenge.penalties_scored} su rigore` : ''}`,
   `${challenge.assists} assist`,
   count(challenge.yellow_cards, 'giallo', 'gialli'),
   count(challenge.red_cards, 'rosso', 'rossi'),
@@ -23,21 +20,20 @@ const spokenNumbers = [
 </script>
 
 <template>
-  <div class="player-card" role="img" :aria-label="`${title}, stagione ${challenge.season}. ${spokenNumbers}. Bonus e malus: ${bonus.replace('+', 'più ')}, ${perGame}.`">
-    <div class="player-identity">
-      <span class="shirt-icon">
-        <span class="shirt" :data-pattern="palette?.pattern" :style="shirtStyle(palette)">{{ revealed ? challenge.jersey : '?' }}</span>
-      </span>
-      <p><strong>{{ title }}</strong> Stagione {{ challenge.season }}</p>
-    </div>
+  <div class="player-card" role="img" :aria-label="`${title}, stagione ${challenge.season}. ${spokenNumbers}. Bonus e malus: ${bonus.replace('+', 'più ')}, ${perGame} a partita.`">
+    <p class="player-title"><strong>{{ title }}</strong> <span>Stagione {{ challenge.season }}</span></p>
     <div class="player-stats">
-      <p><strong>{{ challenge.appearances }}</strong> presenze</p>
-      <p><strong>{{ challenge.goals }}</strong> gol <small v-if="onPenalties">{{ onPenalties }}</small></p>
-      <p><strong>{{ challenge.assists }}</strong> assist</p>
-      <p><strong>{{ challenge.yellow_cards }}</strong> gialli</p>
-      <p><strong>{{ challenge.red_cards }}</strong> rossi</p>
-      <p><strong>{{ challenge.starts }}</strong> da titolare</p>
+      <p><b>{{ challenge.appearances }}</b> presenze</p>
+      <p><b>{{ challenge.starts }}</b> da titolare</p>
+      <p><b>{{ challenge.goals }}</b> gol</p>
+      <p><b>{{ challenge.penalties_scored }}</b> su rigore</p>
+      <p><b>{{ challenge.assists }}</b> assist</p>
+      <p class="player-bookings">
+        <i :class="{ double: challenge.yellow_cards > 9 }">{{ challenge.yellow_cards }}</i> <i>{{ challenge.red_cards }}</i>
+        <span>gialli</span> <span>rossi</span>
+      </p>
+      <p><b>{{ bonus }}</b> bonus</p>
+      <p><b>{{ perGame }}</b> a partita</p>
     </div>
-    <p class="player-bonus">Bonus e malus <span><b>{{ bonus }}</b> · {{ perGame }}</span></p>
   </div>
 </template>
