@@ -76,6 +76,14 @@ python3 scripts/import_players.py --rebuild
 
 Ci mette una decina di secondi. Prende le stagioni di Serie A dal 2013-14, la prima con i numeri di maglia, e solo se ci sono tutte le 380 partite: oggi sono 13, fino al 2025-26, per 260 sfide. Le date già assegnate del calendario non cambiano.
 
+Ogni sfida ha anche una figura, quella che si vede quando la si condivide. Dopo `--rebuild` rifalle tutte, su un Mac con Chrome, e salva insieme figure e dati:
+
+```sh
+node scripts/draw_player_pictures.mjs
+```
+
+Le figure finiscono in [public/identikit/figure](public/identikit/figure) e i numeri scritti su ognuna in [src/players/pictures.json](src/players/pictures.json): se una resta indietro, un test lo segnala. Se i numeri di una sfida non ci stanno, lo script si ferma senza toccare le figure e dice quale.
+
 | File | Contenuto | Chi lo scrive |
 |---|---|---|
 | [src/players/challenges.json](src/players/challenges.json) | Le sfide complete | lo script, con `--rebuild` |

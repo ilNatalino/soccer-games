@@ -74,3 +74,7 @@ _Avoid_: Suggerimento, che è un nome proposto mentre si scrive.
 **Pannello**:
 Una delle cinque parti del pallone di Identikit, ognuna con un indizio: bianca con il «?» finché è da scoprire, azzurra dopo. Con il testo molto grande al posto del pallone ci sono cinque righe.
 _Avoid_: Casella, che è il quadrato bianco dietro il pallone.
+
+**Figura**:
+L'immagine di una sfida che si vede condividendola: i dati della figurina senza il nome, il logo e «Chi è?». È l'anteprima del link.
+_Avoid_: Figurina, che è quella del gioco.

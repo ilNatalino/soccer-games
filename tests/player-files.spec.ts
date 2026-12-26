@@ -4,6 +4,7 @@ import { build, type Rolldown } from 'vite'
 import schedule from '../src/players/calendar.json' with { type: 'json' }
 import challenges from '../src/players/challenges.json' with { type: 'json' }
 import names from '../src/players/names.json' with { type: 'json' }
+import pictures from '../src/players/pictures.json' with { type: 'json' }
 import overrides from '../src/team-shirt-overrides.json' with { type: 'json' }
 
 const fields = [
@@ -65,4 +66,19 @@ test('la build produce la pagina di Identikit, senza le partite di Missing XI', 
   }
   expect(matchesIn('index.html')).not.toEqual([])
   expect(matchesIn('identikit/index.html')).toEqual([])
+})
+
+test('ogni sfida di Identikit ha la sua figura, con i numeri di adesso', async ({ isMobile }) => {
+  test.skip(isMobile, 'I file non dipendono dal dispositivo')
+  const drawn = ['role', 'season', 'appearances', 'starts', 'goals', 'penalties_scored', 'assists', 'yellow_cards', 'red_cards'] as const
+  expect(pictures).toEqual(Object.fromEntries(Object.entries(challenges).map(([key, challenge]) => [key, drawn.map(field => challenge[field])])))
+  const files = Object.values(challenges).map(({ player_id, season }) => `${player_id}-${season}.png`)
+  expect(readdirSync('public/identikit/figure').filter(file => file.endsWith('.png')).sort()).toEqual(files.sort())
+  for (const file of files) {
+    const png = readFileSync(`public/identikit/figure/${file}`)
+    // Width and height, in the first chunk of a PNG.
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630])
+    // What WhatsApp accepts.
+    expect(png.length).toBeLessThan(600 * 1024)
+  }
 })
