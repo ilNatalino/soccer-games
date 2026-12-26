@@ -338,20 +338,6 @@
     },
     {
       "away": {
-        "name": "AC Milan",
-        "score": 3,
-        "team_id": "103"
-      },
-      "date": "2008-03-09",
-      "game_id": "224517",
-      "home": {
-        "name": "Empoli",
-        "score": 1,
-        "team_id": "2574"
-      }
-    },
-    {
-      "away": {
         "name": "Livorno",
         "score": 0,
         "team_id": "2926"
@@ -590,20 +576,6 @@
     },
     {
       "away": {
-        "name": "AS Roma",
-        "score": 1,
-        "team_id": "104"
-      },
-      "date": "2008-02-27",
-      "game_id": "224478",
-      "home": {
-        "name": "Internazionale",
-        "score": 1,
-        "team_id": "110"
-      }
-    },
-    {
-      "away": {
         "name": "Livorno",
         "score": 0,
         "team_id": "2926"
@@ -689,6 +661,8 @@
   ],
   "offset": 89,
   "rejected": {
+    "224478": "nessuna formazione valida (Internazionale: attesi undici titolari distinti, AS Roma: attesi undici titolari distinti)",
+    "224517": "nessuna formazione valida (Empoli: attesi undici titolari distinti, AC Milan: modulo mancante o non valido)",
     "224555": "nessuna formazione valida (Catania: modulo mancante o non valido, Cagliari: attesi undici titolari distinti)"
   },
   "season": 2007
