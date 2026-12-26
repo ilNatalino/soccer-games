@@ -1,7 +1,7 @@
 import schedule from './calendar.json'
 import playerSchedule from './players/calendar.json'
 import { challenge, namePattern } from './challenge'
-import { playerChallenge, playerNames } from './player-challenge'
+import { picturePath, playerChallenge, playerNames, spokenCard } from './player-challenge'
 import { strikerMatches, type StrikerTeam } from './strikerapi'
 import { teamColors, type ShirtPalette } from './team-colors'
 
@@ -72,4 +72,27 @@ export function playerFiles() {
     }
   }
   return withIndex(files)
+}
+
+// The pages published under /identikit/, one for each of those dates: the game's page with that challenge's preview.
+export function playerPages(page: string): Record<string, string> {
+  const pages: Record<string, string> = {}
+  for (const date of Object.keys(playerSchedule)) {
+    const player = playerChallenge(date)
+    if (!player) continue
+    let html = page
+    for (const [place, text] of [
+      [/(?<="og:url" content=")[^"]*/, `https://golgames.app/identikit/${date}/`],
+      [/(?<="og:image" content=")[^"]*/, `https://golgames.app${picturePath(player)}`],
+      [/(?<="og:image:alt" content=")[^"]*/, `${spokenCard(player, false)} Chi è?`],
+      // Not a redirect: a chat could follow it, and show the preview of the page without a date.
+      [/(?=<\/head>)/, `<script>history.replaceState(null, '', '/identikit/?giorno=${date}')</script>\n`],
+    ] as const) {
+      // Stops the build, or the wrong picture would reach the chats and nobody would notice.
+      if (!place.test(html)) throw new Error(`identikit/index.html: manca ${place}`)
+      html = html.replace(place, text)
+    }
+    pages[date] = html
+  }
+  return pages
 }

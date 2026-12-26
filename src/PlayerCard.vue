@@ -1,25 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import type { PlayerChallenge } from './player-challenge'
+import { cardTitle, spokenCard, type PlayerChallenge } from './player-challenge'
 
-const { challenge, revealed } = defineProps<{ challenge: PlayerChallenge; revealed: boolean }>()
-
-const title = computed(() => revealed ? challenge.name : challenge.role[0].toUpperCase() + challenge.role.slice(1))
-
-const count = (number: number, one: string, many: string) => `${number} ${number === 1 ? one : many}`
-const spokenNumbers = [
-  `${challenge.appearances} presenze`,
-  `${challenge.goals} gol${challenge.penalties_scored > 0 ? ` di cui ${challenge.penalties_scored} su rigore` : ''}`,
-  `${challenge.assists} assist`,
-  count(challenge.yellow_cards, 'giallo', 'gialli'),
-  count(challenge.red_cards, 'rosso', 'rossi'),
-  count(challenge.starts, 'partita da titolare', 'partite da titolare'),
-].join(', ')
+defineProps<{ challenge: PlayerChallenge; revealed: boolean }>()
 </script>
 
 <template>
-  <div class="player-card" role="img" :aria-label="`${title}, stagione ${challenge.season}. ${spokenNumbers}.`">
-    <p class="player-title"><strong>{{ title }}</strong> <span>Stagione {{ challenge.season }}</span></p>
+  <div class="player-card" role="img" :aria-label="spokenCard(challenge, revealed)">
+    <p class="player-title"><strong>{{ cardTitle(challenge, revealed) }}</strong> <span>Stagione {{ challenge.season }}</span></p>
     <div class="player-stats">
       <p><b>{{ challenge.appearances }}</b> presenze</p>
       <p><b>{{ challenge.starts }}</b> da titolare</p>

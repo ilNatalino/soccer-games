@@ -12,6 +12,9 @@ const fields = [
   'penalties_scored', 'assists', 'yellow_cards', 'red_cards', 'foot', 'age',
   'birth_year', 'nationality', 'jersey', 'team', 'shirt', 'names',
 ]
+const all: Record<string, (typeof challenges)[keyof typeof challenges]> = challenges
+const dates = Object.entries(schedule).filter(([, key]) => key in all).map(([date]) => date).sort()
+const challengeOf = (date: string) => all[(schedule as Record<string, string>)[date]!]!
 
 function palettes() {
   const folder = 'src/strikerapi/team-colors'
@@ -29,8 +32,6 @@ test('la build pubblica l’indice e la sfida di Identikit di ogni data', async 
     ? [[file.fileName.slice('giocatore/'.length), JSON.parse(String(file.source))]]
     : []))
 
-  const all: Record<string, (typeof challenges)[keyof typeof challenges]> = challenges
-  const dates = Object.entries(schedule).filter(([, key]) => key in all).map(([date]) => date).sort()
   expect(dates.length).toBeGreaterThan(0)
   expect(files.get('index.json')).toEqual({ schema_version: 1, dates })
   expect([...files.keys()].sort()).toEqual([...dates.map(date => `${date}.json`), 'index.json'])
@@ -38,7 +39,7 @@ test('la build pubblica l’indice e la sfida di Identikit di ogni data', async 
   const colors = palettes()
   for (const date of dates) {
     const file = files.get(`${date}.json`)
-    const expected = all[(schedule as Record<string, string>)[date]!]!
+    const expected = challengeOf(date)
     expect(Object.keys(file).sort()).toEqual([...fields].sort())
     expect(file).toMatchObject({ ...expected, schema_version: 1, date, names })
     expect(file.names).toContain(file.name)
@@ -81,4 +82,68 @@ test('ogni sfida di Identikit ha la sua figura, con i numeri di adesso', async (
     // What WhatsApp accepts.
     expect(png.length).toBeLessThan(600 * 1024)
   }
+})
+
+test('ogni data ha la sua pagina, con la figura della sfida e senza il nome', async ({ isMobile }) => {
+  test.skip(isMobile, 'I file non dipendono dal dispositivo')
+  const { output } = await build({ logLevel: 'silent', build: { write: false } }) as Rolldown.RolldownOutput
+  const pages = new Map(output.flatMap(file => file.type === 'asset' && file.fileName.startsWith('identikit/')
+    ? [[file.fileName.slice('identikit/'.length), String(file.source)]]
+    : []))
+  expect([...pages.keys()].sort()).toEqual([...dates.map(date => `${date}/index.html`), 'index.html'])
+
+  for (const date of dates) {
+    const page = pages.get(`${date}/index.html`)!
+    const expected = challengeOf(date)
+    const meta = (property: string) => page.match(new RegExp(`<meta property="${property}" content="([^"]*)"`))?.[1]
+    const picture = `/identikit/figure/${expected.player_id}-${expected.season}.png`
+    expect(meta('og:url')).toBe(`https://golgames.app/identikit/${date}/`)
+    expect(meta('og:image')).toBe(`https://golgames.app${picture}`)
+    expect(existsSync(`public${picture}`)).toBe(true)
+    expect([meta('og:image:width'), meta('og:image:height')]).toEqual(['1200', '630'])
+    expect(meta('og:image:alt')).toMatch(new RegExp(`^${expected.role}, stagione ${expected.season}\\. .+\\. Chi è\\?$`, 'i'))
+    expect(page).not.toContain(expected.name)
+  }
+  expect(pages.get('index.html')).toContain('<meta property="og:image" content="https://golgames.app/identikit.jpg" />')
+  expect(existsSync('public/identikit.jpg')).toBe(true)
+})
+
+test('il link di una data apre quella sfida, e una data vecchia quella del giorno', async ({ page, isMobile }) => {
+  const { output } = await build({ logLevel: 'silent', build: { write: false } }) as Rolldown.RolldownOutput
+  await page.route('https://golgames.app/**', route => {
+    const name = new URL(route.request().url()).pathname.slice(1).replace(/\/$/, '/index.html')
+    const file = output.find(({ fileName }) => fileName === name)
+    // A build in memory leaves out the files of public/.
+    return route.fulfill(file ? {
+      contentType: name.endsWith('.js') ? 'text/javascript' : name.endsWith('.css') ? 'text/css' : 'text/html',
+      body: file.type === 'asset' ? String(file.source) : file.code,
+    } : { path: `public/${name}` })
+  })
+  const errors: Error[] = []
+  page.on('pageerror', error => errors.push(error))
+  const [oldest, dayBefore, linked, today] = [0, -4, -3, -1].map(index => dates.at(index)!)
+  await page.clock.setFixedTime(new Date(`${today}T12:00:00Z`))
+
+  const calendar = page.getByRole('navigation', { name: 'Calendario delle sfide' })
+  const activeDate = calendar.locator('[aria-current="page"] time')
+  const showsChallenge = async (date: string) => {
+    await expect(activeDate).toHaveAttribute('datetime', date)
+    const { role, season, appearances, goals } = challengeOf(date)
+    await expect(page.getByRole('img', { name: `${role}, stagione ${season}. ${appearances} presenze, ${goals} gol` })).toBeVisible()
+  }
+  for (const date of [oldest, today]) {
+    await page.goto(`https://golgames.app/identikit/${date}/`)
+    await expect(page).toHaveURL(`https://golgames.app/identikit/?giorno=${date}`)
+    await expect(activeDate).toHaveText('Oggi')
+    await showsChallenge(today)
+  }
+
+  await page.goto(`https://golgames.app/identikit/${linked}/?fbclid=prova`)
+  await expect(page).toHaveURL(`https://golgames.app/identikit/?giorno=${linked}`)
+  await showsChallenge(linked)
+  await (isMobile
+    ? calendar.getByRole('link', { name: 'Giorno precedente' })
+    : calendar.locator(`a:has(time)[href="?giorno=${dayBefore}"]`)).click()
+  await showsChallenge(dayBefore)
+  expect(errors).toEqual([])
 })
