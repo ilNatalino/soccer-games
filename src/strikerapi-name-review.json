@@ -1,4 +1,12 @@
 {
+  "120855": {
+    "date": "2027-01-03",
+    "game_id": "432030",
+    "name": "M'Poku Paul-José",
+    "short_name": "Paul-José",
+    "team": "Chievo Verona",
+    "team_id": "238"
+  },
   "130036": {
     "date": "2026-12-07",
     "game_id": "432025",
@@ -6,6 +14,22 @@
     "short_name": "El Shaarawy",
     "team": "AS Roma",
     "team_id": "104"
+  },
+  "134947": {
+    "date": "2026-12-29",
+    "game_id": "401875028",
+    "name": "Kevin De Bruyne",
+    "short_name": "De Bruyne",
+    "team": "Napoli",
+    "team_id": "114"
+  },
+  "146335": {
+    "date": "2026-12-31",
+    "game_id": "644860",
+    "name": "Marten de Roon",
+    "short_name": "de Roon",
+    "team": "Atalanta",
+    "team_id": "105"
   },
   "164519": {
     "date": "2026-12-10",
@@ -23,6 +47,14 @@
     "team": "Bologna",
     "team_id": "107"
   },
+  "219531": {
+    "date": "2026-12-29",
+    "game_id": "401875028",
+    "name": "Vanja Milinkovic-Savic",
+    "short_name": "Milinkovic-Savic",
+    "team": "Napoli",
+    "team_id": "114"
+  },
   "23112": {
     "date": "2026-12-16",
     "game_id": "351946",
@@ -38,6 +70,14 @@
     "short_name": "De Silvestri",
     "team": "Torino",
     "team_id": "239"
+  },
+  "68260": {
+    "date": "2027-01-02",
+    "game_id": "326844",
+    "name": "Cristiano Del Grosso",
+    "short_name": "Del Grosso",
+    "team": "Siena",
+    "team_id": "2735"
   },
   "87145": {
     "date": "2026-12-18",
