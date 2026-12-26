@@ -19,7 +19,7 @@ const challenge = computed(() => playerChallenge(selectedDate.value))
     <h1 class="visually-hidden">Identikit</h1>
     <ChallengeCalendar :days="days" :today="today" :selected-date="selectedDate" />
     <p class="visually-hidden">Indovina il calciatore dai numeri della sua stagione. A&nbsp;ogni errore arriva un indizio.</p>
-    <PlayerGame v-if="challenge" :challenge="challenge" />
+    <PlayerGame v-if="challenge" :challenge="challenge" :date="selectedDate" />
     <h2 v-else class="challenge-unavailable">Sfida non disponibile</h2>
   </main>
 </template>

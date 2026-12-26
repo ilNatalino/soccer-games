@@ -2,11 +2,12 @@
 import { computed, nextTick, onScopeDispose, ref, useTemplateRef, watch } from 'vue'
 import PlayerBall from './PlayerBall.vue'
 import PlayerCard from './PlayerCard.vue'
+import ShareSheet from './ShareSheet.vue'
 import { matchingName, suggestions } from './name-search'
 import { playerNames, type PlayerChallenge } from './player-challenge'
 import { cheer, finalWhistle, flips, groan } from './sound'
 
-const { challenge } = defineProps<{ challenge: PlayerChallenge }>()
+const { challenge, date } = defineProps<{ challenge: PlayerChallenge; date: string }>()
 
 const maxAttempts = 6
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -28,12 +29,8 @@ const finished = computed(() => guessed.value || attempts.value.length === maxAt
 const wrongNames = computed(() => guessed.value ? attempts.value.slice(0, -1) : attempts.value)
 const discovered = computed(() => finished.value ? clues.length : attempts.value.length)
 const discoveredBefore = discovered.value
-const ending = computed(() => {
-  const count = attempts.value.length
-  if (!guessed.value) return { title: 'Ti è sfuggito', sentence: `Era ${challenge.name}.` }
-  if (count === 1) return { title: 'Al primo colpo!', sentence: 'Ti sono bastati i numeri.' }
-  return { title: count <= 3 ? 'Occhio da osservatore' : 'Ci sei arrivato', sentence: `Indovinato al ${count}° tentativo.` }
-})
+// On two lines it breaks only before «al».
+const ending = computed(() => guessed.value ? `Indovinato al\u00a0${attempts.value.length}°\u00a0tentativo` : 'Non indovinato')
 const outcome = ref('')
 
 const text = ref('')
@@ -49,6 +46,7 @@ const result = useTemplateRef<HTMLDivElement>('result')
 const heading = useTemplateRef<HTMLHeadingElement>('heading')
 const ball = useTemplateRef<InstanceType<typeof PlayerBall>>('ball')
 const optionList = useTemplateRef<HTMLUListElement>('optionList')
+const shareSheet = useTemplateRef<InstanceType<typeof ShareSheet>>('shareSheet')
 
 // On a computer the suggestions open under the field, and in a low window they would end out of sight.
 watch(options, async () => {
@@ -161,6 +159,13 @@ async function play(name: string) {
   if (fixed) window.scrollBy(0, Math.max(0, clue.getBoundingClientRect().bottom - bar.getBoundingClientRect().top))
   clue.scrollIntoView({ block: 'nearest' })
 }
+
+function openShareSheet(event: MouseEvent) {
+  // Safari does not focus a button on a click, and closing the sheet gives the focus back to what had it.
+  const trigger = event.currentTarget as HTMLButtonElement
+  trigger.focus()
+  shareSheet.value!.open()
+}
 </script>
 
 <template>
@@ -168,8 +173,13 @@ async function play(name: string) {
     <PlayerCard :challenge="challenge" :revealed="finished" />
 
     <div v-if="finished" ref="result" class="player-ending">
-      <h2 ref="heading" tabindex="-1" aria-describedby="ending">{{ ending.title }}</h2>
-      <p id="ending">{{ ending.sentence }}</p>
+      <h2 ref="heading" tabindex="-1">{{ ending }}<span v-if="!guessed" class="visually-hidden">. Era {{ challenge.name }}</span></h2>
+      <button type="button" class="submit" aria-haspopup="dialog" @click="openShareSheet">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M7 11H4.5v10h15V11H17" />
+        </svg>
+        Condividi
+      </button>
     </div>
     <!-- A press on a button or a suggestion leaves the focus in the field, so a phone keeps its keyboard open. -->
     <form v-else ref="playArea" class="player-play" @submit.prevent="submitGuess" @mousedown="$event.target !== field && $event.preventDefault()">
@@ -216,4 +226,5 @@ async function play(name: string) {
       <li v-for="name in wrongNames" :key="name"><span aria-hidden="true">×</span> {{ name }}</li>
     </ul>
   </div>
+  <ShareSheet v-if="finished" ref="shareSheet" :challenge="challenge" :date="date" />
 </template>

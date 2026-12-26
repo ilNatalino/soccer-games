@@ -96,8 +96,23 @@ async function noteSounds(page: Page) {
   return () => page.evaluate(() => (window as unknown as { sounds: unknown[] }).sounds)
 }
 
+// In the place of the browser's menu and clipboard: each link they receive is written down, and with a refusal goes nowhere.
+async function noteLinks(page: Page) {
+  await page.addInitScript(() => {
+    const notes = Object.assign(window, { links: [] as unknown[], refusal: '' })
+    const receive = async (link: unknown) => {
+      notes.links.push(link)
+      if (notes.refusal) throw new DOMException('', notes.refusal)
+    }
+    navigator.share = receive
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: receive }, configurable: true })
+  })
+  return () => page.evaluate(() => (window as unknown as { links: unknown[] }).links)
+}
+const refuseLinks = (page: Page, refusal: string) => page.evaluate(refusal => { Object.assign(window, { refusal }) }, refusal)
+
 const field = (page: Page) => page.getByRole('combobox', { name: 'Chi è?' })
-const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+const button = (place: Page | Locator, name: string) => place.getByRole('button', { name, exact: true })
 const suggested = (page: Page) => page.getByRole('option')
 const highlighted = (page: Page) => page.getByRole('option', { selected: true })
 const attempt = (page: Page, number: number) => page.getByText(`Tentativo ${number}/6`, { exact: true })
@@ -114,6 +129,14 @@ const ballSize = (page: Page) => ball(page).first().evaluate(list => (list as HT
 // The text of the whole browser, as a reader sets it: a style on the page would leave the media queries as they are.
 async function setTextSize(page: Page, percent: number) {
   await (await page.context().newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: 16 * percent / 100 } })
+}
+// What takes the place of the field when the challenge is over.
+const ending = (page: Page) => page.locator('.player-ending')
+const sentence = (page: Page) => ending(page).getByRole('heading')
+const sheet = (page: Page) => page.getByRole('dialog')
+async function openSheet(page: Page) {
+  await button(ending(page), 'Condividi').click()
+  await expect(sheet(page)).toBeVisible()
 }
 const playerCard = (page: Page) => page.getByRole('img', { name: /, stagione 2024-25\./ })
 const fitsTheScreen = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
@@ -322,7 +345,7 @@ test('la regola la sente solo un lettore di schermo, che al posto di 1/6 sente �
   await expect(page.locator('.player-count .visually-hidden')).toHaveText('Tentativo 2 di 6')
 })
 
-test('ogni testo si legge sul fondo blu', async ({ page }) => {
+test('ogni testo si legge sul fondo blu, e nel foglio sul bianco', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await open(page, '/identikit/?giorno=2026-11-19')
   await expect(page.getByRole('heading', { name: 'Sfida non disponibile' })).toBeVisible()
@@ -337,7 +360,9 @@ test('ogni testo si legge sul fondo blu', async ({ page }) => {
   await expect(highlighted(page)).toHaveCount(1)
   expect(await faintTexts(page)).toEqual([])
   await guess(page, retegui.name)
-  await expect(page.locator('h2')).toBeFocused()
+  await expect(sentence(page)).toBeFocused()
+  expect(await faintTexts(page)).toEqual([])
+  await openSheet(page)
   expect(await faintTexts(page)).toEqual([])
 })
 
@@ -488,7 +513,7 @@ test('si gioca con la sola tastiera, e da Invia si torna al campo', async ({ pag
   await page.keyboard.type('retegui')
   await page.keyboard.press('Enter')
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('heading', { name: 'Occhio da osservatore' })).toBeFocused()
+  await expect(page.getByRole('heading', { name: 'Indovinato al 2° tentativo' })).toBeFocused()
 })
 
 test('ogni errore aggiunge il nome ai già provati e scopre un indizio, sempre nello stesso ordine', async ({ page }) => {
@@ -518,27 +543,25 @@ test('un nome già provato non si ripropone, lascia il posto a un altro e non si
   await expect(attempt(page, 2)).toBeVisible()
 })
 
-for (const [errors, title, sentence, sound] of [
-  [0, 'Al primo colpo!', 'Ti sono bastati i numeri.', ['finalWhistle', true]],
-  [1, 'Occhio da osservatore', 'Indovinato al 2° tentativo.', ['cheer']],
-  [2, 'Occhio da osservatore', 'Indovinato al 3° tentativo.', ['cheer']],
-  [3, 'Ci sei arrivato', 'Indovinato al 4° tentativo.', ['cheer']],
-  [4, 'Ci sei arrivato', 'Indovinato al 5° tentativo.', ['cheer']],
-  [5, 'Ci sei arrivato', 'Indovinato al 6° tentativo.', ['cheer']],
+for (const [errors, sound] of [
+  [0, ['finalWhistle', true]],
+  [1, ['cheer']],
+  [2, ['cheer']],
+  [3, ['cheer']],
+  [4, ['cheer']],
+  [5, ['cheer']],
 ] as const) {
-  test(`indovinato al ${errors + 1}° tentativo: «${title}»`, async ({ page }) => {
+  test(`indovinato al ${errors + 1}° tentativo`, async ({ page }) => {
     const sounds = await noteSounds(page)
     await open(page)
     await guess(page, ...wrong.slice(0, errors), retegui.name)
 
-    const heading = page.getByRole('heading', { name: title, exact: true })
-    await expect(heading).toBeFocused()
-    await expect(heading).toHaveAccessibleDescription(sentence)
-    await expect(page.getByText(sentence, { exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: `Indovinato al ${errors + 1}° tentativo`, exact: true })).toBeFocused()
+    await expect(ending(page)).toHaveText(`Indovinato al ${errors + 1}° tentativo Condividi`, { useInnerText: true })
     await expect(playerCard(page)).toHaveAccessibleName(/^Mateo Retegui, /)
     await expect(clueRows(page)).toHaveText(clueTexts(5), { useInnerText: true })
     await expect(triedNames(page)).toHaveCount(errors)
-    await expect(page.getByRole('main').locator('input, button')).toHaveCount(0)
+    await expect(page.getByRole('main').locator('form')).toHaveCount(0)
     expect(await sounds()).toEqual([...Array<unknown>(errors).fill(['flips', ['absent'], 0]), sound])
   })
 }
@@ -547,9 +570,11 @@ test('al sesto errore la sfida finisce e il nome viene rivelato', async ({ page 
   const sounds = await noteSounds(page)
   await open(page)
   await guess(page, ...wrong)
-  const heading = page.getByRole('heading', { name: 'Ti è sfuggito', exact: true })
-  await expect(heading).toBeFocused()
-  await expect(heading).toHaveAccessibleDescription('Era Mateo Retegui.')
+  await expect(sentence(page)).toBeFocused()
+  // Browsers put a space before the part that only a screen reader finds.
+  await expect(sentence(page)).toHaveAccessibleName(/^Non indovinato ?\. Era Mateo Retegui$/)
+  const { width, height } = (await sentence(page).getByText('. Era Mateo Retegui', { exact: true }).boundingBox())!
+  expect([width, height]).toEqual([1, 1])
   await expect(playerCard(page)).toHaveAccessibleName(/^Mateo Retegui, /)
   await expect(clueRows(page)).toHaveText(clueTexts(5), { useInnerText: true })
   await expect(triedNames(page)).toHaveText(wrong.map(name => `× ${name}`))
@@ -605,10 +630,9 @@ test('una sfida conclusa resta conclusa e si riapre in silenzio', async ({ page 
   await guess(page, 'Moise Kean', retegui.name)
   await page.reload()
 
-  const heading = page.getByRole('heading', { name: 'Occhio da osservatore' })
+  const heading = page.getByRole('heading', { name: 'Indovinato al 2° tentativo' })
   await expect(heading).toBeVisible()
   await expect(heading).not.toBeFocused()
-  await expect(page.getByText('Indovinato al 2° tentativo.', { exact: true })).toBeVisible()
   await expect(playerCard(page)).toHaveAccessibleName(/^Mateo Retegui, /)
   await expect(clueRows(page)).toHaveText(clueTexts(5), { useInnerText: true })
   await expect(page.locator('.shirt')).toBeVisible()
@@ -634,15 +658,13 @@ test('due schede aperte sulla stessa sfida non perdono tentativi', async ({ cont
 
   await guess(page, retegui.name)
   await guess(other, 'Marcus Thuram')
-  await expect(other.getByRole('heading', { name: 'Occhio da osservatore' })).toBeFocused()
-  await expect(other.getByText('Indovinato al 3° tentativo.', { exact: true })).toBeVisible()
+  await expect(other.getByRole('heading', { name: 'Indovinato al 3° tentativo' })).toBeFocused()
   await expect(triedNames(other)).toHaveCount(2)
 })
 
 test('se dopo una vittoria il nome viene corretto nei dati, la sfida resta vinta', async ({ page }) => {
   await resume(page, '{"attempts":["Moise Kean","Matteo Reteguì"],"guessed":true}')
-  await expect(page.getByRole('heading', { name: 'Occhio da osservatore' })).toBeVisible()
-  await expect(page.getByText('Indovinato al 2° tentativo.', { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Indovinato al 2° tentativo' })).toBeVisible()
   await expect(playerCard(page)).toHaveAccessibleName(/^Mateo Retegui, /)
   await expect(triedNames(page)).toHaveText(['× Moise Kean'])
 })
@@ -686,7 +708,7 @@ test('un browser che non permette di salvare non ferma il gioco', async ({ page 
   }))
   await open(page)
   await guess(page, 'Moise Kean', retegui.name)
-  await expect(page.getByText('Indovinato al 2° tentativo.', { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Indovinato al 2° tentativo' })).toBeVisible()
 })
 
 test('se lo spazio per salvare finisce a metà sfida, i tentativi non tornano indietro', async ({ page }) => {
@@ -771,7 +793,7 @@ test('alla fine girano insieme i pannelli rimasti, e solo quelli', async ({ page
   await guess(page, 'Moise Kean', 'Ademola Lookman')
   await page.reload()
   await guess(page, retegui.name)
-  await expect(page.locator('h2')).toBeFocused()
+  await expect(sentence(page)).toBeFocused()
   expect((await turningClues(page)).map(({ clue }) => clue)).toEqual(clues.slice(2))
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -790,7 +812,7 @@ test('con il movimento ridotto un indizio scoperto non suona, la fine della sfid
     await page.evaluate(() => localStorage.clear())
     await page.reload()
     await guess(page, ...names)
-    await expect(page.locator('h2')).toBeFocused()
+    await expect(sentence(page)).toBeFocused()
     expect(await sounds()).toEqual([sound])
   }
 })
@@ -912,28 +934,27 @@ for (const [width, height] of [[375, 664], [320, 640]] as const) {
     const scrollToEnd = () => page.evaluate(() => { window.scrollTo(0, document.documentElement.scrollHeight); return window.scrollY })
     expect(await scrollToEnd()).toBeGreaterThan(0)
     await guess(page, wrong[5]!)
-    const heading = page.getByRole('heading', { name: 'Ti è sfuggito' })
-    await expect(heading).toBeFocused()
+    await expect(sentence(page)).toBeFocused()
     expect(await page.evaluate(() => window.scrollY)).toBe(0)
     expect(await ballSize(page)).toBe(size)
 
-    const ending = (await page.locator('.player-ending').boundingBox())!
-    const title = (await heading.boundingBox())!
-    const sentence = (await page.getByText('Era Mateo Retegui.', { exact: true }).boundingBox())!
-    expect(ending).toMatchObject({ x: 0, width })
-    expect(ending.y + ending.height).toBe(height)
-    expect(title.y).toBeGreaterThan(ending.y)
-    expect(sentence.y).toBeGreaterThan(title.y)
-    expect(sentence.y + sentence.height).toBeLessThanOrEqual(height)
-    // The title takes the focus for who listens to the page: it is not a control, and has no outline.
-    await expect(heading).toHaveCSS('outline-style', 'none')
+    const bar = (await ending(page).boundingBox())!
+    expect(bar).toMatchObject({ x: 0, width })
+    expect(bar.y + bar.height).toBe(height)
+    for (const part of [sentence(page), button(ending(page), 'Condividi')]) {
+      const { y, height: partHeight } = (await part.boundingBox())!
+      expect(y).toBeGreaterThan(bar.y)
+      expect(y + partHeight).toBeLessThanOrEqual(height)
+    }
+    // The sentence takes the focus for who listens to the page: it is not a control, and has no outline.
+    await expect(sentence(page)).toHaveCSS('outline-style', 'none')
 
     await scrollToEnd()
     await expect(triedNames(page)).toHaveCount(6)
     const lastName = (await triedNames(page).last().boundingBox())!
-    expect(lastName.y + lastName.height).toBeLessThanOrEqual(ending.y)
+    expect(lastName.y + lastName.height).toBeLessThanOrEqual(bar.y)
     // What scrolls under the ending does not show through.
-    expect(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)!.closest('.player-ending'), { x: width / 2, y: ending.y + 4 })).toBe(true)
+    expect(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)!.closest('.player-ending'), { x: width / 2, y: bar.y + 4 })).toBe(true)
   })
 }
 
@@ -942,7 +963,7 @@ test('un nome che manda a capo la stagione non cambia la misura del pallone', as
   await open(page)
   const [size, card] = [await ballSize(page), (await playerCard(page).boundingBox())!]
   await guess(page, retegui.name)
-  await expect(page.locator('h2')).toBeFocused()
+  await expect(sentence(page)).toBeFocused()
   // The season goes under the name.
   expect((await playerCard(page).boundingBox())!.height).toBeGreaterThan(card.height)
   expect(await ballSize(page)).toBe(size)
@@ -954,13 +975,12 @@ for (const [width, height] of [[426, 266], [1280, 400]] as const) {
     await page.setViewportSize({ width, height })
     await open(page)
     await guess(page, ...wrong)
-    await expect(page.locator('h2')).toBeFocused()
-    await expect(page.locator('h2')).toBeInViewport({ ratio: 1 })
-    await expect(page.getByText('Era Mateo Retegui.', { exact: true })).toBeInViewport({ ratio: 1 })
+    await expect(sentence(page)).toBeFocused()
+    for (const part of [sentence(page), button(ending(page), 'Condividi')]) await expect(part).toBeInViewport({ ratio: 1 })
   })
 }
 
-test('titolo e frase prendono il posto di campo, «Invia» e contatore, su telefono e computer', async ({ page }) => {
+test('frase e «Condividi» prendono il posto di campo, «Invia» e contatore, su telefono e computer', async ({ page }) => {
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 800 })
     await open(page)
@@ -968,9 +988,257 @@ test('titolo e frase prendono il posto di campo, «Invia» e contatore, su telef
     await page.reload()
     const playArea = await page.locator('form').boundingBox()
     await guess(page, retegui.name)
-    await expect(page.getByRole('heading', { name: 'Al primo colpo!' })).toBeInViewport({ ratio: 1 })
-    expect(await page.locator('.player-ending').boundingBox()).toEqual(playArea)
+    for (const part of [sentence(page), button(ending(page), 'Condividi')]) await expect(part).toBeInViewport({ ratio: 1 })
+    expect(await ending(page).boundingBox()).toEqual(playArea)
   }
+})
+
+test('«Condividi» sta accanto alla frase, e va sotto solo dove non ci sta', async ({ page }) => {
+  await open(page)
+  await guess(page, 'Moise Kean', retegui.name)
+  // On two lines it breaks only before «al».
+  await expect(sentence(page)).toBeVisible()
+  expect(await sentence(page).textContent()).toBe('Indovinato al\u00a02°\u00a0tentativo')
+  for (const [width, percent, beside] of [
+    [1280, 100, true], [402, 100, true], [375, 100, true], [320, 100, false], [375, 200, false], [1280, 200, false],
+  ] as const) {
+    await page.setViewportSize({ width, height: 800 })
+    await setTextSize(page, percent)
+    const words = (await sentence(page).boundingBox())!
+    const share = (await button(ending(page), 'Condividi').boundingBox())!
+    if (beside) {
+      expect(share.x - words.x - words.width, `${width}, testo al ${percent}%`).toBeCloseTo(14, 0)
+      expect(share.y + share.height / 2).toBeCloseTo(words.y + words.height / 2, 0)
+    } else expect(share.y, `${width}, testo al ${percent}%`).toBeCloseTo(words.y + words.height + 10, 0)
+  }
+})
+
+test('«Condividi» apre il foglio con la figura della sfida, che da solo non si apre', async ({ page }) => {
+  await open(page)
+  await guess(page, retegui.name)
+  await expect(sentence(page)).toBeFocused()
+  await expect(sheet(page)).toHaveCount(0)
+
+  await openSheet(page)
+  await expect(sheet(page)).toHaveAccessibleName('Vediamo se lo sa un amico')
+  const picture = sheet(page).getByRole('img')
+  await expect(picture).toHaveAttribute('src', '/identikit/figure/554903-2024-25.png')
+  await expect(picture).toHaveJSProperty('naturalWidth', 1200)
+  await expect(picture).toHaveAccessibleName(/^Attaccante, stagione 2024-25\. .+ Chi è\?$/)
+  expect(await sheet(page).innerHTML()).not.toContain('Retegui')
+})
+
+test('parte solo il link, con la data della sfida, e il foglio resta aperto', async ({ page }) => {
+  const links = await noteLinks(page)
+  for (const [address, name, date] of [
+    ['/identikit/', retegui.name, '2026-11-22'], ['/identikit/?giorno=2026-11-21', oneOfEach.name, '2026-11-21'],
+  ] as const) {
+    await open(page, address)
+    await guess(page, name)
+    await openSheet(page)
+    await button(sheet(page), 'Condividi').click()
+    expect(await links()).toEqual([{ url: `https://golgames.app/identikit/${date}/` }])
+    await expect(sheet(page)).toBeVisible()
+  }
+})
+
+test('riaprendo una sfida conclusa si può condividere', async ({ page }) => {
+  await resume(page, '{"attempts":["Moise Kean","Mateo Retegui"],"guessed":true}')
+  await expect(sentence(page)).toBeVisible()
+  await expect(sheet(page)).toHaveCount(0)
+  await openSheet(page)
+})
+
+test('se la condivisione non va, il foglio resta aperto e non compaiono errori', async ({ page }) => {
+  const errors: Error[] = []
+  page.on('pageerror', error => errors.push(error))
+  const links = await noteLinks(page)
+  await open(page)
+  await guess(page, retegui.name)
+  await openSheet(page)
+  // Who changes their mind, and who presses again while the browser's menu is still open. Then they copy it.
+  for (const refusal of ['AbortError', 'InvalidStateError', '']) {
+    await refuseLinks(page, refusal)
+    await button(sheet(page), refusal ? 'Condividi' : 'Copia il link').click()
+  }
+  await expect(button(sheet(page), 'Copiato')).toBeVisible()
+  expect(await links()).toHaveLength(3)
+  expect(errors).toEqual([])
+})
+
+test('dove il browser non sa condividere resta solo «Copia il link», azzurro e largo tutto', async ({ page }) => {
+  await page.addInitScript(() => { delete (Navigator.prototype as Partial<Navigator>).share })
+  await open(page)
+  await guess(page, retegui.name)
+  await openSheet(page)
+  await expect(button(sheet(page), 'Chiudi')).toBeVisible()
+  await expect(button(sheet(page), 'Condividi')).toHaveCount(0)
+  const copy = button(sheet(page), 'Copia il link')
+  await expect(copy).toBeFocused()
+  await expect(copy).toHaveCSS('background-color', 'rgb(143, 183, 255)')
+  expect((await copy.boundingBox())!.width).toBe((await sheet(page).getByRole('img').boundingBox())!.width)
+})
+
+test('«Copia il link» dice per due secondi com’è andata, anche a un lettore di schermo', async ({ page }) => {
+  const links = await noteLinks(page)
+  await page.clock.install({ time: new Date('2026-11-22T11:59:00Z') })
+  await page.clock.pauseAt(new Date('2026-11-22T12:00:00Z'))
+  await page.goto('/identikit/')
+  await guess(page, retegui.name)
+  await openSheet(page)
+  const copy = sheet(page).getByRole('button').last()
+  const press = async (outcome: string) => {
+    await copy.click()
+    for (const place of [copy, sheet(page).locator('[aria-live="polite"]')]) await expect(place).toHaveText(outcome)
+    await page.clock.runFor(1900)
+    await expect(copy).toHaveText(outcome)
+    await page.clock.runFor(100)
+    await expect(copy).toHaveText('Copia il link')
+  }
+  await copy.click()
+  // A second press starts the two seconds again.
+  await page.clock.runFor(1500)
+  await press('Copiato')
+  expect(await links()).toEqual(Array(2).fill('https://golgames.app/identikit/2026-11-22/'))
+
+  await refuseLinks(page, 'NotAllowedError')
+  await press('Copia non riuscita')
+  // Without https the browser has no clipboard to offer.
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
+  await press('Copia non riuscita')
+})
+
+test('il foglio si chiude con la ×, toccando fuori e con esc, e si torna su «Condividi»', async ({ page }) => {
+  await open(page)
+  await guess(page, retegui.name)
+  const share = button(ending(page), 'Condividi')
+  // As in Safari, where a click does not give the focus to a button.
+  await share.evaluate(button => button.addEventListener('mousedown', event => event.preventDefault()))
+  for (const close of [
+    () => button(sheet(page), 'Chiudi').click(),
+    () => page.mouse.click(5, 5),
+    () => page.keyboard.press('Escape'),
+  ]) {
+    await openSheet(page)
+    // Inside it does not close, margins included.
+    await sheet(page).getByRole('img').click()
+    const { x, y, height } = (await sheet(page).boundingBox())!
+    await page.mouse.click(x + 5, y + height / 2)
+    await expect(sheet(page)).toBeVisible()
+    await close()
+    await expect(sheet(page)).toHaveCount(0)
+    await expect(share).toBeFocused()
+  }
+})
+
+test('un doppio clic su «Condividi» non richiude il foglio', async ({ page }) => {
+  await open(page)
+  await guess(page, retegui.name)
+  await button(ending(page), 'Condividi').dblclick()
+  await expect(sheet(page)).toBeVisible()
+})
+
+test('con la tastiera il foglio si apre sul primo dei due tasti, con un contorno che si vede sul bianco', async ({ page }) => {
+  await noteLinks(page)
+  await open(page)
+  await guess(page, retegui.name)
+  await button(ending(page), 'Condividi').press('Enter')
+  const share = button(sheet(page), 'Condividi')
+  await expect(share).toBeFocused()
+  await expect(share).toHaveCSS('outline', '3px solid rgb(36, 95, 210)')
+})
+
+test('se la figura non si carica il suo posto resta blu, e i tasti funzionano', async ({ page }) => {
+  const links = await noteLinks(page)
+  await page.route(url => url.pathname.startsWith('/identikit/figure/'), route => route.fulfill({ status: 404 }))
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page)
+  await guess(page, retegui.name)
+  await openSheet(page)
+  const picture = sheet(page).getByRole('img')
+  await expect(picture).toHaveJSProperty('complete', true)
+  await expect(picture).toHaveAccessibleName(/^Attaccante, .+ Chi è\?$/)
+  const frame = sheet(page).locator('.share-picture')
+  const { x, y, width, height } = (await frame.boundingBox())!
+  expect(height).toBeCloseTo(width * 630 / 1200, 0)
+  await expect(frame).toHaveCSS('background-color', 'rgb(17, 34, 56)')
+  // Hiding the image changes nothing: there was no broken icon to see, and no text. On the edges a pixel can vary by itself.
+  const inside = () => page.screenshot({ clip: { x: x + 4, y: y + 4, width: width - 8, height: height - 8 } })
+  const shown = await inside()
+  await picture.evaluate(image => { image.style.visibility = 'hidden' })
+  expect((await inside()).equals(shown)).toBe(true)
+
+  await button(sheet(page), 'Copia il link').click()
+  expect(await links()).toEqual(['https://golgames.app/identikit/2026-11-22/'])
+})
+
+test('a mezzanotte il foglio della vecchia sfida sparisce e si gioca quella nuova', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-11-21T22:59:50Z') })
+  await page.clock.pauseAt(new Date('2026-11-21T22:59:59Z'))
+  await page.goto('/identikit/')
+  await guess(page, oneOfEach.name)
+  await openSheet(page)
+
+  await page.clock.runFor(1000)
+  await expect(playerCard(page)).toHaveAccessibleName(/^Attaccante, /)
+  await expect(sheet(page)).toHaveCount(0)
+  await guess(page, 'Moise Kean')
+  await expect(attempt(page, 2)).toBeVisible()
+})
+
+test('il foglio sta tutto nello schermo: in basso sul telefono, al centro sul computer', async ({ page }) => {
+  await noteLinks(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page)
+  await guess(page, retegui.name)
+  await openSheet(page)
+  const box = async (part: Locator) => (await part.boundingBox())!
+  for (const [width, height, sheetWidth] of [[375, 553, 375], [700, 900, 480], [1280, 800, 440]] as const) {
+    await page.setViewportSize({ width, height })
+    const place = await box(sheet(page))
+    expect(place.width).toBe(sheetWidth)
+    expect(place.x + sheetWidth / 2).toBeCloseTo(await page.evaluate(() => document.documentElement.clientWidth / 2), 0)
+    if (width < 761) expect(place.y + place.height).toBe(height)
+    else expect(place.y + place.height / 2).toBeCloseTo(height / 2, 0)
+    expect(place.y).toBeGreaterThan(0)
+    expect(await sheet(page).evaluate(dialog => dialog.scrollHeight <= dialog.clientHeight)).toBe(true)
+
+    const [share, copy] = [await box(button(sheet(page), 'Condividi')), await box(button(sheet(page), 'Copia il link'))]
+    expect(share.height).toBe(48)
+    expect(copy).toEqual({ ...share, x: share.x + share.width + 10 })
+  }
+})
+
+test('con il testo molto grande i tasti del foglio vanno uno sotto l’altro e niente è tagliato', async ({ page }) => {
+  await noteLinks(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 320, height: 640 })
+  await open(page)
+  await guess(page, retegui.name)
+  await openSheet(page)
+  await setTextSize(page, 200)
+  const share = (await button(sheet(page), 'Condividi').boundingBox())!
+  const copy = (await button(sheet(page), 'Copia il link').boundingBox())!
+  expect(copy).toMatchObject({ x: share.x, width: share.width })
+  expect(copy.y).toBeCloseTo(share.y + share.height + 10, 0)
+
+  const cut = () => page.locator('dialog, dialog *:not(.visually-hidden)').evaluateAll(parts =>
+    parts.filter(part => part.scrollWidth > part.clientWidth).map(part => part.outerHTML))
+  expect(await cut()).toEqual([])
+  await refuseLinks(page, 'NotAllowedError')
+  await button(sheet(page), 'Copia il link').click()
+  await expect(button(sheet(page), 'Copia non riuscita')).toBeVisible()
+  expect(await cut()).toEqual([])
+})
+
+test('il foglio sale in un quarto di secondo, e con il movimento ridotto compare subito', async ({ page }) => {
+  await open(page)
+  await guess(page, retegui.name)
+  await openSheet(page)
+  await expect(sheet(page)).toHaveCSS('animation-duration', '0.25s')
+  await expect(sheet(page)).not.toHaveCSS('animation-name', 'none')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(sheet(page)).toHaveCSS('animation-name', 'none')
 })
 
 test('sul computer l’elenco e i nomi già provati si aprono sotto il campo, senza spostarlo', async ({ page }) => {
@@ -1136,9 +1404,8 @@ test('con il testo molto grande ci sono le righe al posto del pallone, i numeri 
   await expect(suggested(page).first()).toBeInViewport({ ratio: 1 })
   expect(await cut()).toEqual([])
 
-  // The longest word of the four titles is in the one of the second attempt.
   await guess(page, 'Moise Kean', oneOfEach.name)
-  await expect(page.getByRole('heading', { name: 'Occhio da osservatore' })).toBeFocused()
+  await expect(page.getByRole('heading', { name: 'Indovinato al 2° tentativo' })).toBeFocused()
   await expect(clueRows(page)).toHaveText(['Piede destro', 'Età 25 anni (1999)', 'Nazionalità Bosnia ed Erzegovina', 'Numero di maglia 33', 'Squadra Venezia'], { useInnerText: true })
   await expect(page.locator('.shirt')).toBeHidden()
   expect(await cut()).toEqual([])

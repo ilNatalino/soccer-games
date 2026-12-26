@@ -24,14 +24,7 @@ L'aspetto è nella [spec della nuova grafica](../identikit-grafica/spec.md): il 
 
 Ogni sfida mostra la **figurina**, cioè ruolo, stagione e numeri, poi i cinque indizi, coperti finché non arriva il loro errore, e i nomi già provati.
 
-A fine sfida al posto del ruolo c'è il nome, si leggono tutti gli indizi e compare la maglia del calciatore. Il campo di testo sparisce e lascia il posto a titolo e frase:
-
-| Com'è andata | Titolo | Frase |
-|---|---|---|
-| Al primo tentativo | Al primo colpo! | Ti sono bastati i numeri. |
-| Al 2° o 3° | Occhio da osservatore | Indovinato al 2° tentativo. |
-| Dal 4° al 6° | Ci sei arrivato | Indovinato al 5° tentativo. |
-| Non indovinato | Ti è sfuggito | Era Mateo Retegui. |
+A fine sfida al posto del ruolo c'è il nome, si leggono tutti gli indizi e compare la maglia del calciatore. Il campo di testo sparisce e lascia il posto a una frase sola e a «Condividi», descritti nella [spec della condivisione](../identikit-condividi/spec.md#a-fine-sfida).
 
 ## Come si gioca
 
