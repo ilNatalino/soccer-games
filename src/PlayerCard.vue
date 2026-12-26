@@ -5,8 +5,6 @@ import type { PlayerChallenge } from './player-challenge'
 const { challenge, revealed } = defineProps<{ challenge: PlayerChallenge; revealed: boolean }>()
 
 const title = computed(() => revealed ? challenge.name : challenge.role[0].toUpperCase() + challenge.role.slice(1))
-const bonus = new Intl.NumberFormat('it-IT', { signDisplay: 'always' }).format(challenge.bonus)
-const perGame = new Intl.NumberFormat('it-IT').format(challenge.bonus_per_game)
 
 const count = (number: number, one: string, many: string) => `${number} ${number === 1 ? one : many}`
 const spokenNumbers = [
@@ -20,20 +18,18 @@ const spokenNumbers = [
 </script>
 
 <template>
-  <div class="player-card" role="img" :aria-label="`${title}, stagione ${challenge.season}. ${spokenNumbers}. Bonus e malus: ${bonus.replace('+', 'più ')}, ${perGame} a partita.`">
+  <div class="player-card" role="img" :aria-label="`${title}, stagione ${challenge.season}. ${spokenNumbers}.`">
     <p class="player-title"><strong>{{ title }}</strong> <span>Stagione {{ challenge.season }}</span></p>
     <div class="player-stats">
       <p><b>{{ challenge.appearances }}</b> presenze</p>
       <p><b>{{ challenge.starts }}</b> da titolare</p>
-      <p><b>{{ challenge.goals }}</b> gol</p>
-      <p><b>{{ challenge.penalties_scored }}</b> su rigore</p>
-      <p><b>{{ challenge.assists }}</b> assist</p>
       <p class="player-bookings">
         <i :class="{ double: challenge.yellow_cards > 9 }">{{ challenge.yellow_cards }}</i> <i>{{ challenge.red_cards }}</i>
         <span>gialli</span> <span>rossi</span>
       </p>
-      <p><b>{{ bonus }}</b> bonus</p>
-      <p><b>{{ perGame }}</b> a partita</p>
+      <p><b>{{ challenge.goals }}</b> gol</p>
+      <p><b>{{ challenge.penalties_scored }}</b> su rigore</p>
+      <p><b>{{ challenge.assists }}</b> assist</p>
     </div>
   </div>
 </template>

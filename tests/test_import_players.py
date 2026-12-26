@@ -113,7 +113,7 @@ class TableTests(unittest.TestCase):
 
 
 class RuleTests(unittest.TestCase):
-    def test_ranks_by_bonus_per_game(self):
+    def test_ranks_by_goals_and_assists_per_game(self):
         season = {
             '1': player(appearances=20, goals=10, assists=10), '2': player(appearances=38, goals=30, assists=0),
             '3': player(clubs=('800', '416'), goals=40), '4': player(appearances=19, goals=18),
@@ -130,7 +130,7 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(challenges, {KEY: {
             'player_id': RETEGUI, 'name': 'Mateo Retegui', 'season': '2024-25', 'role': 'attaccante',
             'appearances': 36, 'starts': 32, 'goals': 25, 'penalties_scored': 4, 'assists': 8,
-            'yellow_cards': 2, 'red_cards': 0, 'bonus': 82, 'bonus_per_game': 2.28, 'foot': 'destro',
+            'yellow_cards': 2, 'red_cards': 0, 'foot': 'destro',
             'age': 25, 'birth_year': 1999, 'nationality': 'Italia', 'jersey': '32',
             'team': {'team_id': '105', 'name': 'Atalanta'},
         }})
@@ -153,15 +153,6 @@ class RuleTests(unittest.TestCase):
             with self.subTest(answer=answer):
                 people = {'1': person(name=answer), '2': person(name=other)}
                 self.assertEqual(import_players.build({2024: season}, people, {})[1], [answer])
-
-    def test_half_points(self):
-        season = player(goals=15, goal_events=15, assists=0, yellow_cards=3, red_cards=1)
-        self.assertEqual(build(season)[0][KEY]['bonus'], 42.5)
-
-    def test_rounds_the_average_like_a_person(self):
-        season = player(appearances=20, starts=16, goals=5, goal_events=5, assists=0, yellow_cards=1)
-        challenge = build(season)[0][KEY]
-        self.assertEqual((challenge['bonus'], challenge['bonus_per_game']), (14.5, 0.73))
 
     def test_takes_the_jersey_worn_most(self):
         self.assertEqual(build(player(jerseys=('20', '24', '24')))[0][KEY]['jersey'], '24')
@@ -197,8 +188,8 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(review, {})
         self.assertEqual(names, ['M. Retegui'])
         self.assertEqual(
-            [challenges[KEY][field] for field in ('name', 'role', 'foot', 'age', 'jersey', 'starts', 'bonus')],
-            ['M. Retegui', 'centrocampista', 'ambidestro', 25, '32', 32, 81],
+            [challenges[KEY][field] for field in ('name', 'role', 'foot', 'age', 'jersey', 'starts', 'red_cards')],
+            ['M. Retegui', 'centrocampista', 'ambidestro', 25, '32', 32, 1],
         )
         other_season = {f'{RETEGUI}:2023-24': {'jersey': '32'}}
         self.assertIn('jersey', build(season, who, other_season)[2][KEY])

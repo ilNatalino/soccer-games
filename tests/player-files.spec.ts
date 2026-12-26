@@ -8,7 +8,7 @@ import overrides from '../src/team-shirt-overrides.json' with { type: 'json' }
 
 const fields = [
   'schema_version', 'date', 'player_id', 'name', 'season', 'role', 'appearances', 'starts', 'goals',
-  'penalties_scored', 'assists', 'yellow_cards', 'red_cards', 'bonus', 'bonus_per_game', 'foot', 'age',
+  'penalties_scored', 'assists', 'yellow_cards', 'red_cards', 'foot', 'age',
   'birth_year', 'nationality', 'jersey', 'team', 'shirt', 'names',
 ]
 

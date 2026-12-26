@@ -24,14 +24,11 @@ struct PlayerCard: View {
                     }
                 }
             }
-            // The largest numbers that fit. With the accessibility sizes they are in two columns, or in one when the labels are too wide.
+            // In two rows. With the accessibility sizes each row is a column, or all in one when the labels are too wide.
             ViewThatFits(in: .horizontal) {
-                if !textSize.isAccessibilitySize {
-                    ForEach([42, 39, 36, 33], id: \.self) { numbers(4, $0) }
-                    numbers(4, 30, labels: .caption)
-                }
-                numbers(2, 58)
-                numbers(1, 58)
+                if !textSize.isAccessibilitySize { numbers([[0, 3], [1, 4], [2, 5]], 42) }
+                numbers([[0, 1, 2], [3, 4, 5]], 58)
+                numbers([Array(0...5)], 58)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -53,35 +50,33 @@ struct PlayerCard: View {
 
     private var season: some View { Text("Stagione \(challenge.season)").font(.callout) }
 
-    /// In columns as wide as what they hold: four go from side to side, fewer stay near each other.
-    private func numbers(_ columns: Int, _ size: CGFloat, labels: Font = .footnote) -> some View {
+    /// In columns as wide as what they hold: three go from side to side, fewer stay near each other.
+    private func numbers(_ columns: [[Int]], _ size: CGFloat) -> some View {
         HStack(alignment: .top, spacing: 0) {
-            ForEach(0..<columns, id: \.self) { column in
-                if column > 0 { Spacer(minLength: 8).frame(maxWidth: columns == 4 ? .infinity : 56) }
-                VStack(alignment: .leading, spacing: columns == 4 ? 12 : 20) {
-                    ForEach(Array(stride(from: column, to: 8, by: columns)), id: \.self) { cell($0, size) }
+            ForEach(columns, id: \.self) { column in
+                if column != columns[0] { Spacer(minLength: 8).frame(maxWidth: columns.count == 3 ? .infinity : 56) }
+                VStack(alignment: .leading, spacing: columns.count == 3 ? 12 : 20) {
+                    ForEach(column, id: \.self) { cell($0, size) }
                 }
                 // Or the spaces would take their share, and «da titolare» go on two lines.
                 .fixedSize()
             }
         }
-        .font(labels)
+        .font(.footnote)
     }
 
     @ViewBuilder private func cell(_ index: Int, _ size: CGFloat) -> some View {
         switch index {
         case 0: number("\(challenge.appearances)", "presenze", size)
         case 1: number("\(challenge.starts)", "da titolare", size)
-        case 2: number("\(challenge.goals)", "gol", size)
-        case 3: number("\(challenge.penaltiesScored)", "su rigore", size)
-        case 4: number("\(challenge.assists)", "assist", size)
-        case 5:
+        case 2:
             HStack(spacing: size * 0.18) {
                 booking(challenge.yellowCards, "gialli", .navy, Color(hex: "#ffcf33"), size)
                 booking(challenge.redCards, "rossi", .white, Color(hex: "#ce2b37"), size)
             }
-        case 6: number(challenge.bonusLabel, "bonus", size)
-        default: number(challenge.bonusPerGameLabel, "a partita", size)
+        case 3: number("\(challenge.goals)", "gol", size)
+        case 4: number("\(challenge.penaltiesScored)", "su rigore", size)
+        default: number("\(challenge.assists)", "assist", size)
         }
     }
 

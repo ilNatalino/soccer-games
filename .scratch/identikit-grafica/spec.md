@@ -4,6 +4,8 @@
 
 È la versione 41, «Tutti alla pari»: [il disegno scelto](disegno-41.png) e [tutti gli stati](stati.png). Regole, dati e testi restano quelli della [spec del gioco](../identikit/spec.md), tranne «Passa», che sparisce.
 
+Il 26 dicembre 2026 abbiamo tolto bonus, media a partita e la scritta «A ogni errore un indizio» accanto al contatore. I due disegni li mostrano ancora.
+
 Il lavoro è diviso in [otto ticket](#ticket). Da [Misure](#misure) in poi la spec serve a chi la costruisce.
 
 ## Obiettivo
@@ -12,7 +14,7 @@ Oggi Identikit è fatto di riquadri bianchi, come un modulo da compilare. La nuo
 
 È riuscita se:
 
-- sui telefoni recenti il pallone e gli otto numeri si vedono insieme, senza scorrere;
+- sui telefoni recenti il pallone e i numeri si vedono insieme, senza scorrere;
 - ogni indizio si legge dentro il suo pannello, anche «Bosnia ed Erzegovina»;
 - Missing XI resta identico.
 
@@ -33,20 +35,20 @@ Oggi Identikit è fatto di riquadri bianchi, come un modulo da compilare. La nuo
  █  ╰────────────────────────────╯  █
 
   Attaccante         Stagione 2024-25
-  36        32           25     4
-  presenze  da titolare  gol    su rigore
-  8         [2] [0]      +82    2,28
-  assist    gialli rossi bonus  a partita
+  36          32            [2] [0]
+  presenze    da titolare   gialli rossi
+  25          4             8
+  gol         su rigore     assist
 
   × Moise Kean   × Ademola Lookman
 
   [ Chi è?                ] [ Invia ]
-  Tentativo 3 di 6
+  Tentativo 3/6
 ```
 
 - **La casella** è inclinata di 3° insieme al pallone e alle scritte, come nell'animazione iniziale dell'app. Sul computer, da 761 px di larghezza, quelle laterali non ci sono.
 - **Il pallone** scopre gli indizi in senso orario, partendo in alto a sinistra: piede, età, nazionalità, numero di maglia, squadra. Il centro resta vuoto fino alla fine.
-- **I dati** stanno direttamente sul fondo: ruolo e stagione, poi otto numeri tutti uguali. Gialli e rossi sono due cartellini. Le celle sono sempre otto, quindi si legge anche «0 su rigore».
+- **I dati** stanno direttamente sul fondo: ruolo e stagione, poi sette numeri tutti uguali. La prima riga dice quanto ha giocato, la seconda i gol e gli assist. Gialli e rossi sono due cartellini. I numeri ci sono sempre tutti, quindi si legge anche «0 su rigore».
 - **La barra in fondo** contiene campo, «Invia» e contatore.
 
 ### A fine sfida
@@ -84,7 +86,6 @@ Il disegno non le mostrava: sono state proposte e approvate con la spec.
 | Il finale nella barra in fondo, al posto del campo | In cima alla pagina, come oggi sul telefono |
 | La maglia al centro del pallone, solo alla fine | Nessuna maglia |
 | «0 su rigore» sempre visibile | Una cella vuota |
-| Sul sito, al primo tentativo, «A ogni errore un indizio» accanto al contatore | La frase con le regole sopra il gioco, che toglie spazio al pallone |
 | I numeri sopra il pallone sugli schermi bassi | Il pallone sopra, con i numeri da raggiungere scorrendo |
 
 ## Misure
@@ -93,9 +94,9 @@ Le misure sono in punti nell'app e in pixel sul sito. Tutta la scena dipende da 
 
 ### Quanto è grande il pallone
 
-1. È il più grande possibile che lascia visibili gli otto numeri e una riga di nomi provati.
+1. È il più grande possibile che lascia visibili i numeri e una riga di nomi provati.
 2. Non scende sotto R = 114: con un pallone più piccolo le scritte andrebbero sotto gli 11 pixel. A quel punto i nomi provati si raggiungono scorrendo.
-3. Se nemmeno così gli otto numeri si vedono, passano sopra il pallone, a 14 di distanza. Il resto si scorre: pallone, poi nomi provati.
+3. Se nemmeno così i numeri si vedono, passano sopra il pallone, a 14 di distanza. Il resto si scorre: pallone, poi nomi provati.
 
 | Dove | R, mai sotto 114 | Al massimo |
 |---|---|---|
@@ -126,17 +127,17 @@ Per l'app ho misurato le barre solo su iPhone 18 Pro; sugli altri iPhone sono st
 
 | Colonna | Schermo | Numeri | Etichette | Titolo | Stagione |
 |---|---|---|---|---|---|
-| 280–319 | 320–359 | 30 | 12 | 24 | 15 |
-| 320 | 360 | 36 | 14 | 24 | 16 |
-| 335 | 375 | 39 | 14 | 26 | 16 |
+| 280–319 | 320–359 | 42 | 14 | 24 | 15 |
+| 320 | 360 | 42 | 14 | 24 | 16 |
+| 335 | 375 | 42 | 14 | 26 | 16 |
 | da 350 | da 390 | 42 | 14 | 28 | 16 |
-| computer, 350–447 | 784–979 | 42–56 | 14 | 28–35 | 16 |
+| computer, 350–447 | 784–979 | 56 | 14 | 28–35 | 16 |
 | computer, da 448 | da 980 | 56 | 17 | 35–40 | 17 |
 
-- Da 320 in su si cresce in modo continuo. Con *c* la larghezza della colonna, i numeri sono il minore tra 0,2*c* − 28 e 0,15*c* − 10,5; il titolo il minore tra 0,133*c* − 18,7 e 0,07*c* + 3,5.
+- Da 320 in su il titolo cresce in modo continuo: con *c* la larghezza della colonna, è il minore tra 0,133*c* − 18,7 e 0,07*c* + 3,5.
 - Sul sito si scrivono in `rem` e `cqw`, con le soglie in `@container`: così chi ingrandisce il testo del browser scende gli stessi gradini.
-- Nell'app i numeri prendono la prima misura che ci sta tra 42, 39, 36, 33 e 30, l'ultima con le etichette `.caption`. Se non ci sta nemmeno quella, vanno su due colonne. Il resto usa gli stili di sistema: titolo `.title`, stagione, nomi e contatore `.callout`, etichette `.footnote`.
-- Quattro colonne larghe quanto il contenuto, la prima attaccata a sinistra e l'ultima a destra. Margini laterali 20. Tra titolo e numeri, e tra le due righe, 12; sul computer 18.
+- Nell'app i numeri sono da 42. Se tre colonne non ci stanno, vanno su due, da 58. Il resto usa gli stili di sistema: titolo `.title`, stagione, nomi e contatore `.callout`, etichette `.footnote`.
+- Tre colonne larghe quanto il contenuto, la prima attaccata a sinistra e l'ultima a destra. Margini laterali 20. Tra titolo e numeri, e tra le due righe, 12; sul computer 18.
 - Pesi e spaziatura: numeri 800 e −0,045em, titolo 800 e −0,035em, etichette e stagione 400. La stagione sta sulla linea di base del titolo e va sotto se non ci sta.
 - Cartellini, con *n* la misura dei numeri: larghi 0,68*n*, alti 0,86*n*, angoli 0,1*n*, distanti 0,18*n*. La cifra è 0,56*n*, oppure 0,46*n* se sono due.
 
@@ -147,7 +148,7 @@ Per l'app ho misurato le barre solo su iPhone 18 Pro; sugli altri iPhone sono st
 - «Chi è?» si legge dentro il campo, non più sopra.
 - Titolo del finale 28, peso 800; frase sotto, da 17.
 - I suggerimenti si aprono come oggi, sopra il campo sul telefono e sotto sul computer, con angoli da 8.
-- Sul sito, al primo tentativo, «A ogni errore un indizio» sta a destra del contatore. Sotto i 360 px tutti e due scendono a 14.
+- Il contatore si scrive «Tentativo 1/6». I lettori di schermo leggono «Tentativo 1 di 6»: «1/6» sarebbe «un sesto».
 - La frase «Indovina il calciatore dai numeri della sua stagione…» resta sul sito solo per i lettori di schermo.
 
 ### Finestre larghe
@@ -157,10 +158,10 @@ Per l'app ho misurato le barre solo su iPhone 18 Pro; sugli altri iPhone sono st
 
 ### Testo molto grande
 
-Il pallone lascia il posto alle righe di oggi, con i colori nuovi: etichetta bianca, valore azzurro in grassetto, «?» blu notte su una casella bianca. I numeri vanno su due colonne.
+Il pallone lascia il posto alle righe di oggi, con i colori nuovi: etichetta bianca, valore azzurro in grassetto, «?» blu notte su una casella bianca. I numeri vanno su due colonne, una per riga: così «su rigore» resta vicino a «gol».
 
 - App: con le misure di accessibilità (`isAccessibilitySize`), come oggi. Fino alla xxxL resta il pallone. La barra in fondo smette di crescere alla `accessibility2`, come oggi, anche con il finale.
-- Sito: righe quando la zona del pallone è più stretta di 19rem, due colonne quando quella dei dati è più stretta di 17.4rem. A 320 px con il testo normale resta il pallone.
+- Sito: righe quando la zona del pallone è più stretta di 19rem, due colonne quando quella dei dati è più stretta di 15rem. A 320 px con il testo normale resta il pallone.
 
 ## Colori
 
@@ -235,7 +236,7 @@ Il pallone lascia il posto alle righe di oggi, con i colori nuovi: etichetta bia
 | File | Cosa cambia |
 |---|---|
 | `src/PlayerBall.vue`, nuovo | Caselle, pallone, pannelli, maglia finale |
-| `src/PlayerCard.vue` | Da riquadro a dati sul fondo: otto numeri, cartellini, niente maglia |
+| `src/PlayerCard.vue` | Da riquadro a dati sul fondo: numeri, cartellini, niente maglia |
 | `src/PlayerGame.vue` | Usa il pallone al posto della lista. Senza «Passa» i tentativi sono solo nomi. Il finale va nella barra |
 | `src/PlayerApp.vue` | La frase con le regole resta solo per i lettori di schermo |
 | `src/player.css` | Quasi tutto nuovo. Lo carica solo Identikit, quindi qui si cambiano anche i colori delle parti comuni |
@@ -248,7 +249,6 @@ Il pallone lascia il posto alle righe di oggi, con i colori nuovi: etichetta bia
 | `PlayerCard.swift` | Come sul sito |
 | `PlayerChallengeView.swift` | Ordine, misura del pallone, barra senza «Passa» e con il finale, colori |
 | `PlayerGame.swift` | Tentativi solo nomi, via `pass` |
-| `PlayerChallenge.swift` | La media senza « a partita», che ora è l'etichetta. La frase per VoiceOver non cambia |
 | `PlayerHowToPlayView.swift` | Il terzo passo mostra la casella col pallone (`TileBall`, già nell'app) al posto di quella grigia |
 | `GameScreen.swift`, `MissingXIApp.swift` | Fondo e colori li decide il gioco; barra in basso scura per Identikit |
 
@@ -280,7 +280,7 @@ Il pallone lascia il posto alle righe di oggi, con i colori nuovi: etichetta bia
 **Con test automatici**
 
 - Ogni scritta sta nel suo pannello, con R a 114 e a 200, per tutti i valori possibili.
-- A 390×664 e 402×714 pallone e otto numeri si vedono senza scorrere. A 375×553 i numeri stanno sopra.
+- A 390×664 e 402×714 pallone e numeri si vedono senza scorrere. A 375×553 i numeri stanno sopra.
 - Il pallone ha la stessa misura al primo tentativo, con il quinto nome sbagliato e a sfida conclusa.
 - Sei nomi sbagliati chiudono la sfida. Vicino al campo c'è un solo pulsante, «Invia». Un salvataggio con `null` si ignora, su sito e app.
 - Ogni indizio appena scoperto si vede tutto, anche con la tastiera aperta.

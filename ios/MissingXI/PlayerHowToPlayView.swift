@@ -20,9 +20,6 @@ struct PlayerHowToPlayView: View {
             HowToPlayStep("A ogni errore scopri un indizio: piede, età, nazionalità, numero di maglia e squadra.") {
                 Image("TileBall").resizable().scaledToFit()
             }
-            Text("Bonus e malus: gol +3, assist +1, giallo −0,5, rosso −1.")
-                // VoiceOver may skip the signs.
-                .accessibilityLabel("Bonus e malus: gol più 3, assist più 1, giallo meno 0,5, rosso meno 1.")
         }
     }
 }

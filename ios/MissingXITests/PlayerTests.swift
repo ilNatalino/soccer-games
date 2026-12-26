@@ -24,7 +24,6 @@ struct PlayerTests {
         #expect(challenge.appearances == 36 && challenge.goals == 25 && challenge.assists == 8)
         #expect(challenge.penaltiesScored == 4 && challenge.starts == 32)
         #expect(challenge.yellowCards == 2 && challenge.redCards == 0)
-        #expect(challenge.bonus == 82 && challenge.bonusPerGame == 2.28)
         #expect(challenge.team.name == "Atalanta" && challenge.shirt?.pattern == "stripes")
         #expect(challenge.names.count == 555 && challenge.names.contains(challenge.name))
     }
@@ -37,12 +36,12 @@ struct PlayerTests {
     // What is read and heard
 
     @Test(arguments: [(false, "Attaccante"), (true, "Mateo Retegui")]) func theCardIsHeardInOneSentence(revealed: Bool, title: String) throws {
-        #expect(try challenge().spokenCard(revealed: revealed) == "\(title), stagione 2024-25. 36 presenze, 25 gol di cui 4 su rigore, 8 assist, 2 gialli, 0 rossi, 32 partite da titolare. Bonus e malus: più 82, 2,28 a partita.")
+        #expect(try challenge().spokenCard(revealed: revealed) == "\(title), stagione 2024-25. 36 presenze, 25 gol di cui 4 su rigore, 8 assist, 2 gialli, 0 rossi, 32 partite da titolare.")
     }
 
     @Test func oneCardOfAKindIsSingular() throws {
-        let challenge = try challenge(["yellow_cards": 1, "red_cards": 1, "penalties_scored": 0, "starts": 1, "bonus": 81.5, "bonus_per_game": 2.26])
-        #expect(challenge.spokenCard(revealed: false) == "Attaccante, stagione 2024-25. 36 presenze, 25 gol, 8 assist, 1 giallo, 1 rosso, 1 partita da titolare. Bonus e malus: più 81,5, 2,26 a partita.")
+        let challenge = try challenge(["yellow_cards": 1, "red_cards": 1, "penalties_scored": 0, "starts": 1])
+        #expect(challenge.spokenCard(revealed: false) == "Attaccante, stagione 2024-25. 36 presenze, 25 gol, 8 assist, 1 giallo, 1 rosso, 1 partita da titolare.")
     }
 
     @Test func theCluesGoFromTheVaguestToTheMostPrecise() throws {
@@ -50,13 +49,6 @@ struct PlayerTests {
         #expect(clues.map(\.label) == ["Piede", "Età", "Nazionalità", "Numero di maglia", "Squadra"])
         #expect(clues.map(\.text) == ["destro", "25\u{a0}anni (1999)", "Italia", "32", "Atalanta"])
         #expect(clues.map(\.spoken) == ["piede destro", "età 25 anni, nato nel 1999", "nazionalità Italia", "numero di maglia 32", "squadra Atalanta"])
-    }
-
-    /// Like the site's, whatever the language of the phone.
-    @Test(arguments: [(82, 2.28, "+82", "2,28"), (32.5, 1.6, "+32,5", "1,6"), (-1.5, 0, "-1,5", "0")])
-    func theTotalHasItsSignAndAComma(bonus: Double, perGame: Double, total: String, average: String) throws {
-        let challenge = try challenge(["bonus": bonus, "bonus_per_game": perGame])
-        #expect(challenge.bonusLabel == total && challenge.bonusPerGameLabel == average)
     }
 
     // The numbers on the screen
@@ -68,22 +60,22 @@ struct PlayerTests {
     }
 
     /// The ball gets what they leave: in rows as high as the drawing's, with the season next to the longest role from an iPhone 17e up.
-    @Test @MainActor func theEightNumbersAreInTwoLowRows() throws {
+    @Test @MainActor func theNumbersAreInTwoLowRows() throws {
         #expect(try abs(space(challenge(["role": "centrocampista", "season": "2008-09"]), on: 390).height - 170) < 4)
     }
 
-    /// From an iPhone SE to an 18 Pro Max, with the widest values of the calendar and every size of the text.
-    @Test(arguments: [375.0, 390, 402, 420, 440]) @MainActor func theNumbersFillTheWidthAndNeverStickOut(screen: Double) throws {
+    /// From the smallest screen, an iPhone SE enlarged in the settings, to an 18 Pro Max, with the widest values of the calendar and every size of the text.
+    @Test(arguments: [320.0, 375, 390, 402, 420, 440]) @MainActor func theNumbersFillTheWidthAndNeverStickOut(screen: Double) throws {
         let widest = try challenge([
             "role": "centrocampista", "appearances": 38, "starts": 38, "goals": 36, "penalties_scored": 14, "assists": 18,
-            "yellow_cards": 13, "red_cards": 2, "bonus": 108.5, "bonus_per_game": 3.39,
+            "yellow_cards": 13, "red_cards": 2,
         ])
         let rows = try space(challenge(), on: 402).height
         for textSize in DynamicTypeSize.allCases {
             let space = space(widest, on: screen, textSize)
             // A third of a point is how sizes are rounded.
             #expect(abs(space.width - (screen - 40)) < 0.5, "\(textSize)")
-            // Four numbers a row, and no more than two with the accessibility sizes.
+            // Three numbers a row, and no more than two with the accessibility sizes.
             if textSize <= .xxLarge { #expect(space.height < rows * 1.5, "\(textSize)") }
             if textSize.isAccessibilitySize { #expect(space.height > rows * 2, "\(textSize)") }
         }
@@ -189,6 +181,8 @@ struct PlayerTests {
             #expect(page[0].label.hasPrefix("Centrocampista"))
             #expect(panels.map { String($0.label.prefix { $0 != ":" }) } == ["Piede", "Età", "Nazionalità", "Numero di maglia", "Squadra"])
             #expect(card.minY >= 0 && card.maxY < bar.minY)
+            // On the screen it is 1/6, which VoiceOver would call a sixth.
+            #expect(page.contains { $0.label == "Tentativo \(attempts + 1) di 6" })
             #expect(height < 500 ? card.maxY < ball.minY : ball.minY >= 0 && ball.maxY < card.minY)
             // Only the smallest ball pushes the names under the bar.
             if attempts > 0, radius > 114 { #expect(page[6].label == Self.wrongNames[0] && page[6].frame.maxY < bar.minY) }

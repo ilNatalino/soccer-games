@@ -203,8 +203,9 @@ async function play(name: string) {
         <button class="submit" :disabled="!validName">Invia</button>
       </div>
       <p class="player-count">
-        <span>Tentativo {{ attempts.length + 1 }} di {{ maxAttempts }}</span>
-        <span v-if="!attempts.length">A ogni errore un indizio</span>
+        <span aria-hidden="true">Tentativo {{ attempts.length + 1 }}/{{ maxAttempts }}</span>
+        <!-- Read aloud, 1/6 would be a sixth. -->
+        <span class="visually-hidden">Tentativo {{ attempts.length + 1 }} di {{ maxAttempts }}</span>
       </p>
       <p class="visually-hidden" aria-live="polite">{{ outcome }}</p>
     </form>

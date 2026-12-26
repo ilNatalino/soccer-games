@@ -5,7 +5,6 @@ import re
 import unicodedata
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
-from decimal import ROUND_HALF_UP, Decimal
 from operator import itemgetter
 from pathlib import Path
 from random import Random
@@ -141,7 +140,7 @@ def read_people():
 
 
 def select_players(season, people, count):
-    """The best by bonus per game, among who played enough and for one club."""
+    """The best by goals, worth three, and assists per game, among who played enough and for one club."""
     eligible = [player_id for player_id, player in season.items()
                 if player['numbers']['appearances'] >= MIN_GAMES and len(player['clubs']) == 1
                 and player_id in people and people[player_id]['position'] != 'Goalkeeper']
@@ -222,14 +221,9 @@ def build(seasons, people, overrides):
             if doubts:
                 review[key] = {'name': name_of(player_id), **doubts}
                 continue
-            bonus = 3 * facts['goals'] + facts['assists'] - 0.5 * facts['yellow_cards'] - facts['red_cards']
-            # Not round(), which makes 0.72 of 14.5 / 20: a person with a calculator reads 0.725.
-            average = (Decimal(bonus) / facts['appearances']).quantize(Decimal('0.01'), ROUND_HALF_UP)
-            age = season - facts['birth_year']
             challenges[key] = {
-                **facts, 'player_id': player_id, 'name': name_of(player_id), 'season': label, 'age': age,
-                'bonus': int(bonus) if bonus == int(bonus) else bonus,
-                'bonus_per_game': float(average),
+                **facts, 'player_id': player_id, 'name': name_of(player_id), 'season': label,
+                'age': season - facts['birth_year'],
             }
     # Accents do not count for who types: two names that differ only by those are one, spelled like the answer.
     spellings = {without_accents(name): name

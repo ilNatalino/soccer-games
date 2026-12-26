@@ -49,16 +49,11 @@ A fine sfida al posto del ruolo c'è il nome, si leggono tutti gli indizi e comp
 - I tentativi si salvano sul dispositivo dopo ogni invio. Una sfida iniziata riprende da dove era rimasta, una conclusa resta com'è. Sito e app non si scambiano i salvataggi, come per Missing XI.
 - Suoni, tutti già presenti: il giro di una casella quando si scopre un indizio, l'esultanza se si indovina, il fischio con il boato al primo colpo, l'«ohhh» quando il nome viene rivelato. Il pulsante dei suoni è uno solo per i due giochi.
 
-### I bonus e i malus
+### I numeri della figurina
 
-| | Peso |
-|---|---|
-| Gol, anche su rigore | +3 |
-| Assist | +1 |
-| Cartellino giallo | −0,5 |
-| Cartellino rosso, anche per doppia ammonizione | −1 |
+Presenze, partite da titolare, gialli, rossi, gol, gol su rigore e assist. I gol comprendono quelli su rigore.
 
-Il totale è la somma di quello che si legge sulla figurina, quindi si può rifare a mano. Retegui nel 2024-25: 25 gol, 8 assist e 2 gialli fanno 75 + 8 − 1 = **+82**, cioè 2,28 a partita su 36 presenze.
+All'inizio c'erano anche il totale di bonus e malus e la sua media a partita. Li abbiamo tolti il 26 dicembre 2026, perché non si capivano.
 
 I rigori sbagliati restano fuori: Transfermarkt non li ha in questi file. Al loro posto si leggono le partite da titolare. Restano fuori anche gli autogol, che per gli attaccanti sono quasi sempre zero.
 
@@ -72,7 +67,7 @@ Anche così resta un dubbio vero. Nel 2024-25 Lookman ha 31 presenze, 15 gol e 5
 
 ## Quali calciatori
 
-- I primi 20 di ogni stagione per bonus a partita, cioè (3 × gol + assist) ÷ presenze, con almeno 20 presenze.
+- I primi 20 di ogni stagione per (3 × gol + assist) ÷ presenze, con almeno 20 presenze.
 - Le 13 stagioni concluse dal 2013-14, la prima con i numeri di maglia, al 2025-26: 260 sfide su 128 calciatori, più di otto mesi.
 - Restano fuori i portieri, che avrebbero bisogno di altri numeri, e chi nella stagione ha giocato con due squadre di Serie A, che avrebbe due maglie.
 - Lo stesso calciatore può tornare con un'altra stagione, ma non prima di 14 giorni.
@@ -131,8 +126,6 @@ Il sito pubblica `/giocatore/index.json`, con lo stesso formato dell'[indice del
   "assists": 8,
   "yellow_cards": 2,
   "red_cards": 0,
-  "bonus": 82,
-  "bonus_per_game": 2.28,
   "foot": "destro",
   "age": 25,
   "birth_year": 1999,
@@ -146,7 +139,6 @@ Il sito pubblica `/giocatore/index.json`, con lo stesso formato dell'[indice del
 
 - `names` è l'elenco dei suggerimenti: chi ha almeno una presenza in Serie A dal 2013-14 al 2025-26, 2.561 nomi in tutto. Sta in ogni file, così risposta ed elenco non possono disallinearsi. Pesa circa 45 KB, meno di 20 compressi. Due nomi diversi solo per un accento, come Ederson ed Éderson, sono uno solo: scriverli è la stessa cosa.
 - `shirt` ha la forma di quella di Missing XI ed è `null` per le squadre senza colori, che hanno la maglia grigia.
-- `bonus` può avere mezzi punti, per esempio 48.5. La media è già arrotondata nel file, così sito e app mostrano la stessa cifra.
 - Le lettere che non si riducono da sole a una lettera semplice, come la `ø` di Højlund, diventano semplici già nei dati. Altrimenti `hojlund` non troverebbe nessuno.
 
 L'app 1.2 non chiede questi file e non se ne accorge.
@@ -184,15 +176,12 @@ Il nome tecnico, `giocatore`, è diverso da quello che si vede. Così il nome de
         età, nazionalità, numero di maglia
         e squadra.
 
-  Bonus e malus: gol +3, assist +1, giallo −0,5,
-  rosso −1.
-
   [                 Gioca                  ]
 ```
 
 ## Accessibilità
 
-- VoiceOver e gli altri lettori di schermo leggono la figurina in una frase: «Attaccante, stagione 2024-25. 36 presenze, 25 gol di cui 4 su rigore, 8 assist, 2 gialli, 0 rossi, 32 partite da titolare. Bonus e malus: più 82, 2,28 a partita.»
+- VoiceOver e gli altri lettori di schermo leggono la figurina in una frase: «Attaccante, stagione 2024-25. 36 presenze, 25 gol di cui 4 su rigore, 8 assist, 2 gialli, 0 rossi, 32 partite da titolare.»
 - Un indizio coperto si legge «Età: da scoprire». Dopo un errore si sente l'esito con il nuovo indizio: «Non è Moise Kean. Indizio: età 25 anni, nato nel 1999.»
 - I nomi sbagliati hanno la ×, non solo un colore.
 - Con il testo molto grande i numeri della figurina vanno su due colonne.
@@ -203,7 +192,7 @@ Il nome tecnico, `giocatore`, è diverso da quello che si vede. Così il nome de
 
 **Al posto della fantamedia**
 
-1. **Solo fatti, con il totale di bonus e malus — scelta.** Mantiene il sapore del fantacalcio, non contiene voti e chiunque può rifare il conto.
+1. **Solo fatti — scelta.** Gol, assist e cartellini, senza voti: chiunque li può controllare.
 2. Una fantamedia calcolata con il 6 politico. È vicina a quella vera, ma un tifoso la confronterebbe con quella che ricorda e la direbbe sbagliata.
 3. I voti di una redazione, con un accordo scritto. Si può aggiungere dopo: è una riga in più sulla figurina.
 
@@ -255,7 +244,7 @@ Il branch non pubblica niente. Prima di unirlo a `main`, che aggiorna subito il 
 
 Con test automatici:
 
-- la classifica per bonus a partita; portieri, due squadre e meno di 20 presenze restano fuori;
+- la classifica per gol e assist a partita; portieri, due squadre e meno di 20 presenze restano fuori;
 - ogni dubbio dell'elenco qui sopra lascia il dato vuoto e lo segnala; la correzione lo riempie;
 - il calendario copre da sette giorni prima a otto giorni dopo, non ripete una sfida, non riavvicina lo stesso calciatore e non usa sfide incomplete;
 - presenze, gol, rigori, assist, cartellini e partite da titolare si contano giusti dai file, e una stagione incompleta resta fuori;

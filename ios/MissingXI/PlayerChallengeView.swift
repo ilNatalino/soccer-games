@@ -219,7 +219,11 @@ struct PlayerChallengeView: View {
                 }
                 .disabled(validName == nil)
             }
-            Text("Tentativo \(game.attempts.count + 1) di \(PlayerGame.maxAttempts)").font(.callout).frame(maxWidth: .infinity, alignment: .leading)
+            Text("Tentativo \(game.attempts.count + 1)/\(PlayerGame.maxAttempts)")
+                .font(.callout)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                // VoiceOver would call 1/6 a sixth.
+                .accessibilityLabel("Tentativo \(game.attempts.count + 1) di \(PlayerGame.maxAttempts)")
         }
     }
 

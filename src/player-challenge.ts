@@ -14,8 +14,6 @@ export interface PlayerChallenge {
   assists: number
   yellow_cards: number
   red_cards: number
-  bonus: number
-  bonus_per_game: number
   foot: string
   age: number
   birth_year: number

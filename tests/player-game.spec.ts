@@ -14,8 +14,6 @@ const retegui = {
   assists: 8,
   yellow_cards: 2,
   red_cards: 0,
-  bonus: 82,
-  bonus_per_game: 2.28,
   foot: 'destro',
   age: 25,
   birth_year: 1999,
@@ -35,8 +33,6 @@ const oneOfEach = {
   assists: 1,
   yellow_cards: 1,
   red_cards: 1,
-  bonus: 2.5,
-  bonus_per_game: 0.1,
   nationality: 'Bosnia ed Erzegovina',
   jersey: '33',
   team: { team_id: 'senza-colori', name: 'Venezia' },
@@ -104,7 +100,7 @@ const field = (page: Page) => page.getByRole('combobox', { name: 'Chi è?' })
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const suggested = (page: Page) => page.getByRole('option')
 const highlighted = (page: Page) => page.getByRole('option', { selected: true })
-const attempt = (page: Page, number: number) => page.getByText(`Tentativo ${number} di 6`, { exact: true })
+const attempt = (page: Page, number: number) => page.getByText(`Tentativo ${number}/6`, { exact: true })
 const clueRows = (page: Page) => page.getByRole('list', { name: 'Indizi' }).getByRole('listitem')
 const clueTexts = (discovered: number) => clues.map((clue, index) => `${clue} ${index < discovered ? values[index] : '?'}`)
 const triedNames = (page: Page) => page.getByRole('list', { name: 'Nomi già provati' }).getByRole('listitem')
@@ -226,7 +222,7 @@ test('ogni scritta sta nel suo pannello, con il pallone più piccolo e con il pi
 })
 
 for (const [width, height, radius] of [[390, 664, 114], [402, 714, 124]] as const) {
-  test(`a ${width}×${height} il pallone e gli otto numeri si vedono insieme, senza scorrere`, async ({ page }) => {
+  test(`a ${width}×${height} il pallone e i numeri si vedono insieme, senza scorrere`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await open(page)
     expect(await ballSize(page) / 2).toBeCloseTo(radius, 0)
@@ -260,19 +256,23 @@ test('a 1280×800 tutto sta nella finestra e il pallone non cambia misura', asyn
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(800)
 })
 
-test('la figurina ha sempre otto numeri, con la virgola nei decimali e senza la maglia', async ({ page }) => {
+test('la figurina ha sempre sette numeri in due righe, i rigori accanto ai gol, e niente maglia', async ({ page }) => {
   await open(page)
   const card = playerCard(page)
-  await expect(card).toHaveText('Attaccante Stagione 2024-25 36 presenze 34 da titolare 25 gol 4 su rigore 8 assist 2 0 gialli rossi +82 bonus 2,28 a partita', { useInnerText: true })
+  await expect(card).toHaveText('Attaccante Stagione 2024-25 36 presenze 34 da titolare 2 0 gialli rossi 25 gol 4 su rigore 8 assist', { useInnerText: true })
   await expect(card.getByText('2', { exact: true })).toHaveCSS('background-color', 'rgb(255, 207, 51)')
   await expect(card.getByText('0', { exact: true })).toHaveCSS('background-color', 'rgb(206, 43, 55)')
   await expect(page.locator('.shirt')).toHaveCount(0)
+  const tops = await page.locator('.player-stats > *').evaluateAll(stats => stats.map(stat => stat.getBoundingClientRect().y))
+  expect(new Set(tops.slice(0, 3)).size).toBe(1)
+  expect(new Set(tops.slice(3)).size).toBe(1)
+  expect(tops[3]).toBeGreaterThan(tops[0]!)
 
   await open(page, '/identikit/?giorno=2026-11-21')
-  await expect(card).toHaveText('Centrocampista Stagione 2024-25 25 presenze 1 da titolare 1 gol 0 su rigore 1 assist 1 1 gialli rossi +2,5 bonus 0,1 a partita', { useInnerText: true })
+  await expect(card).toHaveText('Centrocampista Stagione 2024-25 25 presenze 1 da titolare 1 1 gialli rossi 1 gol 0 su rigore 1 assist', { useInnerText: true })
 })
 
-test('i numeri di ogni sfida stanno nella loro colonna, anche con il testo al 200%', async ({ page, isMobile }) => {
+test('i numeri di ogni sfida stanno nella loro colonna, anche con il testo più grande', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Le larghezze provate sono le stesse')
   await open(page)
   await mountAll(page, '/src/PlayerCard.vue', Object.values(everyChallenge).map(challenge => ({ challenge, revealed: false })))
@@ -283,7 +283,7 @@ test('i numeri di ogni sfida stanno nella loro colonna, anche con il testo al 20
     for (const card of cards) (card as HTMLElement).style.width = `${width}px`
     return cards.filter(card => card.scrollWidth > card.clientWidth).map(card => card.getAttribute('aria-label'))
   })
-  for (const [size, widths] of [['100%', [320, 359, 360, 375, 390, 520, 760, 761, 800, 979, 980, 1280]], ['200%', [320, 390, 760, 761, 1280]]] as const) {
+  for (const [size, widths] of [['100%', [320, 359, 360, 375, 390, 520, 760, 761, 800, 979, 980, 1280]], ['125%', [320, 360, 375, 390, 761]], ['150%', [320, 375, 390, 761]], ['200%', [320, 390, 760, 761, 1280]]] as const) {
     await page.addStyleTag({ content: `:root { font-size: ${size} }` })
     for (const width of widths) {
       await page.setViewportSize({ width, height: 800 })
@@ -306,24 +306,20 @@ test('tra 520 e 760 punti dati, nomi e campo stanno in una colonna di 480, al ce
   expect(send.x + send.width).toBeCloseTo(card.x + 480, 0)
 })
 
-test('la regola la sente solo un lettore di schermo, e al primo tentativo c’è un promemoria accanto al contatore', async ({ page }) => {
+test('la regola la sente solo un lettore di schermo, che al posto di 1/6 sente «1 di 6»', async ({ page }) => {
   await open(page)
   await expect(page.getByRole('main')).toMatchAriaSnapshot(`
     - paragraph: Indovina il calciatore dai numeri della sua stagione. A ogni errore arriva un indizio.
+    - paragraph: Tentativo 1 di 6
   `)
   const { width, height } = (await page.getByText('Indovina il calciatore').boundingBox())!
   expect([width, height]).toEqual([1, 1])
 
-  const hint = page.getByText('A ogni errore un indizio', { exact: true })
-  for (const width of [320, 375]) {
-    await page.setViewportSize({ width, height: 640 })
-    const [counter, beside] = [(await attempt(page, 1).boundingBox())!, (await hint.boundingBox())!]
-    expect(beside.y).toBe(counter.y)
-    expect(beside.x).toBeGreaterThan(counter.x + counter.width)
-  }
+  await expect(attempt(page, 1)).toBeVisible()
+  await expect(page.getByText('A ogni errore un indizio')).toHaveCount(0)
   await guess(page, 'Moise Kean')
   await expect(attempt(page, 2)).toBeVisible()
-  await expect(hint).toHaveCount(0)
+  await expect(page.locator('.player-count .visually-hidden')).toHaveText('Tentativo 2 di 6')
 })
 
 test('ogni testo si legge sul fondo blu', async ({ page }) => {
@@ -369,10 +365,10 @@ test('Missing XI ha i colori di prima', async ({ page }) => {
 
 test('un lettore di schermo sente la figurina in una frase, con i singolari giusti', async ({ page }) => {
   await open(page)
-  await expect(playerCard(page)).toHaveAccessibleName('Attaccante, stagione 2024-25. 36 presenze, 25 gol di cui 4 su rigore, 8 assist, 2 gialli, 0 rossi, 34 partite da titolare. Bonus e malus: più 82, 2,28 a partita.')
+  await expect(playerCard(page)).toHaveAccessibleName('Attaccante, stagione 2024-25. 36 presenze, 25 gol di cui 4 su rigore, 8 assist, 2 gialli, 0 rossi, 34 partite da titolare.')
 
   await open(page, '/identikit/?giorno=2026-11-21')
-  await expect(playerCard(page)).toHaveAccessibleName('Centrocampista, stagione 2024-25. 25 presenze, 1 gol, 1 assist, 1 giallo, 1 rosso, 1 partita da titolare. Bonus e malus: più 2,5, 0,1 a partita.')
+  await expect(playerCard(page)).toHaveAccessibleName('Centrocampista, stagione 2024-25. 25 presenze, 1 gol, 1 assist, 1 giallo, 1 rosso, 1 partita da titolare.')
 })
 
 test('nella figurina scoperta il nome prende il posto del ruolo', async ({ page }) => {
@@ -1116,10 +1112,13 @@ test('con il testo molto grande ci sono le righe al posto del pallone, i numeri 
   await open(page, '/identikit/?giorno=2026-11-21')
   const columns = () => page.locator('.player-stats > *').evaluateAll(stats =>
     new Set(stats.map(stat => stat.getBoundingClientRect().x)).size)
-  expect(await columns()).toBe(4)
+  expect(await columns()).toBe(3)
 
   await setTextSize(page, 200)
   expect(await columns()).toBe(2)
+  // The goals and those from the spot stay near each other here too.
+  const [goals, penalties] = await Promise.all([3, 4].map(index => page.locator('.player-stats > *').nth(index).boundingBox()))
+  expect([penalties!.x, penalties!.y > goals!.y]).toEqual([goals!.x, true])
   const card = (await playerCard(page).boundingBox())!
   const rows = await Promise.all((await clueRows(page).all()).map(row => row.boundingBox()))
   for (const [index, row] of rows.entries()) {
