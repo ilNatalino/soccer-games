@@ -40,6 +40,9 @@ jobs:
         env:
           STRIKERAPI_KEY: ${{ secrets.STRIKERAPI_KEY }}
         run: python3 scripts/import_matches.py
+      - name: Completa il calendario di Identikit
+        if: ${{ !cancelled() && steps.import.outcome != 'skipped' }}
+        run: python3 scripts/import_players.py
       - name: Salva il risultato del test
         if: ${{ !cancelled() && steps.import.outcome != 'skipped' && env.PUBLISH_CALENDAR != 'true' }}
         uses: actions/upload-artifact@v7
@@ -50,11 +53,12 @@ jobs:
             src/strikerapi/game-*.json
             src/strikerapi-name-review.json
             data/strikerapi-seasons/*.json
+            src/players/*.json
           if-no-files-found: error
       - name: Conserva calendario e formazioni su GitHub
         if: ${{ !cancelled() && steps.import.outcome != 'skipped' && env.PUBLISH_CALENDAR == 'true' }}
         run: |
-          git add -- src/calendar.json src/strikerapi-name-review.json data/strikerapi-seasons ':(glob)src/strikerapi/game-*.json'
+          git add -- src/calendar.json src/strikerapi-name-review.json data/strikerapi-seasons src/players ':(glob)src/strikerapi/game-*.json'
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

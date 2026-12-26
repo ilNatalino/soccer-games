@@ -15,92 +15,74 @@ struct MissingXIApp: App {
 
 struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(Game.lastKey) private var game = Game.missingXI
     @State private var today = ChallengeFiles.today()
-    @State private var selected: String?
-    @State private var challenge: Challenge?
-    /// What the last download found: nil until it ends, or when there is no network.
-    @State private var index: ChallengeIndex?
-    @State private var synced = false
+    @State private var missingXI = GameDay { ChallengeFiles.saved($0) }
+    @State private var player = GameDay { ChallengeFiles.savedPlayer($0) }
     @State private var splash = true
+    // Not `!splash`, which turns true while the animation is still fading out.
+    @State private var opened = false
     @State private var explaining = false
-
-    private var date: String { selected ?? today }
+    @State private var explainingPlayer = false
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                CalendarView(days: ChallengeFiles.days().reversed(), today: today, selected: date) { selected = $0 == today ? nil : $0 }
-                Group {
-                    if let challenge {
-                        ChallengeView(challenge: challenge, days: ChallengeFiles.days()) { explaining = true }.id(challenge.date)
-                    } else if !synced {
-                        ProgressView()
-                    } else {
-                        VStack(spacing: 8) {
-                            Text("Sfida non disponibile")
-                                .font(.title2.bold())
-                            if let message = unavailableReason {
-                                Text(message).foregroundStyle(Color.muted)
-                            }
-                        }
-                        .multilineTextAlignment(.center)
-                        .padding()
-                    }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        TabView(selection: $game) {
+            GameScreen(name: "Missing XI", wordmark: ("MISSING ", "XI"), leading: trophiesLink, today: today, day: $missingXI) { challenge in
+                ChallengeView(challenge: challenge, days: ChallengeFiles.days()) { explaining = true }.id(challenge.date)
             }
-            .background(Color.page)
-            .foregroundStyle(Color.ink)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Text("MISSING \(Text("XI").foregroundStyle(Color(hex: "#8fb7ff")))")
-                        .font(.title2.weight(.heavy))
-                        .tracking(-1)
-                        .foregroundStyle(.white)
-                        .accessibilityLabel("Missing XI")
-                        .accessibilityAddTraits(.isHeader)
-                }
-                // Only the icon: iOS 26 puts a glass capsule behind bar buttons.
-                if #available(iOS 26, *) {
-                    ToolbarItem(placement: .topBarLeading) { trophiesLink }.sharedBackgroundVisibility(.hidden)
-                    ToolbarItem(placement: .topBarTrailing) { soundButton }.sharedBackgroundVisibility(.hidden)
-                } else {
-                    ToolbarItem(placement: .topBarLeading) { trophiesLink }
-                    ToolbarItem(placement: .topBarTrailing) { soundButton }
-                }
+            .tabItem { Label("Missing XI", systemImage: "tshirt.fill") }
+            .tag(Game.missingXI)
+            GameScreen(name: "Identikit", wordmark: ("IDENTI", "KIT"), dark: true, leading: EmptyView(), today: today, day: $player) { challenge in
+                PlayerChallengeView(challenge: challenge) { explainingPlayer = true }.id(challenge.date)
             }
-            .toolbarBackground(Color.navy, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .toolbarColorScheme(.dark, for: .navigationBar)
+            // iOS 17 and 18 follow the scheme only while the background of the bar is in view.
+            .toolbarBackground(Color.navy, for: .tabBar)
+            .toolbarBackground(.visible, for: .tabBar)
+            .toolbarColorScheme(.dark, for: .tabBar)
+            .tabItem { Label("Identikit", systemImage: "person.fill.questionmark") }
+            .tag(Game.player)
         }
         .overlay {
             if splash {
                 SplashView {
-                    withAnimation(.easeOut(duration: 0.25).delay(0.4)) { splash = false } completion: { explaining = HowToPlayView.isNeeded() }
+                    withAnimation(.easeOut(duration: 0.25).delay(0.4)) { splash = false } completion: {
+                        opened = true
+                        explainIfNeeded()
+                    }
                 }
             }
         }
         // Seen once closed, also by dragging it down.
         .sheet(isPresented: $explaining, onDismiss: { HowToPlayView.markSeen() }) { HowToPlayView() }
+        .sheet(isPresented: $explainingPlayer, onDismiss: { PlayerHowToPlayView.markSeen() }) { PlayerHowToPlayView() }
+        .onChange(of: game) { if opened { explainIfNeeded() } }
         // On every opening and return to the foreground: a new day, then the saved file at once, then the download.
         .task(id: scenePhase) {
             guard scenePhase == .active else { return }
             refreshToday()
-            index = await ChallengeFiles.sync()
-            synced = true
-            challenge = ChallengeFiles.saved(date)
+            missingXI.index = await ChallengeFiles.sync()
+            missingXI.synced = true
+            missingXI.refresh(today)
             // The files of the days away, and those the reminder names, may have just arrived.
             Streak.shared.refresh()
             Reminder.reschedule()
         }
+        // A task of its own, so that neither game waits for the other's download.
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            player.index = await ChallengeFiles.sync(PlayerChallenge.self, in: ChallengeFiles.playerFolder)
+            player.synced = true
+            player.refresh(today)
+        }
         // Also on the way out: iOS may refuse the notices written in the instant after the permission.
         .onChange(of: scenePhase) { if scenePhase == .background { Reminder.reschedule() } }
-        .onChange(of: selected) { challenge = ChallengeFiles.saved(date) }
+        .onChange(of: missingXI.selected) { missingXI.refresh(today) }
+        .onChange(of: player.selected) { player.refresh(today) }
         // The notice names today's match, and the app may have been left on another day.
         .onChange(of: NoticeTap.shared.count) {
-            selected = nil
+            missingXI.selected = nil
             explaining = false
+            explainingPlayer = false
         }
         // While the app stays open, «Oggi» moves on at Rome's midnight.
         .task(id: today) {
@@ -109,35 +91,25 @@ struct RootView: View {
         }
     }
 
+    /// The panel of the game on screen, if its player has never closed it.
+    private func explainIfNeeded() {
+        switch game {
+        case .missingXI: explaining = HowToPlayView.isNeeded()
+        case .player: explainingPlayer = PlayerHowToPlayView.isNeeded()
+        }
+    }
+
     private var trophiesLink: some View {
         NavigationLink { TrophiesView() } label: { StreakBadge() }
             .accessibilityHint("Apre streak e trofei")
-    }
-
-    private var soundButton: some View {
-        let sounds = Sounds.shared
-        return Button { sounds.toggle() } label: {
-            Image(systemName: sounds.on ? "speaker.wave.2.fill" : "speaker.slash.fill")
-                .frame(minWidth: 44, minHeight: 44)
-                .contentShape(.rect)
-        }
-        .tint(.white)
-        .accessibilityLabel(sounds.on ? "Disattiva suoni" : "Attiva suoni")
     }
 
     private func refreshToday() {
         today = ChallengeFiles.today()
         GameState.settle(today)
         Streak.shared.refresh()
-        if let selected, !ChallengeFiles.days().contains(selected) { self.selected = nil }
-        challenge = ChallengeFiles.saved(date)
-    }
-
-    /// Why the chosen day has no file: a newer app is needed, or the download is still to be made.
-    private var unavailableReason: String? {
-        if let index, index.schemaVersion > ChallengeFiles.supportedSchema { return "Aggiorna l'app per giocare le nuove sfide" }
-        if index == nil || index?.dates.contains(date) == true { return "Serve la connessione a Internet per scaricarla." }
-        return nil
+        missingXI.refresh(today)
+        player.refresh(today)
     }
 }
 
@@ -175,6 +147,7 @@ struct CalendarView: View {
     let days: [String]
     let today: String
     let selected: String
+    var dark = false
     let choose: (String) -> Void
 
     private var index: Int? { days.firstIndex(of: selected) }
@@ -203,7 +176,7 @@ struct CalendarView: View {
             Image(systemName: symbol).font(.headline).frame(width: 44, height: 44)
         }
         // The page's ink would hide the disabled look.
-        .foregroundStyle(date == nil ? Color.muted.opacity(0.35) : Color.navy)
+        .foregroundStyle(date == nil ? (dark ? Color.white : .muted).opacity(0.35) : dark ? .white : .navy)
         .disabled(date == nil)
         .accessibilityLabel(label)
     }
@@ -211,9 +184,13 @@ struct CalendarView: View {
 
 extension Color {
     static let navy = Color(hex: "#112238")
+    /// The blue of the main button.
+    static let action = Color(hex: "#234e9d")
     static let ink = Color(hex: "#172333")
     static let muted = Color(hex: "#53647a")
     static let page = Color(hex: "#f4f6f8")
+    /// On the navy page of Identikit: the clues found and the button, then the quieter texts.
+    static let sky = Color(hex: "#8fb7ff"), mist = Color(hex: "#c9d5e6")
 
     /// A `#RRGGBB` colour from the challenge files or the site's stylesheet.
     init(hex: String) {

@@ -7,7 +7,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
-a { color: #234e9d; }
+a { color: #234e9d; overflow-wrap: anywhere; }
 :focus-visible { outline: 3px solid #245fd2; outline-offset: 4px; }
 header { padding: 18px max(24px, calc((100% - 680px) / 2)); background: #112238; }
 .wordmark { color: white; text-decoration: none; font-weight: 800; letter-spacing: -.04em; font-size: 1.5rem; }

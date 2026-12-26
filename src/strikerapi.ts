@@ -1,5 +1,6 @@
 import playerNameOverrides from './strikerapi-name-overrides.json'
-import teamShirtOverrides from './team-shirt-overrides.json'
+
+export { teamColors, type ShirtPalette } from './team-colors'
 
 export interface StrikerTeam {
   team_id: string
@@ -65,24 +66,6 @@ export const strikerMatches = Object.values(import.meta.glob<{ data: StrikerMatc
   for (const team of [data.game.home, data.game.away]) team.name = team.name.replace('Internazionale', 'Inter')
   return data
 })
-
-interface ShirtPalette {
-  color: string
-  text_color?: string
-  accent_color?: string
-  pattern?: string
-  band_colors?: string[]
-}
-
-const importedTeamColors = import.meta.glob<ShirtPalette & { team_id: string }>(
-  './strikerapi/team-colors/*.json',
-  { eager: true, import: 'default' },
-)
-
-export const teamColors = new Map<string, ShirtPalette>([
-  ...Object.values(importedTeamColors).map(palette => [palette.team_id, palette] as const),
-  ...Object.entries(teamShirtOverrides),
-])
 
 const shortNames = new Map(Object.values(import.meta.glob<{ player_id: string; short_name: string }>(
   './strikerapi/short-names/*.json',

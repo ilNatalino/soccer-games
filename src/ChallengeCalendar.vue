@@ -8,7 +8,7 @@ const { days, today, selectedDate } = defineProps<{
 const dayLabel = new Intl.DateTimeFormat('it-IT', {
   timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short',
 })
-const href = (date: string) => date === today ? '/' : `?giorno=${date}`
+const href = (date: string) => date === today ? window.location.pathname : `?giorno=${date}`
 // days is newest-first
 const index = days.indexOf(selectedDate)
 const newer = days[index - 1]

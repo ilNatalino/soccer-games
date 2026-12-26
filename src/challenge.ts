@@ -1,10 +1,7 @@
 import { orderStarters, quizPlayerName, teamColors, type StrikerMatch } from './strikerapi'
+import { letters } from './letters'
 
 export type Role = 'portiere' | 'difensore' | 'centrocampista' | 'trequartista' | 'attaccante'
-
-export function letters(text: string) {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase().replace(/[^A-Z]/g, '')
-}
 
 export function namePattern(name: string) {
   return name.trim().split(/\s+/).map(letters).join(' ')

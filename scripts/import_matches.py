@@ -314,19 +314,24 @@ def fill_calendar(key, today):
     print(f'{days[0]} – {days[-1]}: {len(days)} sfide pronte, {new_dates} date aggiunte, {downloaded} formazioni scaricate.')
 
 
-def main():
-    parser = argparse.ArgumentParser(description='Completa il calendario da oggi −7 a oggi +8 con StrikerAPI.')
-    parser.add_argument('--key-file', type=Path, help='File privato contenente la chiave StrikerAPI')
-    args = parser.parse_args()
+def read_key(parser, key_file):
     try:
-        key = args.key_file.expanduser().read_text().strip() if args.key_file else os.environ.get('STRIKERAPI_KEY', '').strip()
-        if not key and args.key_file is None and ENV_FILE.is_file():
+        key = key_file.expanduser().read_text().strip() if key_file else os.environ.get('STRIKERAPI_KEY', '').strip()
+        if not key and key_file is None and ENV_FILE.is_file():
             entries = (line.partition('=') for line in ENV_FILE.read_text().splitlines())
             key = next((value.strip() for name, _, value in entries if name.strip() == 'STRIKERAPI_KEY'), '')
     except OSError:
         parser.error('impossibile leggere il file della chiave')
     if not key or any(character.isspace() for character in key):
         parser.error(f'compila STRIKERAPI_KEY in {ENV_FILE.name}, impostala nell’ambiente o usa --key-file')
+    return key
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Completa il calendario da oggi −7 a oggi +8 con StrikerAPI.')
+    parser.add_argument('--key-file', type=Path, help='File privato contenente la chiave StrikerAPI')
+    args = parser.parse_args()
+    key = read_key(parser, args.key_file)
 
     try:
         fill_calendar(key, datetime.now(ZoneInfo('Europe/Rome')).date())

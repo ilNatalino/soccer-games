@@ -1,8 +1,22 @@
-# Missing XI — Serie A
+# Gol Games
 
-Gioco in cui si indovinano gli undici titolari di una squadra in una partita storica di Serie A.
+Due giochi quotidiani sul calcio di Serie A. In Missing XI si indovinano gli undici titolari di una squadra in una partita storica; in Identikit un calciatore dai numeri di una sua stagione.
 
 ## Language
+
+### Per tutti e due i giochi
+
+**Sfida**:
+Il quiz di una data in uno dei due giochi: in Missing XI riguarda una formazione da indovinare, in Identikit un calciatore. Una partita storica comprende due squadre, ma ogni sfida di Missing XI riguarda la formazione di una sola squadra.
+_Avoid_: Partita, quando si parla del quiz.
+
+**Tentativo**:
+In Missing XI è una risposta completa inviata per la maglia selezionata, in Identikit un nome inviato. Correggere quello che si scrive prima dell'invio non consuma un tentativo.
+
+**Maglia**:
+In Missing XI è il posto sul campo che corrisponde a un singolo titolare da indovinare. In Identikit è invece il numero di maglia del calciatore, uno degli indizi.
+
+### Missing XI
 
 **Partita storica**:
 L'incontro reale tra due squadre di Serie A, disputato dal 1° gennaio 2000 in poi, a cui si riferisce il gioco.
@@ -12,18 +26,8 @@ _Avoid_: Sfida, quando si parla dell'incontro reale.
 Gli undici calciatori titolari di una delle due squadre nella partita storica scelta.
 _Avoid_: Rosa, convocati.
 
-**Sfida**:
-Il quiz dedicato a una formazione da indovinare. Una partita storica comprende due squadre, ma ogni sfida riguarda la formazione di una sola squadra.
-_Avoid_: Partita, quando si parla del quiz.
-
-**Maglia**:
-Il posto sul campo che corrisponde a un singolo titolare da indovinare.
-
 **Marcatore**:
 Un calciatore a cui è attribuito almeno un gol nella partita storica.
-
-**Tentativo**:
-Una risposta completa inviata per la maglia selezionata. Correggere le lettere prima dell'invio non consuma un tentativo.
 
 **Punteggio**:
 Il totale dei tentativi inviati su tutte le maglie. Al termine si legge insieme al numero di titolari indovinati, per esempio «7 su 11 indovinati · 20 tentativi».
@@ -56,3 +60,21 @@ _Avoid_: Prima pagina, giornale, quando si parla dell'app.
 **Gagliardetto della sfida**:
 Il risultato di una sfida conclusa: i colori della maglia, il numero di titolari indovinati e un bordo semplice, di bronzo da 4, d'argento da 8, tricolore con 11. Non è un trofeo e non finisce in bacheca. Esiste solo nell'app.
 _Avoid_: Trofeo.
+
+### Identikit
+
+**Figurina**:
+I dati di una stagione di un calciatore, in Identikit: il ruolo, la stagione e otto numeri, compresi i due cartellini e il totale di bonus e malus. Stanno direttamente sul fondo, senza un riquadro. A sfida conclusa il nome prende il posto del ruolo.
+_Avoid_: Scheda, che è «Come si gioca».
+
+**Indizio**:
+Un dato sul calciatore che si scopre a ogni errore, sempre in quest'ordine: piede, età con l'anno di nascita, nazionalità, numero di maglia, squadra. A sfida conclusa si leggono tutti.
+_Avoid_: Suggerimento, che è un nome proposto mentre si scrive.
+
+**Pannello**:
+Una delle cinque parti del pallone di Identikit, ognuna con un indizio: bianca con il «?» finché è da scoprire, azzurra dopo. Con il testo molto grande al posto del pallone ci sono cinque righe.
+_Avoid_: Casella, che è il quadrato bianco dietro il pallone.
+
+**Bonus e malus**:
+Il totale della stagione sulla figurina: gol +3, anche su rigore, assist +1, cartellino giallo −0,5, cartellino rosso −1. La doppia ammonizione vale un rosso. Sulla figurina si legge anche la media a partita.
+_Avoid_: Fantamedia, voto.

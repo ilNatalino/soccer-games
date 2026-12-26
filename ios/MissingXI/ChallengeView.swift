@@ -84,13 +84,7 @@ struct ChallengeView: View {
                         }
                     }
                 }
-                // In a column when large text leaves no room for the row.
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 20) { links }
-                    VStack(spacing: 12) { links }
-                }
-                .font(.footnote)
-                .tint(Color.muted)
+                GameLinks(howToPlay: howToPlay)
             }
             .padding()
         }
@@ -118,13 +112,6 @@ struct ChallengeView: View {
             Button("Sì") { Task { await reminder.accept() } }
         }
         }
-    }
-
-    // App Review wants the privacy policy reachable from inside the app.
-    @ViewBuilder private var links: some View {
-        Button("Come si gioca", action: howToPlay)
-        Link("Supporto", destination: ChallengeFiles.baseURL.appending(path: "supporto.html"))
-        Link("Privacy", destination: ChallengeFiles.baseURL.appending(path: "privacy.html"))
     }
 }
 

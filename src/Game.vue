@@ -1,20 +1,16 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import type { StrikerMatch } from './strikerapi'
-import { challenge, letters, namePattern } from './challenge'
+import { challenge, namePattern } from './challenge'
+import { letters } from './letters'
+import { shirtStyle } from './team-colors'
 import { evaluateGuess } from './wordle'
 import { cheer, finalWhistle, flips, groan, tac } from './sound'
 
 const { match } = defineProps<{ match: StrikerMatch }>()
 const { game } = match
 const { team: quizTeam, lineup: formation, isDemo, palette, lines } = challenge(match)
-const shirtColors = {
-  '--shirt-color': palette?.color,
-  '--shirt-number-color': palette?.text_color,
-  '--shirt-accent': palette?.accent_color,
-  '--shirt-band-color-1': palette?.band_colors?.[0],
-  '--shirt-band-color-2': palette?.band_colors?.[1],
-}
+const shirtColors = shirtStyle(palette)
 const dateLabel = new Intl.DateTimeFormat('it-IT', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(game.date))
 const maxAttempts = 6
 const progressKey = isDemo

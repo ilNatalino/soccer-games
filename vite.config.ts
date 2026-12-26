@@ -2,6 +2,7 @@ import { defineConfig, runnerImport } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
 export default defineConfig({
+  build: { rolldownOptions: { input: ['index.html', 'identikit/index.html'] } },
   plugins: [vue(), {
     name: 'challenge-files',
     apply: 'build',
@@ -12,8 +13,10 @@ export default defineConfig({
         root: this.environment.config.root,
         logLevel: 'silent',
       })
-      for (const [name, file] of Object.entries(module.challengeFiles())) {
-        this.emitFile({ type: 'asset', fileName: `sfide/${name}`, source: JSON.stringify(file) })
+      for (const [folder, files] of Object.entries({ sfide: module.challengeFiles(), giocatore: module.playerFiles() })) {
+        for (const [name, file] of Object.entries(files)) {
+          this.emitFile({ type: 'asset', fileName: `${folder}/${name}`, source: JSON.stringify(file) })
+        }
       }
     },
   }],

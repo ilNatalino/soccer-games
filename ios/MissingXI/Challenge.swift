@@ -79,6 +79,8 @@ enum ChallengeFiles {
 
     /// Where the downloaded files live: Application Support, which iOS does not empty like Caches.
     static let folder = URL.applicationSupportDirectory.appending(path: "sfide")
+    /// Those of the second game.
+    static let playerFolder = URL.applicationSupportDirectory.appending(path: "giocatore")
 
     /// Today and the seven days before it, newest first, like the site's calendar.
     static func days(now: Date = .now) -> [String] {
@@ -94,7 +96,12 @@ enum ChallengeFiles {
     }
 
     /// The saved challenge of `date`, readable with no network.
-    static func saved(_ date: String, in folder: URL = folder) -> Challenge? {
+    static func saved(_ date: String, in folder: URL = folder) -> Challenge? { read(date, in: folder) }
+
+    /// The same for the second game.
+    static func savedPlayer(_ date: String, in folder: URL = playerFolder) -> PlayerChallenge? { read(date, in: folder) }
+
+    private static func read<T: Decodable>(_ date: String, in folder: URL) -> T? {
         (try? Data(contentsOf: folder.appending(path: "\(date).json"))).flatMap { try? decode($0) }
     }
 
@@ -107,16 +114,17 @@ enum ChallengeFiles {
         (try? Date(date, strategy: dayStyle)).map { dayStyle.format($0.addingTimeInterval(86_400)) } ?? date
     }
 
-    /// Downloads the index and the files of the calendar days and later (future ones included) into `folder`.
+    /// Downloads the index and the files of the calendar days and later (future ones included) into `folder`, which has the same name on the site.
     /// `fetch` gets a file name; the default revalidates with the ETag. Nil when the index could not be read.
-    static func sync(now: Date = .now, in folder: URL = folder, fetch: (String) async throws -> Data = download) async -> ChallengeIndex? {
+    static func sync<T: Decodable>(_ game: T.Type = Challenge.self, now: Date = .now, in folder: URL = folder, fetch: ((String) async throws -> Data)? = nil) async -> ChallengeIndex? {
+        let fetch = fetch ?? { try await download("\(folder.lastPathComponent)/\($0)") }
         guard let index: ChallengeIndex = try? await decode(fetch("index.json")) else { return nil }
         guard index.schemaVersion <= supportedSchema else { return index }
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let oldest = days(now: now).last!
         for date in index.dates where date >= oldest {
             // A broken file keeps the saved copy of that day.
-            guard let data = try? await fetch("\(date).json"), (try? decode(data) as Challenge) != nil else { continue }
+            guard let data = try? await fetch("\(date).json"), (try? decode(data) as T) != nil else { continue }
             try? data.write(to: folder.appending(path: "\(date).json"), options: .atomic)
         }
         return index
@@ -128,8 +136,8 @@ enum ChallengeFiles {
         return try decoder.decode(T.self, from: data)
     }
 
-    private static func download(_ name: String) async throws -> Data {
-        let (data, response) = try await URLSession.shared.data(from: baseURL.appending(path: "sfide/\(name)"))
+    private static func download(_ path: String) async throws -> Data {
+        let (data, response) = try await URLSession.shared.data(from: baseURL.appending(path: path))
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
         return data
     }
