@@ -26,6 +26,8 @@ struct PlayerTests {
         #expect(challenge.yellowCards == 2 && challenge.redCards == 0)
         #expect(challenge.team.name == "Atalanta" && challenge.shirt?.pattern == "stripes")
         #expect(challenge.names.count == 555 && challenge.names.contains(challenge.name))
+        #expect(challenge.link.absoluteString == "https://golgames.app/identikit/2026-12-31/")
+        #expect(challenge.picture.path() == "/identikit/figure/554903-2024-25.png")
     }
 
     @Test func ignoresExtraFieldsAndMissingPalette() throws {
@@ -134,17 +136,12 @@ struct PlayerTests {
         .flatMap { dlsym($0, "_AXSSetAutomationEnabled") }
         .map { unsafeBitCast($0, to: (@convention(c) (Int32) -> Void).self)(1) }
 
-    /// A challenge with this much space between the calendar and the bar of the games.
-    @MainActor private func open(_ width: Double, _ height: Double, name: String = "Mateo Retegui", attempts: [String] = [], _ textSize: DynamicTypeSize = .large) async throws -> UIWindow {
+    /// A view in a window of its own, once VoiceOver finds this many things in it.
+    @MainActor private func show(_ width: Double, _ height: Double, elements: Int, _ view: () -> some View) async throws -> UIWindow {
         try #require(Self.accessibility != nil)
-        // The longest role: next to it there is no room for the season on an iPhone SE or 13 mini.
-        let challenge = try challenge(["player_id": "prova", "name": name, "role": "centrocampista"])
-        let saved = try JSONSerialization.data(withJSONObject: ["attempts": attempts, "guessed": attempts.last == name])
-        defer { UserDefaults.standard.removeObject(forKey: Self.progress) }
         // Once, but for the first page of all: the switch takes a moment, and a page opened before stays incomplete.
         for _ in 0..<100 {
-            UserDefaults.standard.set(saved, forKey: Self.progress)
-            let page = UIHostingController(rootView: PlayerChallengeView(challenge: challenge) {}.environment(\.dynamicTypeSize, textSize))
+            let page = UIHostingController(rootView: view())
             let window = UIWindow(windowScene: try #require(UIApplication.shared.connectedScenes.first as? UIWindowScene)), root = UIViewController()
             window.rootViewController = root
             window.isHidden = false
@@ -153,20 +150,33 @@ struct PlayerTests {
             // Away from the edges that the phone of the tests keeps for itself.
             page.view.frame = CGRect(x: 0, y: 70, width: width, height: height)
             window.layoutIfNeeded()
-            // Card, clues, links and ending make ten.
-            if read(window).count >= 10 { return window }
+            if read(window).count >= elements { return window }
             try await Task.sleep(for: .milliseconds(100))
         }
         return try #require(nil, "The page has never been complete")
     }
 
+    /// A challenge with this much space between the calendar and the bar of the games.
+    @MainActor private func open(_ width: Double, _ height: Double, name: String = "Mateo Retegui", attempts: [String] = [], _ textSize: DynamicTypeSize = .large) async throws -> UIWindow {
+        // The longest role: next to it there is no room for the season on an iPhone SE or 13 mini.
+        let challenge = try challenge(["player_id": "prova", "name": name, "role": "centrocampista"])
+        let saved = try JSONSerialization.data(withJSONObject: ["attempts": attempts, "guessed": attempts.last == name])
+        defer { UserDefaults.standard.removeObject(forKey: Self.progress) }
+        // Card, clues, links, sentence and button make eleven.
+        return try await show(width, height, elements: 11) {
+            UserDefaults.standard.set(saved, forKey: Self.progress)
+            return PlayerChallengeView(challenge: challenge) {}.environment(\.dynamicTypeSize, textSize)
+        }
+    }
+
+    @MainActor private func elements(in object: NSObject) -> [NSObject] {
+        if object.isAccessibilityElement { return [object] }
+        return (object.accessibilityElements as? [NSObject] ?? (object as? UIView)?.subviews ?? []).flatMap(elements)
+    }
+
     /// What VoiceOver finds, in the order it reads it, from the top of the page.
     @MainActor private func read(_ window: UIWindow) -> [(label: String, frame: CGRect)] {
-        func elements(in object: NSObject) -> [NSObject] {
-            if object.isAccessibilityElement { return [object] }
-            return (object.accessibilityElements as? [NSObject] ?? (object as? UIView)?.subviews ?? []).flatMap(elements)
-        }
-        return elements(in: window).map { ($0.accessibilityLabel ?? "", $0.accessibilityFrame.offsetBy(dx: 0, dy: -70)) }
+        elements(in: window).map { ($0.accessibilityLabel ?? "", $0.accessibilityFrame.offsetBy(dx: 0, dy: -70)) }
     }
 
     /// The table of the spec: iPhone SE, 13 mini, 17e, 18 Pro and 18 Pro Max.
@@ -226,21 +236,25 @@ struct PlayerTests {
             #expect(whole, "\(read(window)[1 + index])")
         }
         // The last mistake ends the challenge, and the page goes back to its top.
-        let top = try await send("Romelu Lukaku") { $0[0].label.hasPrefix("Mateo Retegui") && $0[0].frame.minY >= 0 && $0.last?.label == "Ti è sfuggito, Era Mateo Retegui." }
+        let top = try await send("Romelu Lukaku") {
+            $0[0].label.hasPrefix("Mateo Retegui") && $0[0].frame.minY >= 0 && $0.suffix(2).map(\.label) == ["Non indovinato. Era Mateo Retegui", "Condividi"]
+        }
         #expect(top, "\(read(window))")
     }
 
-    /// Where the field was, also on an iPhone SE. The ball keeps its size, also when a long name sends the season to another line.
+    /// Where the field was, sentence and button side by side, also on an iPhone SE. The ball keeps its size, also when a long name sends the season to another line.
     @Test(arguments: [(375.0, 458.0), (402, 623)]) @MainActor func theEndingTakesThePlaceOfTheField(width: Double, height: Double) async throws {
         let name = "Sergej Milinković-Savić", playing = read(try await open(width, height, name: name))
-        for (attempts, ending) in [
-            ([name], "Al primo colpo!, Ti sono bastati i numeri."),
-            (["Moise Kean", "Ademola Lookman", name], "Occhio da osservatore, Indovinato al 3° tentativo."),
-            (Self.wrongNames + [name], "Ci sei arrivato, Indovinato al 6° tentativo."),
-            (Self.wrongNames + ["Romelu Lukaku"], "Ti è sfuggito, Era Sergej Milinković-Savić."),
+        for (attempts, sentence) in [
+            ([name], "Indovinato al 1° tentativo"),
+            (["Moise Kean", "Ademola Lookman", name], "Indovinato al 3° tentativo"),
+            (Self.wrongNames + [name], "Indovinato al 6° tentativo"),
+            // The name is not on the screen again, only heard.
+            (Self.wrongNames + ["Romelu Lukaku"], "Non indovinato. Era Sergej Milinković-Savić"),
         ] {
-            let page = read(try await open(width, height, name: name, attempts: attempts)), last = try #require(page.last)
-            #expect(last.label == ending && last.frame.minY >= height - 90 && last.frame.maxY <= height, "\(last)")
+            let page = read(try await open(width, height, name: name, attempts: attempts)), ending = page.suffix(2).map(\.frame)
+            #expect(page.suffix(2).map(\.label) == [sentence, "Condividi"])
+            #expect(ending[0].maxX < ending[1].minX && ending.allSatisfy { $0.minY >= height - 90 && $0.maxY <= height }, "\(ending)")
             #expect(page[0].label.hasPrefix(name))
             #expect(page[1...5].map(\.label) == ["Piede: destro", "Età: 25\u{a0}anni (1999)", "Nazionalità: Italia", "Numero di maglia: 32", "Squadra: Atalanta"])
             // The shirt too has the number, but the clue has said it already.
@@ -249,12 +263,37 @@ struct PlayerTests {
         }
     }
 
-    /// With the largest texts too the ending is all in view, and leaves room to scroll the rest.
+    /// With the largest texts too the ending is all in view, the button under the sentence, and leaves room to scroll the rest.
     @Test @MainActor func theEndingFitsWithTheLargestTexts() async throws {
         for attempts in [["Moise Kean", "Sergej Milinković-Savić"], Self.wrongNames + ["Romelu Lukaku"]] {
-            let ending = try #require(read(try await open(375, 458, name: "Sergej Milinković-Savić", attempts: attempts, .accessibility5)).last)
-            #expect(ending.frame.minY > 200 && ending.frame.maxY <= 458, "\(ending)")
+            let ending = read(try await open(375, 458, name: "Sergej Milinković-Savić", attempts: attempts, .accessibility5)).suffix(2).map(\.frame)
+            #expect(ending[0].minY > 200 && ending[0].maxY <= ending[1].minY && ending[1].maxY <= 458, "\(ending)")
+            // The bar has stopped growing long before.
+            #expect(try await read(open(375, 458, name: "Sergej Milinković-Savić", attempts: attempts, .accessibility2)).suffix(2).map(\.frame) == ending)
         }
+    }
+
+    /// This footballer has no picture, and what it would show is heard all the same.
+    @Test @MainActor func theSheetGoesFromTheTitleToTheButtons() async throws {
+        let challenge = try challenge(["player_id": "prova"])
+        let sheet = read(try await show(375, 400, elements: 4) { ShareSheet(challenge: challenge) })
+        #expect(sheet.map(\.label) == ["Vediamo se lo sa un amico", challenge.spokenCard(revealed: false) + " Chi è?", "Condividi", "Copia il link"])
+    }
+
+    /// Never by itself, and it does not stay over the match that the notice opens.
+    @Test @MainActor func theSheetOpensWithItsButtonAndClosesWithTheNotice() async throws {
+        let last = UserDefaults.standard.string(forKey: "ultimo-gioco")
+        defer { UserDefaults.standard.set(last, forKey: "ultimo-gioco") }
+        let window = try await open(402, 623, attempts: ["Mateo Retegui"])
+        var isOpen: Bool { read(window).contains { $0.label == "Copia il link" } }
+        try await Task.sleep(for: .milliseconds(500))
+        #expect(!isOpen)
+        #expect(elements(in: window).last?.accessibilityActivate() == true)
+        for _ in 0..<100 where !isOpen { try await Task.sleep(for: .milliseconds(100)) }
+        #expect(isOpen)
+        try tapTheNotice()
+        for _ in 0..<100 where isOpen { try await Task.sleep(for: .milliseconds(100)) }
+        #expect(!isOpen)
     }
 
     // The files of the two games
@@ -296,14 +335,18 @@ struct PlayerTests {
         #expect(ChallengeFiles.savedPlayer("2026-12-31", in: folder)?.name == "Mateo Retegui")
     }
 
-    /// The tap that launches the app can come before its first view, which finds the game to open in what is saved.
-    @Test @MainActor func aTapOnTheNoticeOpensMissingXI() throws {
+    @MainActor private func tapTheNotice() throws {
         let empty = try NSKeyedArchiver.archivedData(withRootObject: "", requiringSecureCoding: true)
         let response = try #require(UNNotificationResponse(coder: NSKeyedUnarchiver(forReadingFrom: empty)))
+        NoticeTap.shared.userNotificationCenter(.current(), didReceive: response) {}
+    }
+
+    /// The tap that launches the app can come before its first view, which finds the game to open in what is saved.
+    @Test @MainActor func aTapOnTheNoticeOpensMissingXI() throws {
         let last = UserDefaults.standard.string(forKey: "ultimo-gioco")
         defer { UserDefaults.standard.set(last, forKey: "ultimo-gioco") }
         UserDefaults.standard.set("giocatore", forKey: "ultimo-gioco")
-        NoticeTap.shared.userNotificationCenter(.current(), didReceive: response) {}
+        try tapTheNotice()
         #expect(UserDefaults.standard.string(forKey: "ultimo-gioco") == "missing-xi")
     }
 }

@@ -73,4 +73,10 @@ struct PlayerChallenge: Codable {
         ].joined(separator: ", ")
         return "\(title(revealed: revealed)), stagione \(season). \(numbers)."
     }
+
+    /// What a friend receives: always the site, also when the files come from somewhere else.
+    var link: URL { URL(string: "https://golgames.app/identikit/\(date)/")! }
+
+    /// The card without the name that the chat shows for the link, drawn once for everybody.
+    var picture: URL { ChallengeFiles.baseURL.appending(path: "identikit/figure/\(playerId)-\(season).png") }
 }
