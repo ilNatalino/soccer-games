@@ -345,7 +345,7 @@ test('la regola la sente solo un lettore di schermo, che al posto di 1/6 sente �
   await expect(page.locator('.player-count .visually-hidden')).toHaveText('Tentativo 2 di 6')
 })
 
-test('ogni testo si legge sul fondo blu, e nel foglio sul bianco', async ({ page }) => {
+test('ogni testo si legge sul fondo blu, e sul bianco del risultato e del foglio', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await open(page, '/identikit/?giorno=2026-11-19')
   await expect(page.getByRole('heading', { name: 'Sfida non disponibile' })).toBeVisible()
@@ -993,6 +993,22 @@ test('frase e «Condividi» prendono il posto di campo, «Invia» e contatore, s
   }
 })
 
+test('il risultato sta su una barra bianca, e il campo resta sul blu', async ({ page }) => {
+  await open(page)
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.evaluate(() => localStorage.clear())
+    await page.reload()
+    await expect(page.locator('form')).not.toHaveCSS('background-color', 'rgb(255, 255, 255)')
+    await guess(page, retegui.name)
+    await expect(ending(page)).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+    // The light blue outline of the page would not be seen here.
+    await button(ending(page), 'Condividi').focus()
+    await page.keyboard.press('Shift')
+    await expect(button(ending(page), 'Condividi')).toHaveCSS('outline', '3px solid rgb(36, 95, 210)')
+  }
+})
+
 test('«Condividi» sta accanto alla frase, e va sotto solo dove non ci sta', async ({ page }) => {
   await open(page)
   await guess(page, 'Moise Kean', retegui.name)
@@ -1020,7 +1036,8 @@ test('«Condividi» apre il foglio con la figura della sfida, che da solo non si
   await expect(sheet(page)).toHaveCount(0)
 
   await openSheet(page)
-  await expect(sheet(page)).toHaveAccessibleName('Vediamo se lo sa un amico')
+  await expect(sheet(page)).toHaveAccessibleName('Condividi la sfida')
+  await expect(sheet(page).getByRole('heading')).toHaveCount(0)
   const picture = sheet(page).getByRole('img')
   await expect(picture).toHaveAttribute('src', '/identikit/figure/554903-2024-25.png')
   await expect(picture).toHaveJSProperty('naturalWidth', 1200)
@@ -1209,7 +1226,7 @@ test('il foglio sta tutto nello schermo: in basso sul telefono, al centro sul co
   }
 })
 
-test('in una finestra bassa il foglio si apre con titolo, × e tasti in vista, anche con il testo molto grande', async ({ page }) => {
+test('in una finestra bassa il foglio si apre con × e tasti in vista, anche con il testo molto grande', async ({ page }) => {
   await noteLinks(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await open(page)
@@ -1219,10 +1236,10 @@ test('in una finestra bassa il foglio si apre con titolo, × e tasti in vista, a
     await page.setViewportSize({ width, height })
     await setTextSize(page, percent)
     await openSheet(page)
-    const [title, close, share] = [sheet(page).getByRole('heading'), button(sheet(page), 'Chiudi'), button(sheet(page), 'Condividi')]
-    for (const part of [title, close, share]) await expect(part, `${width}×${height}, testo al ${percent}%`).toBeInViewport({ ratio: 1 })
-    // The title stays over what scrolls, and must not cover the button with the focus.
-    const [above, below] = [(await title.boundingBox())!, (await share.boundingBox())!]
+    const [close, share] = [button(sheet(page), 'Chiudi'), button(sheet(page), 'Condividi')]
+    for (const part of [close, share]) await expect(part, `${width}×${height}, testo al ${percent}%`).toBeInViewport({ ratio: 1 })
+    // The × stays over what scrolls, and must not cover the button with the focus.
+    const [above, below] = [(await close.boundingBox())!, (await share.boundingBox())!]
     expect(below.y, `${width}×${height}, testo al ${percent}%`).toBeGreaterThanOrEqual(above.y + above.height)
     await close.click()
   }

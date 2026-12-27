@@ -159,7 +159,8 @@ struct PlayerTests {
     /// A challenge with this much space between the calendar and the bar of the games.
     @MainActor private func open(_ width: Double, _ height: Double, name: String = "Mateo Retegui", attempts: [String] = [], _ textSize: DynamicTypeSize = .large) async throws -> UIWindow {
         // The longest role: next to it there is no room for the season on an iPhone SE or 13 mini.
-        let challenge = try challenge(["player_id": "prova", "name": name, "role": "centrocampista"])
+        // A day gone by, or on its own day the ending would reach the real streak.
+        let challenge = try challenge(["player_id": "prova", "date": "2026-11-22", "name": name, "role": "centrocampista"])
         let saved = try JSONSerialization.data(withJSONObject: ["attempts": attempts, "guessed": attempts.last == name])
         defer { UserDefaults.standard.removeObject(forKey: Self.progress) }
         // Card, clues, links, sentence and button make eleven.
@@ -274,10 +275,10 @@ struct PlayerTests {
     }
 
     /// This footballer has no picture, and what it would show is heard all the same.
-    @Test @MainActor func theSheetGoesFromTheTitleToTheButtons() async throws {
+    @Test @MainActor func theSheetGoesFromThePictureToTheButtons() async throws {
         let challenge = try challenge(["player_id": "prova"])
-        let sheet = read(try await show(375, 400, elements: 4) { ShareSheet(challenge: challenge) })
-        #expect(sheet.map(\.label) == ["Vediamo se lo sa un amico", challenge.spokenCard(revealed: false) + " Chi è?", "Condividi", "Copia il link"])
+        let sheet = read(try await show(375, 400, elements: 3) { ShareSheet(challenge: challenge) })
+        #expect(sheet.map(\.label) == [challenge.spokenCard(revealed: false) + " Chi è?", "Condividi", "Copia il link"])
     }
 
     /// Never by itself, and it does not stay over the match that the notice opens.

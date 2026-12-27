@@ -32,7 +32,7 @@ struct RootView: View {
             }
             .tabItem { Label("Missing XI", systemImage: "tshirt.fill") }
             .tag(Game.missingXI)
-            GameScreen(name: "Identikit", wordmark: ("IDENTI", "KIT"), dark: true, leading: EmptyView(), today: today, day: $player) { challenge in
+            GameScreen(name: "Identikit", wordmark: ("IDENTI", "KIT"), dark: true, leading: StreakBadge(streak: .player), today: today, day: $player) { challenge in
                 PlayerChallengeView(challenge: challenge) { explainingPlayer = true }.id(challenge.date)
             }
             // iOS 17 and 18 follow the scheme only while the background of the bar is in view.
@@ -73,6 +73,7 @@ struct RootView: View {
             player.index = await ChallengeFiles.sync(PlayerChallenge.self, in: ChallengeFiles.playerFolder)
             player.synced = true
             player.refresh(today)
+            Streak.player.refresh()
         }
         // Also on the way out: iOS may refuse the notices written in the instant after the permission.
         .onChange(of: scenePhase) { if scenePhase == .background { Reminder.reschedule() } }
@@ -108,14 +109,15 @@ struct RootView: View {
         today = ChallengeFiles.today()
         GameState.settle(today)
         Streak.shared.refresh()
+        Streak.player.refresh()
         missingXI.refresh(today)
         player.refresh(today)
     }
 }
 
-/// The days in a row; the flame fills once today's challenge counts, and turns blue with eleven out of eleven.
+/// The days in a row; the flame fills once today's challenge counts, and turns blue when everything is guessed: eleven out of eleven, or the footballer at the first attempt.
 struct StreakBadge: View {
-    private let streak = Streak.shared
+    var streak = Streak.shared
 
     // Not the tricolour of the pennants: a tricolour flame is a political symbol.
     var flame: (symbol: String, color: Color) {

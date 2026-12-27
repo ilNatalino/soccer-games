@@ -34,10 +34,9 @@ async function copy() {
 
 <template>
   <!-- Its content fills it, so a click on the dialog itself is outside. The second one of a double click on «Condividi» does not count. -->
-  <dialog ref="dialog" class="share-sheet" aria-labelledby="share-title" @click.self="$event.detail < 2 && dialog!.close()">
+  <dialog ref="dialog" class="share-sheet" aria-label="Condividi la sfida" @click.self="$event.detail < 2 && dialog!.close()">
     <div>
       <div class="share-head">
-        <h2 id="share-title">Vediamo se lo sa un amico</h2>
         <button type="button" aria-label="Chiudi" @click="dialog!.close()">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <path d="m5 5 14 14m0-14L5 19" />

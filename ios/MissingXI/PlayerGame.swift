@@ -11,6 +11,7 @@ import Observation
     /// Kept with the attempts: a name corrected later in the files does not take a win away.
     private(set) var guessed = false
     private let defaults: UserDefaults
+    private let streak: Streak
     /// Sounds follow only what was just played: restoring a save plays nothing.
     @ObservationIgnored private let play: (Cue) -> Void
 
@@ -20,9 +21,10 @@ import Observation
         let guessed: Bool
     }
 
-    init(challenge: PlayerChallenge, defaults: UserDefaults = .standard, play: @escaping (Cue) -> Void = { Sounds.shared.play($0) }) {
+    init(challenge: PlayerChallenge, defaults: UserDefaults = .standard, streak: Streak = .player, play: @escaping (Cue) -> Void = { Sounds.shared.play($0) }) {
         self.challenge = challenge
         self.defaults = defaults
+        self.streak = streak
         self.play = play
         restore()
     }
@@ -63,6 +65,11 @@ import Observation
         attempts.append(name)
         guessed = name == challenge.name
         save()
+        if finished {
+            // One name guessed out of those sent: perfect only at the first attempt.
+            streak.concluded(challenge.date, guessed: guessed ? 1 : 0, of: attempts.count)
+            streak.refresh()
+        }
         if guessed {
             play(attempts.count == 1 ? .whistle(perfect: true) : .cheer)
         } else if finished {

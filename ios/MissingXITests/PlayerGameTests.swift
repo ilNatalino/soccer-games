@@ -13,10 +13,16 @@ struct PlayerGameTests {
     private let flip = Cue.flips([.absent], stagger: 0)
 
     /// The challenge of Mateo Retegui, under another name if the file had one.
-    private func game(named name: String = "Mateo Retegui") throws -> PlayerGame {
+    private func game(named name: String = "Mateo Retegui", on today: Int = 30) throws -> PlayerGame {
         let url = try #require(Bundle(for: Fixtures.self).url(forResource: "giocatore", withExtension: "json"))
         let file = try String(contentsOf: url, encoding: .utf8).replacing("Mateo Retegui", with: name)
-        return PlayerGame(challenge: try ChallengeFiles.decode(Data(file.utf8)), defaults: defaults) { [cues] in cues.played.append($0) }
+        return PlayerGame(challenge: try ChallengeFiles.decode(Data(file.utf8)), defaults: defaults, streak: streak(on: today)) { [cues] in cues.played.append($0) }
+    }
+
+    /// The streak of this game, the app opened on that day of December. The challenge is the one of the 31st.
+    private func streak(on day: Int) -> Streak {
+        Streak(key: "giocatore:streak:v1", perfect: "al primo tentativo", defaults: defaults,
+               today: { "2026-12-\(day)" }, dates: { (20...31).map { "2026-12-\($0)" } })
     }
 
     @Test func everyMistakeUncoversAClueAndTheSixthEndsTheChallenge() throws {
@@ -129,6 +135,42 @@ struct PlayerGameTests {
         defaults.set(Data(save.utf8), forKey: key)
         let game = try game()
         #expect(game.attempts.isEmpty && !game.guessed && !game.finished)
+    }
+
+    // The streak
+
+    @Test(arguments: 1...6) func theRightNameCountsForTheStreak(attempt: Int) throws {
+        let game = try game(on: 31)
+        for name in wrong.prefix(attempt - 1) { game.submit(name) }
+        #expect(streak(on: 31).current == 0 && streak(on: 31).day == .open)
+        game.submit("Mateo Retegui")
+        let streak = streak(on: 31)
+        #expect(streak.current == 1 && streak.day == (attempt == 1 ? .perfect : .done))
+        #expect(streak.spokenLabel == "Streak: 1 giorno, sfida di oggi fatta" + (attempt == 1 ? " al primo tentativo" : ""))
+    }
+
+    /// A day without the right name is a skipped one: the next day a joker covers it, or the streak ends.
+    @Test(arguments: [false, true]) func sixMistakesAreASkippedDay(joker: Bool) throws {
+        defaults.set(Data(#"{"current":7,"record":9,"lastWin":"2026-12-30","jokers":\#(joker ? 1 : 0)}"#.utf8), forKey: "giocatore:streak:v1")
+        let game = try game(on: 31)
+        for name in wrong { game.submit(name) }
+        #expect(streak(on: 31).current == 7 && streak(on: 31).day == .empty)
+        let tomorrow = Streak(key: "giocatore:streak:v1", defaults: defaults, today: { "2027-01-01" }, dates: { ["2026-12-31", "2027-01-01"] })
+        #expect(tomorrow.current == (joker ? 7 : 0) && tomorrow.jokers == 0 && tomorrow.record == 9)
+    }
+
+    @Test func aPastChallengeAndAReopenedOneAddNothing() throws {
+        try game(on: 30).submit("Mateo Retegui")
+        #expect(streak(on: 30).current == 0 && streak(on: 30).day == .open)
+        #expect(try game(on: 31).finished && streak(on: 31).current == 0)
+    }
+
+    /// Each game has its own days in a row.
+    @Test func theStreakOfMissingXIStaysAsItIs() throws {
+        try game(on: 31).submit("Mateo Retegui")
+        let other = Streak(defaults: defaults, today: { "2026-12-31" }, dates: { ["2026-12-31"] })
+        #expect(other.current == 0 && other.day == .open)
+        #expect(streak(on: 31).current == 1)
     }
 
     /// The site has the same one, and Missing XI must not notice this game.

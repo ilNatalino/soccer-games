@@ -35,8 +35,8 @@ struct RecapView: View {
         let recap = state.recap
         VStack(spacing: 0) {
             result
-            if state.challenge.date == days.first, Streak.shared.earnedJoker {
-                Text("Hai un jolly in più: salva la streak se salti un giorno.")
+            if state.challenge.date == days.first, let notice = Streak.shared.earnedNotice {
+                Text(notice)
                     .font(.subheadline.weight(.semibold))
                     .multilineTextAlignment(.center)
                     .padding(.vertical, 8)

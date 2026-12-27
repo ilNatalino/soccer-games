@@ -16,6 +16,14 @@ In Missing XI è una risposta completa inviata per la maglia selezionata, in Ide
 **Maglia**:
 In Missing XI è il posto sul campo che corrisponde a un singolo titolare da indovinare. In Identikit è invece il numero di maglia del calciatore, uno degli indizi.
 
+**Streak**:
+Il numero di sfide del giorno fatte di fila in un gioco: ognuno ha la sua. Una sfida è fatta quando è conclusa, entro la mezzanotte italiana del suo giorno, in Missing XI con almeno un titolare indovinato, in Identikit indovinando il calciatore. Esiste solo nell'app.
+_Avoid_: Serie, che si confonde con la Serie A.
+
+**Jolly**:
+La protezione che salva la streak quando si salta un giorno. Se ne guadagna uno ogni sette giorni di streak, se ne tengono al massimo due per gioco e si usa da solo. Esiste solo nell'app.
+_Avoid_: Vita, congelamento.
+
 ### Missing XI
 
 **Partita storica**:
@@ -38,20 +46,12 @@ Un titolare identificato con un tentativo corretto sulla sua maglia.
 **Titolare rivelato**:
 Un titolare di cui il gioco mostra il nome al sesto errore o alla conclusione anticipata della sfida.
 
-**Streak**:
-Il numero di sfide del giorno fatte di fila. Una sfida è fatta quando è conclusa con almeno un titolare indovinato, entro la mezzanotte italiana del suo giorno. Esiste solo nell'app.
-_Avoid_: Serie, che si confonde con la Serie A.
-
-**Jolly**:
-La protezione che salva la streak quando si salta un giorno. Se ne guadagna uno ogni sette giorni di streak, se ne tengono al massimo due e si usa da solo. Esiste solo nell'app.
-_Avoid_: Vita, congelamento.
-
 **Trofeo**:
 Un obiettivo raggiunto giocando, mostrato come gagliardetto. È a livelli (bronzo, argento, oro e per alcuni tricolore) oppure unico, e allora si chiama impresa. Conta i titolari indovinati di tutte le sfide giocate sul telefono. Esiste solo nell'app.
 _Avoid_: Achievement, medaglia, coppa.
 
 **Bacheca**:
-La schermata dell'app che raccoglie i trofei. In cima ha la streak, il record e i jolly.
+La schermata dell'app che raccoglie i trofei. In cima ha la streak, il record e i jolly di Missing XI.
 
 **Riepilogo**:
 Quello che l'app mostra sotto il campo a sfida conclusa: il gagliardetto della sfida, i numeri e le ultime sette sfide. Sul sito al suo posto c'è la prima pagina di un giornale.

@@ -188,6 +188,14 @@ private final class Fixtures {}
         #expect(streak.jokerNotice == nil)
     }
 
+    @Test func aJokerEarnedIsToldOnlyOnItsDay() {
+        play(streak(), 1...6)
+        #expect(streak().earnedNotice == nil)
+        play(streak(), 7...7)
+        #expect(streak().earnedNotice == "Hai un jolly in più: salva la streak se salti un giorno.")
+        #expect(reopen(on: 8).earnedNotice == nil)
+    }
+
     // The game: the fixture is the challenge of 22 November.
 
     private func game(_ streak: Streak) throws -> GameState {

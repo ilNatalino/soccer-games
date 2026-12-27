@@ -33,6 +33,7 @@ struct PlayerChallengeView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 0) {
+                    jokerNotice
                     if cardFirst { card.padding(.top, 4).padding(.bottom, 14) }
                     if textSize.isAccessibilitySize {
                         clues
@@ -58,13 +59,18 @@ struct PlayerChallengeView: View {
                     .padding(.top, 10)
                     .padding(.bottom, 6)
                     // Down to the edge of the screen: nothing shows through around the tab bar and the keyboard.
-                    .background { Color.navy.ignoresSafeArea(edges: .bottom) }
+                    .background {
+                        Color.navy.ignoresSafeArea(edges: .bottom)
+                        // Only the ending, not under the tab bar: its light texts could not be read there.
+                        if game.finished { Color.white }
+                    }
                     // Capped, or the largest texts would leave no room for the suggestions above the keyboard.
                     .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             }
             .background {
                 // Card and bar as they are while playing, with the keyboard closed: the rest is for the ball.
                 VStack(spacing: 0) {
+                    jokerNotice
                     Color.clear.onGeometryChange(for: CGSize.self) { $0.size } action: { room = $0 }
                     PlayerCard(challenge: game.challenge, revealed: false, onOneLine: true).padding(.horizontal, 20)
                     Text("Tentativo").font(.callout).padding(.top, 64).padding(.bottom, 6)
@@ -107,6 +113,7 @@ struct PlayerChallengeView: View {
 
     private var sentence: some View {
         EndingText(text: game.ending)
+            .foregroundStyle(Color.ink)
             .accessibilityLabel(game.guessed ? game.ending : "\(game.ending). Era \(game.challenge.name)")
             .accessibilityAddTraits(.isHeader)
             .accessibilityFocused($endingFocused)
@@ -114,6 +121,21 @@ struct PlayerChallengeView: View {
 
     private var shareButton: some View {
         Button { sharing = true } label: { Label("Condividi", systemImage: "square.and.arrow.up").shareLook() }
+    }
+
+    /// Above today's challenge only: a joker used, until it is concluded, or the one it has just brought.
+    @ViewBuilder private var jokerNotice: some View {
+        let streak = Streak.player
+        if game.challenge.date == ChallengeFiles.today(), let notice = streak.jokerNotice ?? streak.earnedNotice {
+            // Small and without a box, or the numbers would no longer fit under the ball.
+            Text(notice)
+                .font(.footnote.weight(.semibold))
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 8)
+                .padding(.bottom, 8)
+                .accessibilitySortPriority(2)
+        }
     }
 
     /// Its place is before the clues, also when it is under the ball.

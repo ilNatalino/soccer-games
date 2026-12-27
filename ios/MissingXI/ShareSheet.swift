@@ -4,10 +4,9 @@ import SwiftUI
 struct ShareSheet: View {
     let challenge: PlayerChallenge
     // The panel is as tall as its content, or as the screen with large text: then it scrolls.
-    @State private var height: CGFloat = 330
+    @State private var height: CGFloat = 300
     /// When the link was last copied: the button says so for two seconds.
     @State private var copied: Date?
-    @ScaledMetric(relativeTo: .title) private var titleSize = 24.0
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var textSize
 
@@ -18,10 +17,6 @@ struct ShareSheet: View {
         let buttons = textSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text("Vediamo se lo sa un amico")
-                    .font(.system(size: titleSize, weight: .heavy))
-                    .tracking(-0.7)
-                    .accessibilityAddTraits(.isHeader)
                 AsyncImage(url: challenge.picture) { $0.resizable() } placeholder: { Color.navy }
                     .aspectRatio(1200 / 630, contentMode: .fit)
                     .clipShape(.rect(cornerRadius: 12))

@@ -116,6 +116,16 @@ Sopra ogni numero c'è la sua icona: una fiamma per i giorni, una coppa per il r
 - **Usato:** sopra la sfida di oggi, finché non la concludi: «Un jolly ha salvato la tua streak. Te ne resta 1.» Oppure «2 jolly hanno salvato la tua streak. Non te ne restano.»
 - **Streak persa:** nessun messaggio, solo lo zero accanto alla fiamma. [Insistere su un fallimento recente di solito non aiuta](https://www.colorado.edu/business/news/2023/04/20/research-streaks-marketing-tech-barasch).
 
+## Identikit
+
+Aggiunta il 27 dicembre 2026. Identikit ha la sua streak nell'app, con i suoi jolly e il suo record, e le stesse regole. Cambia solo questo:
+
+- Una sfida è fatta quando si indovina il calciatore. Finire i sei tentativi senza indovinare vale come saltare il giorno: usa un jolly o, senza jolly, azzera la streak il giorno dopo. L'alternativa era contare ogni sfida conclusa; Antonio ha scelto questa.
+- La fiamma è arancione, e azzurra se si indovina al primo tentativo. VoiceOver dice «sfida di oggi fatta al primo tentativo».
+- I trofei per ora non ci sono, quindi la fiamma non si tocca. Record e jolly sono salvati ma si vedranno solo quando ci sarà una bacheca.
+- Gli avvisi del jolly guadagnato e usato stanno sopra il pallone, che si rimpicciolisce per far restare i numeri in vista.
+- Nessun promemoria: quello delle 19:00 resta di Missing XI.
+
 ## Passaggio dalla 1.1
 
 - Streak e record restano. I jolly partono da zero.
@@ -152,7 +162,7 @@ Sopra ogni numero c'è la sua icona: una fiamma per i giorni, una coppa per il r
 
 Il trofeo «Record di streak» tiene le soglie 3, 7, 30 e 100, che con la nuova regola diventano più facili. L'11 su 11 ha già il suo trofeo.
 
-Il salvataggio resta di Missing XI, non di tutta Gol Games: un secondo gioco avrà la sua streak.
+Il salvataggio resta di Missing XI, non di tutta Gol Games: Identikit ha la sua streak, in `giocatore:streak:v1`.
 
 ## Fuori
 

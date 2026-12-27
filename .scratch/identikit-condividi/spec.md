@@ -2,6 +2,8 @@
 
 **Approvata** · 26 dicembre 2026 · sito e app iPhone
 
+**Cambiata il 27 dicembre 2026, su richiesta di Antonio**: il foglio non ha più il titolo «Vediamo se lo sa un amico», e la barra con frase e «Condividi» è bianca. I disegni qui sotto mostrano ancora com'erano prima.
+
 Parte dalla versione 60, [il disegno scelto](disegno-60.png), con una differenza: si manda solo un link, e la figurina con le statistiche è la sua anteprima. Qui ci sono [tutti gli stati](stati.png) e [la figura](figura.png). Le regole del gioco e i dati restano quelli della [spec di Identikit](../identikit/spec.md), l'aspetto quello della [nuova grafica](../identikit-grafica/spec.md). Da [Misure](#misure) in poi la spec serve a chi la costruisce.
 
 ## Obiettivo
@@ -36,9 +38,8 @@ Il resto non cambia: pallone con tutti gli indizi, maglia, nome sopra i numeri, 
 
 Si apre solo toccando «Condividi»: da solo coprirebbe gli indizi appena scoperti. Sul telefono sale dal basso, sul computer sta al centro. Contiene:
 
-1. il titolo «Vediamo se lo sa un amico»;
-2. la figura, la stessa che l'amico vedrà in chat;
-3. «Condividi», che apre il menu di condivisione del telefono o del computer, e «Copia il link».
+1. la figura, la stessa che l'amico vedrà in chat;
+2. «Condividi», che apre il menu di condivisione del telefono o del computer, e «Copia il link».
 
 ### La figura
 
@@ -84,8 +85,9 @@ In pixel sul sito e in punti nell'app.
 ### La barra in fondo
 
 - Conserva l'altezza minima di oggi, così a fine sfida niente si sposta: 88 sul sito fino a 760 px, 74 da 761 px, 90 nell'app.
+- Bianca, con la frase in `#172333`. Sul telefono è larga quanto lo schermo. Nell'app si ferma sopra la barra dei due giochi, che sul bianco non si leggerebbe. Da 761 px è un riquadro con angoli da 12.
 - Frase a sinistra e «Condividi» a destra, centrati in verticale, con almeno 14 in mezzo. Se non stanno affiancati, il tasto va sotto.
-- Frase: peso 800, corpo 23 sul telefono e 28 da 761 px, in `rem`. Tra «al», il numero e «tentativo» ci sono spazi che non si spezzano, quindi su due righe si legge «Indovinato / al 3° tentativo».
+- Frase: peso 800, corpo 23 e, dove sta su una riga accanto al tasto (da 78 `rem`), 28, in `rem`. Tra «al», il numero e «tentativo» ci sono spazi che non si spezzano, quindi su due righe si legge «Indovinato / al 3° tentativo».
 - «Condividi»: come «Invia» acceso, cioè azzurro `#8fb7ff`, scritta blu notte, alto 48, angoli da 8. Davanti ha l'icona di condivisione, da 20.
 
 ### Il foglio
@@ -96,11 +98,11 @@ In pixel sul sito e in punti nell'app.
 | Angoli | 20 in alto | 20 |
 | Margini | 20 | 24 |
 
-- Fondo bianco, titolo da 24 con peso 800. Dietro, il gioco è scurito con `#0a1626` al 70%.
-- Tra titolo e figura 8, tra figura e tasti 14. La figura è larga quanto il foglio, con angoli da 12, e il suo posto è già riservato mentre si carica.
+- Fondo bianco. Dietro, il gioco è scurito con `#0a1626` al 70%.
+- Tra la × e la figura 8, tra figura e tasti 14. La figura è larga quanto il foglio, con angoli da 12, e il suo posto è già riservato mentre si carica.
 - I due tasti sono larghi uguali, alti 48, con 10 in mezzo. «Copia il link» è bianco con il bordo `#8898ac`.
 - Sul sito si chiude con una ×, `#53647a`, in un'area di 44×44: la lineetta del disegno 60 lì non servirebbe, perché il foglio non si trascina.
-- È alto circa 340. Se non ci sta, scorre dentro.
+- È alto circa 340 sul sito e 300 nell'app. Se non ci sta, scorre dentro.
 - Nell'app è un `.sheet` alto quanto il contenuto, con la lineetta, come «Come si gioca».
 
 ### La figura
@@ -134,7 +136,7 @@ Il foglio sale in 250 ms. Con «Riduci movimento» compare subito. Non ha suoni.
 ## Accessibilità
 
 - A fine sfida la lettura passa alla frase, come oggi. Dopo «Non indovinato» il lettore di schermo dice anche «Era Mateo Retegui», che non si vede: altrimenti chi ascolta dovrebbe tornare indietro a cercare il nome.
-- Il foglio è una finestra di dialogo con il suo titolo. Il resto della pagina non si raggiunge finché è aperto.
+- Il foglio è una finestra di dialogo che si chiama «Condividi la sfida», anche se il nome non si vede. Il resto della pagina non si raggiunge finché è aperto.
 - Il testo alternativo della figura, nel foglio e nell'anteprima, è la frase della figurina con il ruolo, più «Chi è?».
 - «Copiato» viene annunciato.
 - Con il testo molto grande i due tasti vanno uno sotto l'altro. Nell'app la barra in fondo smette di crescere alla `accessibility2`, come oggi.

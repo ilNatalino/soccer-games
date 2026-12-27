@@ -1,9 +1,12 @@
 import Foundation
 import Observation
 
-/// The challenges of the day concluded in a row, and the jokers that cover the skipped days (see .scratch/streak/spec.md), saved on the phone.
+/// The challenges of the day concluded in a row, and the jokers that cover the skipped days (see .scratch/streak/spec.md), saved on the phone. Each game has its own.
 @Observable final class Streak {
+    /// Missing XI's, the only one with a reminder.
     static let shared = Streak(changed: Reminder.reschedule)
+    /// Identikit's.
+    static let player = Streak(key: "giocatore:streak:v1", perfect: "al primo tentativo", dates: { ChallengeFiles.savedDates(in: ChallengeFiles.playerFolder) })
     static let maxJokers = 2
 
     /// Today's challenge: `empty` is concluded with no name guessed, so it does not count.
@@ -16,7 +19,7 @@ import Observation
         /// The last day that counted.
         var lastWin = ""
         var jokers: Int?
-        /// Eleven out of eleven on `lastWin`, the only way to count in version 1.1.
+        /// Everything guessed on `lastWin`: eleven out of eleven, the only way to count in version 1.1.
         var perfect: Bool?
         /// `lastWin` brought a joker.
         var earned: Bool?
@@ -39,12 +42,18 @@ import Observation
     @ObservationIgnored private let dates: () -> [String]
     /// Told after every challenge of the day concluded.
     @ObservationIgnored private let changed: () -> Void
-    private static let key = "missing-xi:streak:v1"
+    @ObservationIgnored private let key: String
+    /// How VoiceOver tells a perfect challenge.
+    @ObservationIgnored private let perfect: String
 
-    init(defaults: UserDefaults = .standard,
+    init(key: String = "missing-xi:streak:v1",
+         perfect: String = "con 11 su 11",
+         defaults: UserDefaults = .standard,
          today: @escaping () -> String = { ChallengeFiles.today() },
          dates: @escaping () -> [String] = { ChallengeFiles.savedDates() },
          changed: @escaping () -> Void = {}) {
+        self.key = key
+        self.perfect = perfect
         self.defaults = defaults
         self.today = today
         self.dates = dates
@@ -53,8 +62,8 @@ import Observation
     }
 
     private var saved: Saved {
-        get { defaults.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(Saved.self, from: $0) } ?? Saved() }
-        set { defaults.set(try? JSONEncoder().encode(newValue), forKey: Self.key) }
+        get { defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(Saved.self, from: $0) } ?? Saved() }
+        set { defaults.set(try? JSONEncoder().encode(newValue), forKey: key) }
     }
 
     /// The streak on `day` if nothing more is played: each skipped day takes a joker, and with too few of them it ends and the jokers stay.
@@ -112,11 +121,14 @@ import Observation
             + (jokers == 0 ? " Non te ne restano." : " Te ne resta \(jokers).")
     }
 
+    /// Once the challenge that brought a joker is concluded, for the rest of that day.
+    var earnedNotice: String? { earnedJoker ? "Hai un jolly in più: salva la streak se salti un giorno." : nil }
+
     var spokenLabel: String {
         let today = switch day {
         case .open: ", sfida di oggi da concludere"
         case .done: ", sfida di oggi fatta"
-        case .perfect: ", sfida di oggi fatta con 11 su 11"
+        case .perfect: ", sfida di oggi fatta \(perfect)"
         case .empty: ""
         }
         return "Streak: \(Self.daysLabel(current))\(today)"
