@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 const { days, today, selectedDate } = defineProps<{
   days: string[]
   today: string
@@ -9,10 +11,9 @@ const dayLabel = new Intl.DateTimeFormat('it-IT', {
   timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short',
 })
 const href = (date: string) => date === today ? window.location.pathname : `?giorno=${date}`
-// days is newest-first
-const index = days.indexOf(selectedDate)
-const newer = days[index - 1]
-const older = days[index + 1]
+// days is newest-first, and at midnight it moves on while selectedDate can stay
+const newer = computed(() => days[days.indexOf(selectedDate) - 1])
+const older = computed(() => days[days.indexOf(selectedDate) + 1])
 </script>
 
 <template>

@@ -90,7 +90,8 @@ test('ogni data ha la sua pagina, con la figura della sfida e senza il nome', as
   const pages = new Map(output.flatMap(file => file.type === 'asset' && file.fileName.startsWith('identikit/')
     ? [[file.fileName.slice('identikit/'.length), String(file.source)]]
     : []))
-  expect([...pages.keys()].sort()).toEqual([...dates.map(date => `${date}/index.html`), 'index.html'])
+  // Without its challenge too: a link already sent has to find its page.
+  expect([...pages.keys()].sort()).toEqual([...Object.keys(schedule).sort().map(date => `${date}/index.html`), 'index.html'])
 
   for (const date of dates) {
     const page = pages.get(`${date}/index.html`)!

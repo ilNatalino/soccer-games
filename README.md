@@ -82,7 +82,7 @@ Ogni sfida ha anche una figura, quella che si vede quando la si condivide. Dopo 
 node scripts/draw_player_pictures.mjs
 ```
 
-Le figure finiscono in [public/identikit/figure](public/identikit/figure) e i numeri scritti su ognuna in [src/players/pictures.json](src/players/pictures.json): se una resta indietro, un test lo segnala. Se i numeri di una sfida non ci stanno, lo script si ferma senza toccare le figure e dice quale.
+Le figure finiscono in [public/identikit/figure](public/identikit/figure) e i numeri scritti su ognuna in [src/players/pictures.json](src/players/pictures.json): se una resta indietro un test lo segnala e, quando la sua sfida è nel calendario, la build si ferma. Se i numeri di una sfida non ci stanno, lo script si ferma senza toccare le figure e dice quale.
 
 | File | Contenuto | Chi lo scrive |
 |---|---|---|
@@ -148,13 +148,7 @@ Il branch `feature/identikit` non pubblica niente. Prima di unirlo a `main`, che
 1. Decidi se il rischio sulla licenza dei dati è accettabile. Chi compila la raccolta la dichiara CC0, ma le condizioni di Transfermarkt riservano le sue banche dati e quel permesso non viene da Transfermarkt.
 2. Controlla a campione qualche figurina con un’altra fonte, soprattutto gli assist: Transfermarkt ne conta a volte uno in più o in meno.
 3. Prova le prime sfide con qualche amico tifoso, per capire se la difficoltà è giusta.
-4. Il giorno dell’uscita svuota il calendario di prova e riempilo di nuovo, così le sfide usate per le prove tornano disponibili. Poi salva il risultato con un commit.
-
-   ```sh
-   echo '{}' > src/players/calendar.json
-   python3 scripts/import_players.py
-   ```
-
+4. Non svuotare più il calendario: ogni data pubblicata ha il suo indirizzo, e i link già mandati aprirebbero un’altra sfida.
 5. Pubblica prima il sito e poi l’app, che scarica i file dal sito. Per l’app servono anche numero di versione, descrizione e schermate dell’App Store.
 
 ## Da dove iniziare

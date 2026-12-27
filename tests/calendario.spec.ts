@@ -196,3 +196,23 @@ test('cambia sfida a mezzanotte italiana anche nel giorno del cambio d’ora', a
   await expect(page.getByRole('heading', { name: 'Roma 0-4 Inter' })).toBeVisible()
   await expect(page.locator('.pitch')).toHaveCount(0)
 })
+
+for (const game of ['/', '/identikit/']) {
+  test(`chi ha aperto ${game} dal link di oggi, dopo mezzanotte arriva alla sfida nuova`, async ({ page }) => {
+    // Only a phone needs the arrows: on a computer every day has its own link.
+    await page.setViewportSize({ width: 375, height: 664 })
+    await page.clock.install({ time: new Date('2026-11-21T22:59:50Z') })
+    await page.clock.pauseAt(new Date('2026-11-21T22:59:59Z'))
+    await page.goto(`${game}?giorno=2026-11-21`)
+    const activeDate = page.locator('[aria-current="page"] time')
+    const dayAfter = page.getByRole('link', { name: 'Giorno successivo' })
+    await expect(activeDate).toHaveText('Oggi')
+    await expect(dayAfter).toHaveCount(0)
+
+    await page.clock.runFor(1000)
+    await expect(activeDate).toHaveText('sab 21 nov')
+    await dayAfter.click()
+    await expect(activeDate).toHaveAttribute('datetime', '2026-11-22')
+    await expect(activeDate).toHaveText('Oggi')
+  })
+}

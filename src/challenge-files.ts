@@ -1,5 +1,7 @@
+import { existsSync } from 'node:fs'
 import schedule from './calendar.json'
 import playerSchedule from './players/calendar.json'
+import pictures from './players/pictures.json'
 import { challenge, namePattern } from './challenge'
 import { picturePath, playerChallenge, playerNames, spokenCard } from './player-challenge'
 import { strikerMatches, type StrikerTeam } from './strikerapi'
@@ -74,20 +76,30 @@ export function playerFiles() {
   return withIndex(files)
 }
 
-// The pages published under /identikit/, one for each of those dates: the game's page with that challenge's preview.
+// The values written on a picture, in the order of scripts/draw_player_pictures.mjs.
+const drawn = ['role', 'season', 'appearances', 'starts', 'goals', 'penalties_scored', 'assists', 'yellow_cards', 'red_cards'] as const
+
+// The pages published under /identikit/, one per calendar date: the game's page with that challenge's preview.
 export function playerPages(page: string): Record<string, string> {
   const pages: Record<string, string> = {}
-  for (const date of Object.keys(playerSchedule)) {
+  for (const [date, key] of Object.entries(playerSchedule)) {
+    // Not a redirect: a chat could follow it, and show the preview of the page without a date.
+    const changes: [RegExp, string][] = [[/(?=<\/head>)/, `<script>history.replaceState(null, '', '/identikit/?giorno=${date}')</script>\n`]]
     const player = playerChallenge(date)
-    if (!player) continue
+    // A rebuild can drop a challenge, but not the links already sent: they keep the preview of the page without a date.
+    if (player) {
+      const written = (pictures as Record<string, unknown[]>)[key]
+      if (String(written) !== String(drawn.map(field => player[field])) || !existsSync(`public${picturePath(player)}`)) {
+        throw new Error(`${date}: la figura manca o ha altri numeri, rilancia scripts/draw_player_pictures.mjs`)
+      }
+      changes.push(
+        [/(?<="og:url" content=")[^"]*/, `https://golgames.app/identikit/${date}/`],
+        [/(?<="og:image" content=")[^"]*/, `https://golgames.app${picturePath(player)}`],
+        [/(?<="og:image:alt" content=")[^"]*/, `${spokenCard(player, false)} Chi è?`],
+      )
+    }
     let html = page
-    for (const [place, text] of [
-      [/(?<="og:url" content=")[^"]*/, `https://golgames.app/identikit/${date}/`],
-      [/(?<="og:image" content=")[^"]*/, `https://golgames.app${picturePath(player)}`],
-      [/(?<="og:image:alt" content=")[^"]*/, `${spokenCard(player, false)} Chi è?`],
-      // Not a redirect: a chat could follow it, and show the preview of the page without a date.
-      [/(?=<\/head>)/, `<script>history.replaceState(null, '', '/identikit/?giorno=${date}')</script>\n`],
-    ] as const) {
+    for (const [place, text] of changes) {
       // Stops the build, or the wrong picture would reach the chats and nobody would notice.
       if (!place.test(html)) throw new Error(`identikit/index.html: manca ${place}`)
       html = html.replace(place, text)

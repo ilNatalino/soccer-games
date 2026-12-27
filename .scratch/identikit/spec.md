@@ -230,7 +230,7 @@ Il branch non pubblica niente. Prima di unirlo a `main`, che aggiorna subito il 
 1. Decidere se il rischio sulla licenza dei dati è accettabile: si veda [La licenza](#la-licenza).
 2. Controllare a campione qualche figurina con un'altra fonte, soprattutto gli assist.
 3. Provare le prime sfide con qualche amico tifoso, per capire se la difficoltà è giusta.
-4. Il giorno dell'uscita svuotare il calendario di prova e riempirlo di nuovo, così le sfide usate per le prove tornano disponibili.
+4. Non svuotare più il calendario: ogni data pubblicata ha il suo indirizzo, e i link già mandati aprirebbero un'altra sfida.
 5. Pubblicare prima il sito e poi l'app, che scarica i file dal sito. Per l'app servono anche numero di versione, descrizione e schermate dell'App Store.
 
 ## Verifiche
