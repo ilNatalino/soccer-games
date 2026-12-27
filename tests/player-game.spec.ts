@@ -1209,6 +1209,25 @@ test('il foglio sta tutto nello schermo: in basso sul telefono, al centro sul co
   }
 })
 
+test('in una finestra bassa il foglio si apre con titolo, × e tasti in vista, anche con il testo molto grande', async ({ page }) => {
+  await noteLinks(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page)
+  await guess(page, retegui.name)
+  // A phone on its side, then a window of 1280×800 zoomed in to 300% and to 400%.
+  for (const [width, height, percent] of [[667, 320, 100], [426, 266, 100], [320, 200, 100], [320, 200, 200]] as const) {
+    await page.setViewportSize({ width, height })
+    await setTextSize(page, percent)
+    await openSheet(page)
+    const [title, close, share] = [sheet(page).getByRole('heading'), button(sheet(page), 'Chiudi'), button(sheet(page), 'Condividi')]
+    for (const part of [title, close, share]) await expect(part, `${width}×${height}, testo al ${percent}%`).toBeInViewport({ ratio: 1 })
+    // The title stays over what scrolls, and must not cover the button with the focus.
+    const [above, below] = [(await title.boundingBox())!, (await share.boundingBox())!]
+    expect(below.y, `${width}×${height}, testo al ${percent}%`).toBeGreaterThanOrEqual(above.y + above.height)
+    await close.click()
+  }
+})
+
 test('con il testo molto grande i tasti del foglio vanno uno sotto l’altro e niente è tagliato', async ({ page }) => {
   await noteLinks(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })

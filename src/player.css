@@ -132,9 +132,10 @@
 @keyframes rise {
   from { transform: translateY(100%); }
 }
-/* The area of the × goes into the margins of the sheet. */
-.share-head { display: flex; align-items: center; justify-content: space-between; margin: -6px -10px 8px 0; }
-.share-head h2 { font-size: 1.5rem; font-weight: 800; letter-spacing: -.035em; line-height: 1.2; }
+/* In a low window the sheet opens scrolled down to its buttons: this stays in sight, above the picture. The area of the × goes into the margins of the sheet. */
+.share-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; margin: -6px -10px 8px 0; background: white; }
+/* In such a window a larger text would cover the buttons. */
+.share-head h2 { font-size: min(1.5rem, 12vh); font-weight: 800; letter-spacing: -.035em; line-height: 1.2; }
 .share-head button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; color: #53647a; background: none; }
 .share-head button:hover { background: #edf3fb; }
 .share-picture { aspect-ratio: 1200 / 630; overflow: hidden; border-radius: 12px; background: #112238; }

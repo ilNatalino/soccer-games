@@ -8,5 +8,6 @@ Si scopre quanto grande ogni chat mostra la figura, prima di pubblicare i tasti.
 - [ ] Con un sì esplicito, 01 e 02 sono uniti a `main` e online.
 - [ ] Dal sito vero rispondono la pagina di oggi, con e senza la barra in fondo all'indirizzo, e la sua figura.
 - [ ] Il link di oggi e quello di ieri, incollati in WhatsApp, Messaggi e Telegram su iPhone e in WhatsApp su Android, mostrano ognuno la sua figura. Toccandoli si apre quella sfida.
+- [ ] Se una chat mostra la figura piccola, si prova ad aggiungere `<meta name="twitter:card" content="summary_large_image" />` a `identikit/index.html` e si ripete la prova con il link di un altro giorno: le chat conservano l'anteprima già scaricata.
 - [ ] Nella [spec](../spec.md#cosa-resta-da-provare) c'è scritto quanto grande si vede in ognuna.
 - [ ] Se in WhatsApp i numeri non si leggono, si ridecide cosa mandare prima di pubblicare 04 e 05.

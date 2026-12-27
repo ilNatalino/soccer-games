@@ -12,3 +12,8 @@ Il sito si prova sull'anteprima che Vercel crea quando il branch viene caricato,
 - [ ] «Copia il link», incollato in una chat, porta con sé la stessa figura.
 - [ ] Chi annulla nel menu di condivisione ritrova il foglio aperto.
 - [ ] Con VoiceOver, a fine sfida si sente la frase, e il foglio si legge in ordine.
+- [ ] Con VoiceOver si sente anche «Copiato», e chiudendo il foglio si torna su «Condividi», sul sito e nell'app.
+- [ ] In Safari su iPhone, aprendo il foglio con un dito, intorno al tasto non compare nessun contorno.
+- [ ] Su un iPad, o in una finestra larga almeno 761 px su uno schermo touch, due tocchi veloci su «Condividi» lasciano il foglio aperto.
+- [ ] Se c'è a portata di mano un iPhone con iOS 17 o 18, il foglio dell'app si vede bene anche lì. Finora non l'abbiamo visto, perché questo Mac non ha un simulatore con quelle versioni.
+- [ ] Il giorno della pubblicazione, in Privacy la data in alto è quella di quel giorno.

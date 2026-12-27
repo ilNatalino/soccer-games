@@ -56,7 +56,7 @@ Oggi Identikit è fatto di riquadri bianchi, come un modulo da compilare. La nuo
 - I pannelli ancora coperti si scoprono insieme.
 - Il nome prende il posto del ruolo.
 - Al centro del pallone compare la maglia della squadra, con il numero. Durante la sfida la maglia con il «?» non c'è più.
-- Titolo e frase prendono il posto del campo nella barra in fondo, su telefono e computer. I testi sono quelli di oggi.
+- Una frase sola e «Condividi» prendono il posto del campo nella barra in fondo, su telefono e computer. Sono descritti nella [spec della condivisione](../identikit-condividi/spec.md#a-fine-sfida).
 - La tastiera si chiude e i nomi provati restano.
 - Con la barra fissa in fondo la pagina torna in cima. Dove non è fissa, cioè sul computer e nelle finestre molto basse, si ferma dove il titolo si vede, come oggi.
 
@@ -146,7 +146,7 @@ Per l'app ho misurato le barre solo su iPhone 18 Pro; sugli altri iPhone sono st
 - Campo e «Invia» sono alti 48 con angoli da 8; «Invia» è largo almeno 80, con 10 in mezzo. Sopra c'è uno spazio di 8 (10 nell'app), poi 6 prima del contatore e 6 dopo. In tutto 88 px sul sito e 90 punti nell'app.
 - Ha il blu della pagina, senza la riga sopra. Resta attaccata in fondo negli stessi casi di oggi, anche a sfida conclusa.
 - «Chi è?» si legge dentro il campo, non più sopra.
-- Titolo del finale 28, peso 800; frase sotto, da 17.
+- Frase del finale 23 sul telefono e 28 da 761 px, peso 800.
 - I suggerimenti si aprono come oggi, sopra il campo sul telefono e sotto sul computer, con angoli da 8.
 - Il contatore si scrive «Tentativo 1/6». I lettori di schermo leggono «Tentativo 1 di 6»: «1/6» sarebbe «un sesto».
 - La frase «Indovina il calciatore dai numeri della sua stagione…» resta sul sito solo per i lettori di schermo.
@@ -168,9 +168,9 @@ Il pallone lascia il posto alle righe di oggi, con i colori nuovi: etichetta bia
 | Colore | Dove | Contrasto |
 |---|---|---|
 | Blu notte `#112238` | Pagina, pallone, scritte sui pannelli e su «Invia» | |
-| Bianco | Casella, pannelli coperti, titolo, numeri, contatore, campo | 16 sul blu |
+| Bianco | Casella, pannelli coperti, titolo, numeri, contatore, frase del finale, campo | 16 sul blu |
 | Azzurro `#8fb7ff` | Pannelli scoperti, «Invia» acceso, giorno scelto, contorno per chi usa la tastiera | 7,9 con il blu |
-| Grigio chiaro `#c9d5e6` | Etichette, stagione, nomi provati, frase del finale, collegamenti | 10,8 sul blu |
+| Grigio chiaro `#c9d5e6` | Etichette, stagione, nomi provati, collegamenti | 10,8 sul blu |
 | `#ff9d9d` | La × dei nomi provati | 8,1 sul blu |
 | Giallo `#ffcf33` | Cartellino, con la cifra blu notte | 10,9 |
 | Rosso `#ce2b37` | Cartellino, con la cifra bianca; casella di destra | 5,2 |
