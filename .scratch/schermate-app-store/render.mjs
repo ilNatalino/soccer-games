@@ -10,7 +10,7 @@ const browser = await chromium.launch({ channel: 'chrome' });
 const page = await browser.newPage({ viewport: { width: 1206, height: 2622 }, deviceScaleFactor: 1 });
 await page.goto('file://' + join(dir, 'schermate.html'));
 await page.evaluate(() => document.fonts.ready);
-for (const n of [1, 2, 3, 4, 5]) {
+for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) {
   await page.locator(`#s${n}`).screenshot({ path: join(dir, `app-store-${n}.png`) });
 }
 await browser.close();
