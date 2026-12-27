@@ -26,6 +26,8 @@ struct PlayerChallengeView: View {
 
     private var options: [String] { editing && text != chosen ? suggestions(text, in: game.names) : [] }
     private var validName: String? { matchingName(text, in: game.names) }
+    /// Why there are no suggestions and «Invia» is off.
+    private var alreadyTried: Bool { !suggestions(text, in: game.attempts).isEmpty && suggestions(text, in: game.names).isEmpty }
     /// Where the smallest ball would push the numbers out of view.
     private var cardFirst: Bool { textSize.isAccessibilitySize || room.height < 293 }
 
@@ -259,11 +261,24 @@ struct PlayerChallengeView: View {
                 }
                 .disabled(validName == nil)
             }
-            Text("Tentativo \(game.attempts.count + 1)/\(PlayerGame.maxAttempts)")
-                .font(.callout)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                // VoiceOver would call 1/6 a sixth.
-                .accessibilityLabel("Tentativo \(game.attempts.count + 1) di \(PlayerGame.maxAttempts)")
+            HStack(spacing: 10) {
+                Text("Tentativo \(game.attempts.count + 1)/\(PlayerGame.maxAttempts)")
+                    .fixedSize()
+                    // VoiceOver would call 1/6 a sixth.
+                    .accessibilityLabel("Tentativo \(game.attempts.count + 1) di \(PlayerGame.maxAttempts)")
+                Spacer(minLength: 0)
+                if alreadyTried {
+                    // On one line also with large texts: the bar must not grow while writing.
+                    Text("Già provato").fontWeight(.bold).foregroundStyle(Color(hex: "#ff9d9d")).lineLimit(1).minimumScaleFactor(0.5)
+                }
+            }
+            .font(.callout)
+        }
+        .onChange(of: alreadyTried) {
+            // VoiceOver is still speaking of the letter just typed, and would cut off any other priority.
+            var notice = AttributedString("Già provato")
+            notice.accessibilitySpeechAnnouncementPriority = .high
+            if alreadyTried { AccessibilityNotification.Announcement(notice).post() }
         }
     }
 

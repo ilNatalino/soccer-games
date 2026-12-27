@@ -192,7 +192,7 @@ private final class Fixtures {}
         play(streak(), 1...6)
         #expect(streak().earnedNotice == nil)
         play(streak(), 7...7)
-        #expect(streak().earnedNotice == "Hai un jolly in più: salva la streak se salti un giorno.")
+        #expect(streak().earnedNotice == "Hai un jolly in più: salva la streak se salti un giorno o non indovini nessuno.")
         #expect(reopen(on: 8).earnedNotice == nil)
     }
 

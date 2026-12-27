@@ -243,6 +243,25 @@ struct PlayerTests {
         #expect(top, "\(read(window))")
     }
 
+    /// Under the field, without moving it, and only while there is no other name to suggest.
+    @Test(arguments: [DynamicTypeSize.large, .accessibility2]) @MainActor func aNameWrittenAgainIsSaidAlreadyTried(textSize: DynamicTypeSize) async throws {
+        let window = try await open(375, 573, attempts: ["Moise Kean", "Marcus Thuram"], textSize)
+        func views(in view: UIView) -> [UIView] { [view] + view.subviews.flatMap(views) }
+        let field = try #require(views(in: window).compactMap { $0 as? UITextField }.first)
+        var bar: CGRect? { read(window).first { $0.label == "Chi è?" }?.frame }
+        let place = try #require(bar)
+        var notice: CGRect? { read(window).first { $0.label == "Già provato" }?.frame }
+        #expect(notice == nil)
+        for (text, expected) in [("kean", true), ("ma", false), ("moise kean", true), ("nessuno così", false), ("Moise Kean", true), ("", false)] {
+            field.text = text
+            field.sendActions(for: .editingChanged)
+            for _ in 0..<50 where (notice != nil) != expected { try await Task.sleep(for: .milliseconds(100)) }
+            #expect((notice != nil) == expected, "\(text)")
+            #expect(bar == place)
+            if let notice { #expect(notice.minY >= place.maxY && notice.maxX <= 375) }
+        }
+    }
+
     /// Where the field was, sentence and button side by side, also on an iPhone SE. The ball keeps its size, also when a long name sends the season to another line.
     @Test(arguments: [(375.0, 458.0), (402, 623)]) @MainActor func theEndingTakesThePlaceOfTheField(width: Double, height: Double) async throws {
         let name = "Sergej Milinković-Savić", playing = read(try await open(width, height, name: name))

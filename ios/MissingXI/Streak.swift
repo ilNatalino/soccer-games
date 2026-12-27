@@ -122,7 +122,7 @@ import Observation
     }
 
     /// Once the challenge that brought a joker is concluded, for the rest of that day.
-    var earnedNotice: String? { earnedJoker ? "Hai un jolly in più: salva la streak se salti un giorno." : nil }
+    var earnedNotice: String? { earnedJoker ? "Hai un jolly in più: salva la streak se salti un giorno o non indovini nessuno." : nil }
 
     var spokenLabel: String {
         let today = switch day {

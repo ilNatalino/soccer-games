@@ -332,7 +332,7 @@ test('tra 520 e 760 punti dati, nomi e campo stanno in una colonna di 480, al ce
 test('la regola la sente solo un lettore di schermo, che al posto di 1/6 sente «1 di 6»', async ({ page }) => {
   await open(page)
   await expect(page.getByRole('main')).toMatchAriaSnapshot(`
-    - paragraph: Indovina il calciatore dai numeri della sua stagione. A ogni errore arriva un indizio.
+    - paragraph: Indovina il calciatore dai numeri di una sua stagione. A ogni errore arriva un indizio.
     - paragraph: Tentativo 1 di 6
   `)
   const { width, height } = (await page.getByText('Indovina il calciatore').boundingBox())!
@@ -541,6 +541,28 @@ test('un nome già provato non si ripropone, lascia il posto a un altro e non si
   await expect(button(page, 'Invia')).toBeDisabled()
   await field(page).press('Enter')
   await expect(attempt(page, 2)).toBeVisible()
+})
+
+test('riscrivendo un nome già provato si legge «Già provato», ma non finché l’elenco ne propone altri', async ({ page }) => {
+  await open(page)
+  const input = (await field(page).boundingBox())!
+  const notice = page.getByRole('status')
+  await field(page).fill('kean')
+  await expect(suggested(page)).toHaveText(['Moise Kean'])
+  await expect(notice).toHaveText('')
+  await guess(page, 'Moise Kean', 'Marcus Thuram')
+  await expect(notice).toHaveText('')
+  for (const text of ['kean', 'moise kean']) {
+    await field(page).fill(text)
+    await expect(notice).toHaveText('Già provato')
+    await expect(notice).toBeVisible()
+  }
+  expect(await field(page).boundingBox()).toEqual(input)
+  expect(await faintTexts(page)).toEqual([])
+  for (const text of ['ma', 'nessuno così', '']) {
+    await field(page).fill(text)
+    await expect(notice).toHaveText('')
+  }
 })
 
 for (const [errors, sound] of [

@@ -104,7 +104,7 @@ struct GameScreen<T, Leading: View, Content: View>: View {
 
     /// Why the chosen day has no file: a newer app is needed, or the download is still to be made.
     private var unavailableReason: String? {
-        if let index = day.index, index.schemaVersion > ChallengeFiles.supportedSchema { return "Aggiorna l'app per giocare le nuove sfide" }
+        if let index = day.index, index.schemaVersion > ChallengeFiles.supportedSchema { return "Aggiorna l'app per giocare le nuove sfide." }
         if day.index == nil || day.index?.dates.contains(date) == true { return "Serve la connessione a Internet per scaricarla." }
         return nil
     }

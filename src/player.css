@@ -120,7 +120,8 @@
 .player-field li { min-height: 44px; padding: 10px 14px; cursor: pointer; }
 .player-field li:hover { background: #edf3fb; }
 .player-field li[aria-selected="true"] { color: white; background: #234e9d; }
-.player-count { margin-top: 6px; line-height: 1.25; }
+.player-count { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: 6px; line-height: 1.25; }
+.player-tried { color: #ff9d9d; font-weight: 700; }
 /* As tall as the play area it replaces. The button goes below only when not even the longest piece of the sentence fits beside it. */
 .player-ending { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; min-height: calc(54px + 1.25rem); padding: 9px 13px 9px 16px; border-radius: 12px; color: #172333; background: white; scroll-margin: 24px; }
 /* It takes the focus only to be read aloud: an outline would make it look like a control. */

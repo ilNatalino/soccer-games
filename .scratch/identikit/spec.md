@@ -35,7 +35,7 @@ A fine sfida al posto del ruolo c'è il nome, si leggono tutti gli indizi e comp
   - i suggerimenti compaiono dalla seconda lettera, al massimo cinque: prima chi ha proprio il cognome scritto, poi gli altri, in ordine alfabetico. Così `david` mostra subito Jonathan David e non cinque Davide;
   - si cerca dall'inizio di ogni parola, senza badare a maiuscole e accenti. Spazi, trattini e apostrofi separano le parole ma non contano nel confronto: `ret` trova Mateo Retegui, `de ket` Charles De Ketelaere, `savic` Sergej Milinkovic-Savic, `mbala` M'Bala Nzola;
   - sul telefono si aprono sopra il campo, così la tastiera non li copre;
-  - i nomi già provati non si ripropongono;
+  - i nomi già provati non si ripropongono. Se se ne riscrive uno e non c'è nessun altro nome da proporre, sotto «Invia» compare «Già provato»;
   - toccando un suggerimento il nome va nel campo, senza inviarlo;
   - «Invia» si accende solo quando nel campo c'è il nome intero di un calciatore dell'elenco non ancora provato, con le stesse regole: `rafael leao` vale Rafael Leão. Un errore di battitura quindi non costa un tentativo;
   - con il tasto invio: se il nome è valido parte, se c'è un solo suggerimento il nome va nel campo, altrimenti non succede niente.
@@ -145,7 +145,7 @@ Il nome tecnico, `giocatore`, è diverso da quello che si vede. Così il nome de
 - Identikit ha la sua pagina, `golgames.app/identikit/`, con titolo e descrizione propri. La pagina di Missing XI resta alla radice.
 - In alto, al posto del solo «MISSING XI», ci sono i nomi dei due giochi uno accanto all'altro. Quello aperto è pieno, l'altro attenuato. Entrano entrambi anche in uno schermo largo 320 punti.
 - Il calendario è lo stesso componente di oggi. Dentro Identikit i giorni restano dentro Identikit.
-- Sotto il calendario una riga dice le regole: «Indovina il calciatore dai numeri della sua stagione. A ogni errore arriva un indizio.»
+- Sotto il calendario una riga dice le regole: «Indovina il calciatore dai numeri di una sua stagione. A ogni errore arriva un indizio.»
 
 ### Nell'app
 
@@ -159,10 +159,11 @@ Il nome tecnico, `giocatore`, è diverso da quello che si vede. Così il nome de
 ```
             Come si gioca
 
-  [?]   Ogni giorno la stagione di un calciatore
-        di Serie A, raccontata dai numeri.
+  [?]   Ogni giorno le statistiche di un calciatore
+        in una stagione di Serie A.
+        Indovina chi è.
 
-  [1]   Prova a indovinarlo al primo colpo.
+  [⌕]   Scegli il giocatore dall'elenco.
         Hai sei tentativi.
 
   [↻]   A ogni errore scopri un indizio: piede,

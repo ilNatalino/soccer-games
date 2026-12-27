@@ -149,7 +149,8 @@ Per l'app ho misurato le barre solo su iPhone 18 Pro; sugli altri iPhone sono st
 - Frase del finale 23 sul telefono e 28 da 761 px, peso 800.
 - I suggerimenti si aprono come oggi, sopra il campo sul telefono e sotto sul computer, con angoli da 8.
 - Il contatore si scrive «Tentativo 1/6». I lettori di schermo leggono «Tentativo 1 di 6»: «1/6» sarebbe «un sesto».
-- La frase «Indovina il calciatore dai numeri della sua stagione…» resta sul sito solo per i lettori di schermo.
+- Sulla stessa riga del contatore, a destra, compare «Già provato» quando si riscrive un nome già inviato: è in grassetto, `#ff9d9d` come la × dei nomi provati, e i lettori di schermo lo annunciano. Con il testo molto grande nell'app si rimpicciolisce, così la barra non cresce mentre si scrive.
+- La frase «Indovina il calciatore dai numeri di una sua stagione…» resta sul sito solo per i lettori di schermo.
 
 ### Finestre larghe
 

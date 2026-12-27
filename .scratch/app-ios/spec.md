@@ -23,7 +23,7 @@ Le regole del gioco restano quelle della [prima versione MVP](../mvp/spec.md) e 
 - Il calendario mostra oggi e i sette giorni precedenti, come sul sito. Una data senza file mostra «Sfida non disponibile».
 - A ogni apertura e a ogni ritorno in primo piano l'app scarica `index.json` e i file delle date nuove o cambiate. Li conserva sul telefono, futuri compresi.
 - Senza rete l'app usa i file salvati senza mostrare errori. Se manca proprio la sfida scelta, mostra «Sfida non disponibile» e spiega che serve la connessione per scaricarla. Al primo avvio senza rete mostra lo stesso messaggio.
-- Se `schema_version` supera quella che l'app conosce, al posto delle nuove sfide compare «Aggiorna l'app per giocare le nuove sfide». Le sfide già salvate restano giocabili.
+- Se `schema_version` supera quella che l'app conosce, al posto delle nuove sfide compare «Aggiorna l'app per giocare le nuove sfide.» Le sfide già salvate restano giocabili.
 
 ### Gioco
 

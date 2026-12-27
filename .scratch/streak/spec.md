@@ -112,7 +112,7 @@ Sopra ogni numero c'è la sua icona: una fiamma per i giorni, una coppa per il r
 
 ### Quando un jolly si guadagna o si usa
 
-- **Guadagnato:** nel riepilogo della sfida di oggi, sotto i numeri: «Hai un jolly in più: salva la streak se salti un giorno.»
+- **Guadagnato:** nel riepilogo della sfida di oggi, sotto i numeri: «Hai un jolly in più: salva la streak se salti un giorno o non indovini nessuno.»
 - **Usato:** sopra la sfida di oggi, finché non la concludi: «Un jolly ha salvato la tua streak. Te ne resta 1.» Oppure «2 jolly hanno salvato la tua streak. Non te ne restano.»
 - **Streak persa:** nessun messaggio, solo lo zero accanto alla fiamma. [Insistere su un fallimento recente di solito non aiuta](https://www.colorado.edu/business/news/2023/04/20/research-streaks-marketing-tech-barasch).
 

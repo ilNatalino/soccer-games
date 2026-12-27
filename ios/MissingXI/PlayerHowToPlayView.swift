@@ -11,11 +11,11 @@ struct PlayerHowToPlayView: View {
 
     var body: some View {
         HowToPlayPanel {
-            HowToPlayStep("Ogni giorno la stagione di un calciatore di Serie A, raccontata dai numeri.") {
+            HowToPlayStep("Ogni giorno le statistiche di un calciatore in una stagione di Serie A. Indovina chi è.") {
                 Image(systemName: "person.fill.questionmark").howToPlayIcon()
             }
-            HowToPlayStep("Prova a indovinarlo al primo colpo. Hai sei tentativi.") {
-                Image(systemName: "1.circle.fill").howToPlayIcon()
+            HowToPlayStep("Scegli il giocatore dall'elenco. Hai sei tentativi.") {
+                Image(systemName: "text.magnifyingglass").howToPlayIcon()
             }
             HowToPlayStep("A ogni errore scopri un indizio: piede, età, nazionalità, numero di maglia e squadra.") {
                 Image("TileBall").resizable().scaledToFit()

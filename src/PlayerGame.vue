@@ -39,6 +39,8 @@ const highlighted = ref(-1)
 const names = computed(() => playerNames.filter(name => !attempts.value.includes(name)))
 const options = computed(() => listOpen.value ? suggestions(text.value, names.value) : [])
 const validName = computed(() => matchingName(text.value, names.value))
+// Why the list stays empty and «Invia» off.
+const alreadyTried = computed(() => suggestions(text.value, attempts.value).length > 0 && suggestions(text.value, names.value).length === 0)
 
 const playArea = useTemplateRef<HTMLFormElement>('playArea')
 const field = useTemplateRef<HTMLInputElement>('field')
@@ -216,6 +218,7 @@ function openShareSheet(event: MouseEvent) {
         <span aria-hidden="true">Tentativo {{ attempts.length + 1 }}/{{ maxAttempts }}</span>
         <!-- Read aloud, 1/6 would be a sixth. -->
         <span class="visually-hidden">Tentativo {{ attempts.length + 1 }} di {{ maxAttempts }}</span>
+        <span class="player-tried" role="status">{{ alreadyTried ? 'Già provato' : '' }}</span>
       </p>
       <p class="visually-hidden" aria-live="polite">{{ outcome }}</p>
     </form>
