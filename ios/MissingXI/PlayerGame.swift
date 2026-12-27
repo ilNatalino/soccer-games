@@ -52,11 +52,7 @@ import Observation
     var wrongNames: [String] { Array(guessed ? attempts.dropLast() : attempts[...]) }
 
     /// How it went, like the site's `ending`.
-    var ending: (title: String, sentence: String) {
-        if !guessed { return ("Ti è sfuggito", "Era \(challenge.name).") }
-        if attempts.count == 1 { return ("Al primo colpo!", "Ti sono bastati i numeri.") }
-        return (attempts.count <= 3 ? "Occhio da osservatore" : "Ci sei arrivato", "Indovinato al \(attempts.count)° tentativo.")
-    }
+    var ending: String { guessed ? "Indovinato al \(attempts.count)° tentativo" : "Non indovinato" }
 
     /// What VoiceOver says of the last attempt, while there are others.
     var spokenOutcome: String { "Non è \(attempts[attempts.count - 1]). Indizio: \(challenge.clues[attempts.count - 1].spoken)." }

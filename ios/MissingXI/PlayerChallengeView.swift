@@ -9,6 +9,7 @@ struct PlayerChallengeView: View {
     @State private var chosen = ""
     /// What card and bar leave to the ball, the same for the whole challenge.
     @State private var room = CGSize.zero
+    @State private var sharing = false
     /// The room a tried name needs, growing with the text.
     @ScaledMetric private var nameWidth = 150.0
     @AccessibilityFocusState private var fieldFocused: Bool
@@ -84,18 +85,35 @@ struct PlayerChallengeView: View {
                 }
             }
         }
+        .sheet(isPresented: $sharing) { ShareSheet(challenge: game.challenge) }
     }
 
+    /// The button beside the sentence, or below when they do not fit.
     private var ending: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(game.ending.title).font(.title.weight(.heavy)).tracking(-0.8)
-            Text(game.ending.sentence).foregroundStyle(Color.mist)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) {
+                sentence
+                Spacer(minLength: 14)
+                shareButton
+            }
+            VStack(alignment: .leading, spacing: 10) {
+                sentence
+                shareButton
+            }
         }
         // As high as field and counter, whose place it takes.
-        .frame(maxWidth: .infinity, minHeight: 74, alignment: .topLeading)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
-        .accessibilityFocused($endingFocused)
+        .frame(maxWidth: .infinity, minHeight: 74, alignment: .leading)
+    }
+
+    private var sentence: some View {
+        EndingText(text: game.ending)
+            .accessibilityLabel(game.guessed ? game.ending : "\(game.ending). Era \(game.challenge.name)")
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityFocused($endingFocused)
+    }
+
+    private var shareButton: some View {
+        Button { sharing = true } label: { Label("Condividi", systemImage: "square.and.arrow.up").shareLook() }
     }
 
     /// Its place is before the clues, also when it is under the ball.
@@ -241,5 +259,16 @@ struct PlayerChallengeView: View {
         }
         game.submit(name, animated: !reduceMotion)
         text = ""
+    }
+}
+
+/// The sentence at the end. A view of its own, or its size would not stop growing with the bar.
+private struct EndingText: View {
+    let text: String
+    @ScaledMetric(relativeTo: .title) private var size = 23.0
+
+    var body: some View {
+        // A true line break: ViewThatFits measures on one line a text that may wrap, and would always put the button below.
+        Text(text.replacing(" al ", with: "\nal ")).font(.system(size: size, weight: .heavy)).tracking(-0.7)
     }
 }

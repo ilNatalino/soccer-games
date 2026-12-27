@@ -29,27 +29,19 @@ struct PlayerGameTests {
         }
         game.submit(wrong[5])
         #expect(game.finished && !game.guessed && game.discovered == 5 && game.wrongNames == wrong)
-        #expect(game.ending == ("Ti è sfuggito", "Era Mateo Retegui."))
+        #expect(game.ending == "Non indovinato")
         #expect(cues.played == Array(repeating: flip, count: 5) + [.groan])
 
         game.submit("Mateo Retegui")
         #expect(game.attempts == wrong && !game.guessed && cues.played.count == 6)
     }
 
-    @Test(arguments: [
-        (1, "Al primo colpo!", "Ti sono bastati i numeri."),
-        (2, "Occhio da osservatore", "Indovinato al 2° tentativo."),
-        (3, "Occhio da osservatore", "Indovinato al 3° tentativo."),
-        (4, "Ci sei arrivato", "Indovinato al 4° tentativo."),
-        (5, "Ci sei arrivato", "Indovinato al 5° tentativo."),
-        (6, "Ci sei arrivato", "Indovinato al 6° tentativo."),
-    ])
-    func theRightNameEndsTheChallenge(attempt: Int, title: String, sentence: String) throws {
+    @Test(arguments: 1...6) func theRightNameEndsTheChallenge(attempt: Int) throws {
         let game = try game(), mistakes = Array(wrong.prefix(attempt - 1))
         for name in mistakes { game.submit(name) }
         game.submit("Mateo Retegui")
         #expect(game.finished && game.guessed && game.discovered == 5 && game.wrongNames == mistakes)
-        #expect(game.ending == (title, sentence))
+        #expect(game.ending == "Indovinato al \(attempt)° tentativo")
         #expect(cues.played == mistakes.map { _ in flip } + [attempt == 1 ? .whistle(perfect: true) : .cheer])
     }
 
@@ -109,7 +101,7 @@ struct PlayerGameTests {
         first.submit("Matteo Reteguì")
         let second = try game()
         #expect(second.finished && second.guessed && second.wrongNames == ["Moise Kean"])
-        #expect(second.ending == ("Occhio da osservatore", "Indovinato al 2° tentativo."))
+        #expect(second.ending == "Indovinato al 2° tentativo")
     }
 
     @Test func aTriedNameNoLongerInTheListIsStillRead() throws {
