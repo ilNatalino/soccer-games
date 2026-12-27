@@ -1,7 +1,7 @@
 # 04 — Condividere dal sito
 
 **Blocked by:** [02 — Un link per ogni sfida](02-un-link-per-ogni-sfida.md). Per andare online anche [03 — La prova nelle chat](03-la-prova-nelle-chat.md)  
-**Status:** done, tranne la data in Privacy: va messa il giorno della pubblicazione
+**Status:** done
 
 A fine sfida resta una frase sola, con «Condividi» dove prima c'era «Invia». «Condividi» apre un foglio con la figura, da cui si manda il link o lo si copia. Il comportamento è nella [spec](../spec.md#cosa-si-vede), con le [misure](../spec.md#misure) e gli [stati](../spec.md#stati), l'aspetto in [stati.png](../stati.png), i dettagli tecnici nel [piano](../piano.md#task-4--condividere-dal-sito).
 
@@ -16,5 +16,5 @@ A fine sfida resta una frase sola, con «Condividi» dove prima c'era «Invia».
 - [x] A 375×553 il foglio sta tutto nello schermo. Con il testo al 200% i tasti vanno uno sotto l'altro e niente è tagliato.
 - [x] Un lettore di schermo passa alla frase e, a sfida persa, sente anche il nome. Nel foglio sente titolo, figura ed esito della copia, e non raggiunge il gioco dietro.
 - [x] Il foglio sale in un quarto di secondo. Con «Riduci movimento» compare subito.
-- [ ] Supporto e Privacy spiegano la condivisione. In Privacy la data in alto è quella della pubblicazione. La [spec del gioco](../../identikit/spec.md) rimanda a questa per il finale.
+- [x] Supporto e Privacy spiegano la condivisione. In Privacy la data in alto è quella della pubblicazione. La [spec del gioco](../../identikit/spec.md) rimanda a questa per il finale.
 - [x] Missing XI si vede e si gioca come prima.
