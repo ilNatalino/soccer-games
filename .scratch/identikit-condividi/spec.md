@@ -70,6 +70,13 @@ Dopo sette giorni la sfida esce dal calendario: in chat si vede ancora la vecchi
 
 Si prova presto e senza rischi: figure e pagine si possono mettere online prima dei tasti, senza che nel gioco cambi niente. Poi si incolla un link in WhatsApp, Messaggi e Telegram.
 
+Provata il 27 dicembre 2026, con figure e pagine online:
+
+| Chat | Come si vede |
+|---|---|
+| WhatsApp | I numeri si leggono: si manda il link, come deciso |
+| Messaggi, Telegram, WhatsApp sull'altro telefono | Da segnare |
+
 ## Misure
 
 In pixel sul sito e in punti nell'app.
