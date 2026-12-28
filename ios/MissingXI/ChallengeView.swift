@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 
 struct ChallengeView: View {
@@ -11,6 +12,7 @@ struct ChallengeView: View {
     @State private var offering = false
     @State private var editing: Challenge.Player?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.requestReview) private var requestReview
     private let reminder = Reminder()
 
     init(challenge: Challenge, days: [String], howToPlay: @escaping () -> Void) {
@@ -105,7 +107,15 @@ struct ChallengeView: View {
             guard concluded else { return }
             // From its top: with very large text the recap is taller than the screen.
             withAnimation { proxy.scrollTo("recap", anchor: .top) }
-            if reminder.shouldAsk() { offering = true }
+            if reminder.shouldAsk() {
+                offering = true
+            } else if state.justWon {
+                Task {
+                    // Time to see the pennant land. Apple decides whether it shows, three times a year at most.
+                    try? await Task.sleep(for: .seconds(3))
+                    requestReview()
+                }
+            }
         }
         .alert("Vuoi un promemoria per la sfida di domani?", isPresented: $offering) {
             Button("No", role: .cancel) {}

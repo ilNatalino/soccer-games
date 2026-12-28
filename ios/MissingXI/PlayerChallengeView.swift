@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 
 /// The footballer of the day: the ball with the clues, the card and the bar to write a name, where the ending goes too.
@@ -16,6 +17,7 @@ struct PlayerChallengeView: View {
     @AccessibilityFocusState private var endingFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var textSize
+    @Environment(\.requestReview) private var requestReview
 
     let howToPlay: () -> Void
 
@@ -84,6 +86,13 @@ struct PlayerChallengeView: View {
                 if game.finished {
                     proxy.scrollTo("top", anchor: .top)
                     endingFocused = true
+                    if game.guessed {
+                        Task {
+                            // Time to read name and ending. Apple decides whether it shows, three times a year at most.
+                            try? await Task.sleep(for: .seconds(3))
+                            if !sharing { requestReview() }
+                        }
+                    }
                 } else {
                     withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(game.challenge.clues[game.discovered - 1].label) }
                     // VoiceOver is still speaking of the button just pressed, and would cut off any other priority.
