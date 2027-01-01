@@ -26,7 +26,7 @@ Quello che si sa oggi:
 |---|---|
 | L'app Android è in lavorazione in `feature/app-android` | [Piano della condivisione](../identikit-condividi/piano.md#più-avanti), 26 dicembre |
 | Non ha ancora Identikit | Lo stesso piano |
-| Non è su Google Play | Nota di lavoro del 29 dicembre, da confermare |
+| Non è pubblicata e nessuno la sta provando | Antonio, 1° gennaio 2027 |
 
 `git merge-base main feature/app-android` dice da quale commit di `main` è partito il branch. È un indizio su che cosa manca, non una prova: la colonna «Su Android» si riempie guardando l'app.
 
@@ -141,16 +141,24 @@ Servono almeno 463 dp tra calendario e barra in fondo perché i numeri restino s
 | «Condividi» | Il menu di sistema, con dentro solo il link |
 | «Copia il link» | Il tasto dice «Copiato» come su iPhone. Nessun altro avviso: [da Android 13 lo dà il sistema](https://developer.android.com/develop/ui/views/touch-and-input/copy-paste) |
 | Recensione | La [finestra di Google Play](https://developer.android.com/guide/playcore/in-app-review), negli stessi momenti di iPhone. Se mostrarla lo decide Google |
+| Backup | Spento (`allowBackup` a falso): i progressi non vanno su Google Drive. Da Android 12 il passaggio diretto da un telefono all'altro può copiarli lo stesso, secondo la marca: va bene, perché restano sui telefoni di chi gioca |
 | Date | Sempre in italiano, «sab 19 dic», anche con il telefono in un'altra lingua |
 | Schermi grandi | Il blocco in verticale [non vale più](https://developer.android.com/about/versions/16/behavior-changes-16) su tablet e pieghevoli per le app che puntano ad Android 16. Niente disposizione dedicata, ma il gioco deve restare usabile: contenuto al centro, largo al massimo 480 dp |
+
+## Scelte confermate
+
+Da Antonio, il 1° gennaio 2027.
+
+| Scelta | Perché | L'alternativa scartata |
+|---|---|---|
+| Progressi fuori dal backup su Google | [Di norma Android li copia](https://developer.android.com/identity/data/autobackup) su Google Drive, ma la pagina Privacy dice che non vengono inviati a nessuno. In cambio, chi cambia telefono o reinstalla l'app può perdere streak e trofei | Tenere il backup e correggere la pagina |
+| Nessun passaggio dalle versioni vecchie | L'app non è pubblicata e nessuno la sta provando: non ci sono progressi da salvare. I salvataggi di prova si possono buttare | Leggere anche i salvataggi vecchi |
 
 ## Scelte da confermare
 
 | Scelta | Perché | L'alternativa |
 |---|---|---|
 | Si arriva a `main` del 28 dicembre, con la recensione | È l'ultima versione unita | Fermarsi alla 1.3 pubblicata |
-| Nessun passaggio dalle versioni vecchie | L'app Android non è pubblicata, quindi non ci sono streak da salvare | Serve se qualcuno la sta già provando e vuole tenere i progressi |
-| Progressi fuori dal backup su Google | [Di norma Android li copia](https://developer.android.com/identity/data/autobackup) su Google Drive, ma la pagina Privacy dice che non vengono inviati a nessuno | Tenere il backup: la streak si salva cambiando telefono, e si corregge la pagina |
 | Promemoria verso le 19:00, non in punto | Nessun permesso in più da chiedere | Chiedere le sveglie esatte, passando dalle impostazioni |
 | Barre più basse di quelle standard | Pallone e numeri insieme anche su 360×800 | Barre standard, e numeri sopra il pallone su molti telefoni |
 
@@ -199,6 +207,7 @@ Le due pagine vanno online con `main`, quindi si uniscono solo quando l'app Andr
 
 - La notifica la sera, anche dopo un riavvio e dopo un aggiornamento senza riaprire l'app.
 - Silenzioso, vibrazione, musica di un'altra app, TalkBack.
+- Eliminando e reinstallando l'app si riparte da zero, e «Come si gioca» ricompare.
 - «Condividi» fino al messaggio ricevuto in WhatsApp.
 - La recensione si prova solo con l'app scaricata dal [canale di test interno](https://developer.android.com/guide/playcore/in-app-review/test) di Google Play.
 
@@ -213,7 +222,7 @@ Dopo ogni ticket l'app funziona e i test passano. Il dettaglio tecnico si scrive
 | Ticket | Risultato da provare | Dipende da |
 |---|---|---|
 | 01 · Da dove si parte | La colonna «Su Android» è piena, i ticket già a posto sono chiusi, e qui c'è scritto con che tecnologia è fatta l'app e da quale Android funziona | — |
-| 02 · Regole e file in comune | I casi di prova in comune passano, e le sfide si scaricano e restano senza rete | 01 |
+| 02 · Regole e file in comune | I casi di prova in comune passano, le sfide si scaricano e restano senza rete, e il backup è spento | 01 |
 | 03 · Missing XI, il gioco | Una sfida intera come su iPhone, con animazione iniziale, suoni, vibrazione, ola e «Come si gioca» | 02 |
 | 04 · Streak e jolly | La fiamma e i jolly seguono le regole della 1.2 | 03 |
 | 05 · Trofei e riepilogo | Bacheca, pop-up, gagliardetto della sfida e ultime sette | 04 |
