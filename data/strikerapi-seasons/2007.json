@@ -58,20 +58,6 @@
     },
     {
       "away": {
-        "name": "Fiorentina",
-        "score": 0,
-        "team_id": "109"
-      },
-      "date": "2008-03-19",
-      "game_id": "224382",
-      "home": {
-        "name": "Napoli",
-        "score": 2,
-        "team_id": "114"
-      }
-    },
-    {
-      "away": {
         "name": "Palermo",
         "score": 1,
         "team_id": "2923"
@@ -661,6 +647,7 @@
   ],
   "offset": 89,
   "rejected": {
+    "224382": "nessuna formazione valida (Napoli: attesi undici titolari distinti, Fiorentina: attesi undici titolari distinti)",
     "224478": "nessuna formazione valida (Internazionale: attesi undici titolari distinti, AS Roma: attesi undici titolari distinti)",
     "224517": "nessuna formazione valida (Empoli: attesi undici titolari distinti, AC Milan: modulo mancante o non valido)",
     "224555": "nessuna formazione valida (Catania: modulo mancante o non valido, Cagliari: attesi undici titolari distinti)"
